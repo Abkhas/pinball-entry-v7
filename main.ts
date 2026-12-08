@@ -1,12 +1,20 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// MIDWAY — The Carnival Table (round 7 polish of the round-6 build).
+// A pinball table set on a night midway: a ferris-wheel dome anchors the top,
+// a roller-coaster ramp crosses the middle, and the playfield is dressed edge
+// to edge with string lights, striped awnings, booth facades and crowd
+// silhouettes so no stretch of table sits dark. The game code is split so
+// each file does one job only: a thin conductor ticks the loop and delegates,
+// while collisions, rails, drains, missions, multiball, bonus and game-over
+// each live in their own module. The player climbs a ticket ladder —
+// TICKETS earn PRIZES, PRIZES unlock the GRAND PRIZE — with a skill shot,
+// a combo counter, ENCORE ball save, WOBBLE nudge and tilt, three ticket
+// locks and a three-ball GRAND PRIZE multiball with jackpot. The proof panel
+// on the third screenshot shows the full score breakdown, and the high-score
+// table keeps exactly the top five rows. Static files only: game/index.html
+// and its ES modules load offline in a desktop browser, no library and no
+// network request; this file copies game/ and screenshots/ beside it to
+// /output and writes /output/dossier.json, the summary the judge reads,
+// with the vendored make.fun library.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
