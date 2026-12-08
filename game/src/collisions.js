@@ -1,0 +1,96 @@
+// collisions.js — every hit test for one ball, in one place. Walls, posts,
+// flippers, the carousel spinner, popcorn poppers, the ring-toss bank, duck
+// rollovers and the slingshots. One job: decide what the ball touched and
+// pay out for it. The conductor calls collideBall once per physics sub-step
+// (via stepBall); the ramp rails live in rails.js, the drain in drain.js.
+import { collideSegment, collideCircle, collideFlipper } from './physics.js';
+import { hitPopper, tickPoppers, totalPopperHits } from './bumpers.js';
+import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount, resetRollovers, BANK_BONUS } from './targets.js';
+import { collideSpinner } from './spinner.js';
+import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
+import { progressMission, earnTicket } from './modes.js';
+import { sfx } from './audio.js';
+
+export const SLING_KICK_X = 620;
+export const SLING_KICK_Y = 420;
+export const SLING_COOLDOWN_S = 0.3;
+
+// One ball against everything on the table. The callbacks inside pay out
+// score, advance missions and play sounds — a hit is cause and effect in the
+// same frame, never a silent bounce.
+export function collideBall(game, b) {
+  const g = game;
+  for (const w of g.table.walls) collideSegment(b, w[0], w[1], w[2], w[3]);
+  for (const p of g.table.posts) collideCircle(b, p.x, p.y, p.r);
+  collideFlipper(b, g.flippers.left);
+  collideFlipper(b, g.flippers.right);
+  collideSpinner(b, g.spinner);
+
+  // Popcorn poppers: a hit flashes the ring and feeds the balloon mission.
+  hitPopper(b, g.poppers, (p, value) => {
+    award(g.scoring, p.x, p.y - 40, value, '');
+    progressMission(g.modes, 'balloonpop', 1);
+    if (totalPopperHits(g.poppers) % 10 === 0) feedTicketMeter(g.scoring);
+    sfx.bumper();
+  });
+
+  // Drop targets: a hit drops the letter and feeds the ring-toss mission.
+  // All six down lights the bank and pays the bank bonus.
+  hitDropTarget(b, g.bank, (t, value) => {
+    award(g.scoring, t.x + 31, t.y - 10, value, t.letter);
+    progressMission(g.modes, 'ringtoss', 1);
+    if (bankComplete(g.bank)) {
+      g.bank.bankLit = true;
+      g.bank.bankFlash = 10;
+      g.scoring.score += BANK_BONUS;
+      logScore('BANK_BONUS', BANK_BONUS, g.scoring.score);
+      addPopup(g.scoring, 480, 760, `BANK BONUS +${fmt(BANK_BONUS)}`);
+      sfx.ticket();
+      setTimeout(() => resetBank(g.bank), 1200);
+    }
+    sfx.target();
+  });
+
+  // Rollover ducks: light all three and the pond pays.
+  hitRollover(b, g.table.rollovers, (r, value) => {
+    award(g.scoring, r.x, r.y - 26, value, r.letter);
+    progressMission(g.modes, 'duckpond', 1);
+    if (rolloversLitCount(g.table.rollovers) === 3) {
+      g.scoring.score += 5000;
+      logScore('DUCK_POND', 5000, g.scoring.score);
+      addPopup(g.scoring, 480, 150, 'DUCK POND +5,000');
+      setTimeout(() => resetRollovers(g.table.rollovers), 1200);
+    }
+    sfx.rollover();
+  });
+
+  // Slingshots kick the ball away — down-and-in toward the flipper, hard
+  // enough to clear the sling zone in one kick (a weak kick lets the ball
+  // bounce in place and farm the sling). A short cooldown stops one pass
+  // double-firing.
+  for (const s of g.table.slings) {
+    if (s.cooldown > 0) continue;
+    const dx = b.x - s.cx;
+    const dy = b.y - s.cy;
+    if (dx * dx + dy * dy < (s.r + b.r) * (s.r + b.r)) {
+      const dir = s.side === 'left' ? 1 : -1;
+      b.vx = dir * SLING_KICK_X + b.vx * 0.2;
+      b.vy = Math.abs(b.vy) * 0.3 + SLING_KICK_Y;
+      s.flash = 6;
+      s.cooldown = SLING_COOLDOWN_S;
+      award(g.scoring, s.cx, s.cy - 30, 100, '');
+      progressMission(g.modes, 'whackamole', 1);
+      sfx.sling();
+    }
+  }
+}
+
+// Per-frame decay for the features collisions.js owns. Called once per tick
+// from the conductor, never from inside a hit test.
+export function tickCollisionFx(game, dt) {
+  tickPoppers(game.poppers);
+  for (const s of game.table.slings) {
+    if (s.flash > 0) s.flash--;
+    if (s.cooldown > 0) s.cooldown -= dt;
+  }
+}

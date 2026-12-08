@@ -3,6 +3,8 @@
 // light prizes, prizes raise the multiplier, the multiplier raises bumper pay,
 // bumper hits feed the ticket meter, tickets lock GRAND PRIZE.
 import { MISSIONS, TICKETS_NEEDED, GRAND_PRIZE, MULTIBALL_BALLS } from './constants.js';
+import { makeBall } from './physics.js';
+import { PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
 
 export const GRAND_PRIZE_JACKPOT = GRAND_PRIZE;
 export const LOCKS_NEEDED = TICKETS_NEEDED;
@@ -90,4 +92,17 @@ export function resetModesForBall(modes) {
   // Locks and mission progress persist across balls; only the banner clears.
   modes.banner = null;
   modes.bannerLife = 0;
+}
+
+// GRAND PRIZE multiball: once the locks open it, three balls go live. The
+// second ball launches from the plunger, the third drops in mid-table.
+// Called once per tick from the conductor while multiball is lit.
+export function maybeSpawnMultiball(game) {
+  const g = game;
+  if (!g.modes.multiball || g.balls.length !== 1 || g.balls[0].y >= 1100) return;
+  const b2 = makeBall(PLUNGER_X, PLUNGER_REST_Y - 40);
+  b2.vy = -1400;
+  const b3 = makeBall(420, 500);
+  g.balls.push(b2, b3);
+  showBanner(g.modes, 'GRAND PRIZE — MULTIBALL!', 'Three balls live — jackpot on the FERRIS WHEEL ramp!');
 }

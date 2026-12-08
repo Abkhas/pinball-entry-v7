@@ -2,6 +2,8 @@
 // launch; a precise launch lands the ball in the lit skill-shot band at the top
 // and pays SKILL SHOT 25,000. Launch is control, never random.
 import { SKILL_SHOT_VALUE, LANE_DIVIDER_X, TABLE_RIGHT } from './constants.js';
+import { addPopup, fmt, logScore } from './scoring.js';
+import { sfx } from './audio.js';
 
 export const SKILL_SHOT_PRIZE = SKILL_SHOT_VALUE;
 export const PLUNGER_X = (LANE_DIVIDER_X + TABLE_RIGHT) / 2;
@@ -65,4 +67,19 @@ export function stageBall(pl) {
   pl.ballStaged = true;
   pl.power = 0;
   pl.charging = false;
+}
+
+// The skill-shot check, run once per ball per tick from the conductor: the
+// launched ball reaching the top of the lane pays if the launch was in the
+// goldilocks window. The launch speed is spent after one check.
+export function trySkillShot(game, b) {
+  if (game.launchSpeed <= 0 || b.y >= 330 || b.x <= LANE_DIVIDER_X) return;
+  const prize = checkSkillShot(game.plunger, game.launchSpeed);
+  game.launchSpeed = 0;
+  if (prize > 0) {
+    game.scoring.score += prize;
+    logScore('SKILL_SHOT', prize, game.scoring.score);
+    addPopup(game.scoring, b.x, b.y - 30, `SKILL SHOT +${fmt(prize)}`);
+    sfx.ticket();
+  }
 }

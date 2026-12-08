@@ -2,6 +2,9 @@
 // A ball strike spins it up and gains a kick; each full turn pays. The spin is
 // physical: the bar is a rotating segment the ball collides with.
 import { SPINNER_VALUE } from './constants.js';
+import { addPopup, fmt, logScore } from './scoring.js';
+import { progressMission } from './modes.js';
+import { sfx } from './audio.js';
 
 export const SPINNER_VALUE_PER_TURN = SPINNER_VALUE;
 export const SPINNER_HALF_LEN = 46;
@@ -66,4 +69,18 @@ export function tickSpinner(sp, dt, onTurn) {
     if (onTurn) onTurn(gained);
   }
   if (sp.flash > 0) sp.flash--;
+}
+
+// One tick of the carousel with its payout: each full turn pays 100 times
+// the multiplier, feeds the strength mission, and pops the score where the
+// carousel sits. The conductor calls this once per tick.
+export function tickSpinnerPaid(game, dt) {
+  tickSpinner(game.spinner, dt, (turns) => {
+    const value = turns * 100 * game.scoring.multiplier;
+    game.scoring.score += value;
+    logScore('SPINNER', value, game.scoring.score);
+    progressMission(game.modes, 'strength', turns);
+    addPopup(game.scoring, game.spinner.x, game.spinner.y - 60, `SPIN +${fmt(value)}`);
+    sfx.spinner();
+  });
 }

@@ -1,6 +1,6 @@
 // hud.js — the scoreboard, the lit inserts, the banners and the ticket-stub
 // proof screen. Big numbers, summed on screen, always agreeing with the table.
-import { GAME_W, HUD_H, PALETTE, HIGH_SCORES } from './constants.js';
+import { GAME_W, GAME_H, HUD_H, PALETTE, HIGH_SCORES } from './constants.js';
 import { fmt } from './scoring.js';
 import { missionsDoneCount } from './modes.js';
 import { highScoreTableWith, rankOnTable } from './bonus.js';
@@ -321,5 +321,38 @@ export function drawGameOver(ctx, game) {
   ctx.fillText(bonus.newHigh ? '★ NEW HIGH SCORE! ★' : `Rank on the table: #${bonus.finalRank || '—'}`, 480, 540);
   ctx.font = 'bold 16px sans-serif';
   ctx.fillText('Press ENTER to play again', 480, 600);
+  ctx.restore();
+}
+
+// The staged bonus countdown line: the bonus value times the multiplier,
+// printed on the apron while the ball's bonus counts down.
+export function drawBonusLine(ctx, game) {
+  if (!game.bonusLine) return;
+  ctx.save();
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`BONUS ${fmt(game.bonusLine.value)} x ${game.bonusLine.mult}`, 60, 1160);
+  ctx.restore();
+}
+
+// The attract screen: the title over a dimmed table, before the first game.
+export function drawAttract(ctx, game) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(16, 8, 32, 0.82)';
+  ctx.fillRect(0, 0, GAME_W, GAME_H);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 64px sans-serif';
+  ctx.fillText('MIDWAY', 480, 480);
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('THE CARNIVAL TABLE', 480, 524);
+  ctx.font = '18px sans-serif';
+  ctx.fillText('Tickets → Prizes → GRAND PRIZE', 480, 566);
+  ctx.fillText('Earn tickets by aiming. Three tickets light the GRAND PRIZE.', 480, 596);
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillStyle = '#80ed99';
+  ctx.fillText('Press ENTER or click to play', 480, 660);
   ctx.restore();
 }
