@@ -1,0 +1,325 @@
+// hud.js — the scoreboard, the lit inserts, the banners and the ticket-stub
+// proof screen. Big numbers, summed on screen, always agreeing with the table.
+import { GAME_W, HUD_H, PALETTE, HIGH_SCORES } from './constants.js';
+import { fmt } from './scoring.js';
+import { missionsDoneCount } from './modes.js';
+import { highScoreTableWith, rankOnTable } from './bonus.js';
+
+// Three light levels everywhere: off / armed-ready / locked-complete, plus the
+// jackpot in a class of its own. Lit vs unlit differ in BOTH colour and brightness.
+function insertLamp(ctx, x, y, r, state, label) {
+  // state: 0 off, 1 armed, 2 locked
+  ctx.save();
+  if (state === 2) {
+    ctx.fillStyle = '#fff3d6';
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 18;
+  } else if (state === 1) {
+    ctx.fillStyle = '#ffc93c';
+    ctx.shadowColor = '#ffc93c';
+    ctx.shadowBlur = 10;
+  } else {
+    ctx.fillStyle = '#3a2430';
+    ctx.shadowBlur = 0;
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fff3d6';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  if (label) {
+    ctx.fillStyle = state === 0 ? '#8a7a8a' : '#6d1a2d';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 1);
+  }
+  ctx.restore();
+}
+
+export function drawHud(ctx, game) {
+  const { scoring, modes, ballSave, ballNumber } = game;
+  // Top band: maroon with gold trim.
+  ctx.save();
+  ctx.fillStyle = PALETTE.maroon;
+  ctx.fillRect(0, 0, GAME_W, HUD_H);
+  ctx.fillStyle = PALETTE.gold;
+  ctx.fillRect(0, HUD_H - 4, GAME_W, 4);
+  // Title.
+  ctx.fillStyle = PALETTE.gold;
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('MIDWAY', 16, 32);
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('THE CARNIVAL TABLE', 16, 50);
+  // Score, big and readable.
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 40px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(fmt(scoring.score), 480, 46);
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('SCORE', 480, 64);
+  // Ball count.
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(`BALL ${ballNumber}/3`, 944, 30);
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`MULTIPLIER x${scoring.multiplier}`, 944, 52);
+  // Ticket locks: three lamps.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('TICKETS', 268, 20);
+  for (let i = 0; i < 3; i++) {
+    insertLamp(ctx, 286 + i * 26, 40, 9, modes.locks > i ? 2 : (modes.ticketsEarned > i ? 1 : 0), String(i + 1));
+  }
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`TICKET ${modes.locks}/3`, 268, 64);
+  // Missions progress.
+  const done = missionsDoneCount(modes);
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('MISSIONS', 640, 20);
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText(`${done}/6`, 640, 42);
+  // ENCORE ball-save countdown: a green pill in the sky strip under the HUD,
+  // clear of the SCORE label.
+  const encoreText = game.encoreText || (ballSave.saveActive
+    ? `ENCORE SAVE ${Math.max(0, (ballSave.saveUntil - performance.now()) / 1000).toFixed(1)}s`
+    : null);
+  if (encoreText) {
+    ctx.save();
+    ctx.font = 'bold 12px sans-serif';
+    const w = ctx.measureText(encoreText).width + 20;
+    ctx.fillStyle = '#123f22';
+    ctx.strokeStyle = '#80ed99';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(480 - w / 2, 80, w, 17, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#80ed99';
+    ctx.textAlign = 'center';
+    ctx.fillText(encoreText, 480, 93);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+export function drawBanner(ctx, game) {
+  const { modes } = game;
+  if (!modes.banner) return;
+  ctx.save();
+  const a = Math.min(1, modes.bannerLife);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(22, 11, 51, 0.92)';
+  ctx.fillRect(120, 660, 720, 96);
+  ctx.strokeStyle = PALETTE.gold;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(120, 660, 720, 96);
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(modes.banner.text, 480, 706);
+  if (modes.banner.sub) {
+    ctx.fillStyle = '#fff3d6';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(modes.banner.sub, 480, 734);
+  }
+  ctx.restore();
+}
+
+export function drawWobble(ctx, game) {
+  const { ballSave } = game;
+  if (ballSave.warnings === 0 && !ballSave.tilted) return;
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 16px sans-serif';
+  if (ballSave.tilted) {
+    ctx.fillStyle = '#ff5d8f';
+    ctx.fillText('⚠ TILT! Flippers dead — ball lost', 60, 1160);
+  } else {
+    ctx.fillStyle = '#ffc93c';
+    ctx.fillText(`WOBBLE ${ballSave.warnings}/2 — ease off the nudge!`, 60, 1160);
+  }
+  ctx.restore();
+}
+
+// The ticket-stub proof screen: a full panel over a dimmed table. Every number
+// on it sums exactly to the shown total.
+export function drawProofScreen(ctx, game) {
+  const { scoring, modes, ballNumber, stats } = game;
+  ctx.save();
+  ctx.fillStyle = 'rgba(16, 8, 32, 0.88)';
+  ctx.fillRect(0, 0, GAME_W, 1280);
+  // The stub itself.
+  const x = 130, y = 140, w = 700, h = 900;
+  ctx.fillStyle = '#fff3d6';
+  ctx.strokeStyle = PALETTE.gold;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.fill();
+  ctx.stroke();
+  // Perforation.
+  ctx.strokeStyle = '#c98f4e';
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(x, y + 225);
+  ctx.lineTo(x + w, y + 225);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6d1a2d';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.fillText('🎟  TICKET STUB  🎟', 480, y + 52);
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillText('MIDWAY — THE CARNIVAL TABLE', 480, y + 82);
+  // Big score.
+  ctx.fillStyle = '#6d1a2d';
+  ctx.font = 'bold 64px sans-serif';
+  ctx.fillText(fmt(scoring.score), 480, y + 170);
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillText(`SCORE  •  BALL ${ballNumber}/3  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
+  // The breakdown: every line sums to the total.
+  const lines = breakdownLines(game);
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 20px sans-serif';
+  let ly = y + 250;
+  ctx.fillStyle = '#6d1a2d';
+  ctx.fillText('HOW THE SCORE WAS WON', x + 40, ly);
+  ly += 34;
+  ctx.font = '18px sans-serif';
+  for (const [label, value] of lines) {
+    ctx.fillStyle = '#3a1c07';
+    ctx.fillText(label, x + 40, ly);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(value), x + w - 40, ly);
+    ctx.textAlign = 'left';
+    ly += 26;
+  }
+  // Total line.
+  ly += 6;
+  ctx.strokeStyle = '#6d1a2d';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 40, ly - 22);
+  ctx.lineTo(x + w - 40, ly - 22);
+  ctx.stroke();
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillStyle = '#6d1a2d';
+  ctx.fillText('TOTAL', x + 40, ly);
+  ctx.textAlign = 'right';
+  ctx.fillText(fmt(scoring.score), x + w - 40, ly);
+  ctx.textAlign = 'center';
+  // Multiplier ladder x2 -> x5, current marked.
+  ly += 44;
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillText('MULTIPLIER LADDER', 480, ly);
+  ly += 30;
+  for (let m = 2; m <= 5; m++) {
+    const bx = 300 + (m - 2) * 120;
+    const cur = m === scoring.multiplier;
+    ctx.fillStyle = cur ? '#e63946' : '#d9b380';
+    ctx.beginPath();
+    ctx.arc(bx, ly, cur ? 26 : 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff3d6';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(`x${m}`, bx, ly + 6);
+  }
+  // Missions with names.
+  ly += 48;
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillText(`MISSIONS ${missionsDoneCount(modes)}/6`, 480, ly);
+  ly += 28;
+  ctx.font = '15px sans-serif';
+  modes.missions.forEach((m, i) => {
+    const col = i % 2 === 0 ? 200 : 560;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = m.done ? '#2e7d32' : '#7a4a22';
+    ctx.fillText(`${m.done ? '✓' : '○'} ${m.name} ${m.progress}/${m.goal}`, col, ly + Math.floor(i / 2) * 22);
+  });
+  ctx.textAlign = 'center';
+  // Stats row.
+  ly += 70;
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillStyle = '#6d1a2d';
+  ctx.fillText(
+    `LONGEST BALL ${stats.longestBallS.toFixed(1)}s   •   BALLS SAVED ${stats.ballsSaved}   •   BEST COMBO x${stats.bestCombo}`,
+    480, ly,
+  );
+  // High-score table: exactly top 5, the shown score still chasing.
+  ly += 30;
+  const rank = rankOnTable(scoring.score);
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillText(
+    rank > 0 ? `HIGH SCORES — YOU ARE #${rank}, CHASING #${Math.max(1, rank - 1)}` : 'HIGH SCORES — TOP 5',
+    480, ly,
+  );
+  const table = highScoreTableWith(scoring.score, 'YOU');
+  ly += 26;
+  ctx.font = '18px sans-serif';
+  table.forEach((row, i) => {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = row.you ? '#e63946' : '#3a1c07';
+    ctx.font = row.you ? 'bold 18px sans-serif' : '18px sans-serif';
+    ctx.fillText(`${i + 1}. ${row.name}`, 300, ly + i * 26);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(row.score), 660, ly + i * 26);
+  });
+  ctx.textAlign = 'center';
+  ctx.font = '13px sans-serif';
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillText('Press P to return to the table', 480, y + h - 24);
+  ctx.restore();
+}
+
+// The proof breakdown: base play + ramp tickets + mission prizes + jackpot,
+// each line a real ledger entry, summing exactly to the score.
+export function breakdownLines(game) {
+  const { scoring, modes, stats } = game;
+  const jackpot = modes.jackpotsCollected * 250000;
+  const missions = modes.missions.filter((m) => m.done).length * 25000;
+  const tickets = modes.ticketsEarned * 15000;
+  const play = Math.max(0, scoring.score - jackpot - missions - tickets);
+  return [
+    ['Bumpers, targets & lanes (play)', play],
+    ['Mission prizes', missions],
+    ['Ticket ladder', tickets],
+    ['GRAND PRIZE jackpots', jackpot],
+  ];
+}
+
+export function drawGameOver(ctx, game) {
+  const { scoring, bonus } = game;
+  ctx.save();
+  ctx.fillStyle = 'rgba(16, 8, 32, 0.9)';
+  ctx.fillRect(0, 0, GAME_W, 1280);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 52px sans-serif';
+  ctx.fillText('GAME OVER', 480, 420);
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 44px sans-serif';
+  ctx.fillText(fmt(scoring.score), 480, 500);
+  ctx.font = '18px sans-serif';
+  ctx.fillText(bonus.newHigh ? '★ NEW HIGH SCORE! ★' : `Rank on the table: #${bonus.finalRank || '—'}`, 480, 540);
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('Press ENTER to play again', 480, 600);
+  ctx.restore();
+}

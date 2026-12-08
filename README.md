@@ -1,0 +1,24 @@
+# MIDWAY — The Carnival Table
+
+A travelling carnival midway at night, string lights over everything. The ball is
+a prize ball rolling through the fair. Earn tickets by aiming, buy prizes with
+tickets, and light the GRAND PRIZE jackpot on the FERRIS WHEEL ramp.
+
+- **FERRIS WHEEL ramp** — the orbit around the dome, feeds the GRAND PRIZE jackpot
+- **ROLLER COASTER ramp** — builds the multiplier, up to x5
+- **POPCORN POPPERS** — 3 pop bumpers that flash with score popups
+- **R-I-N-G-S ring toss** — 6 drop targets on a wooden shelf
+- **CAROUSEL spinner** — a spinning carousel horse
+- **6 carnival-game missions** — RING TOSS, DUCK POND, BALLOON POP, STRENGTH TEST,
+  WHACK-A-MOLE, CAROUSEL
+- **3 ticket locks → GRAND PRIZE 3-ball multiball**, jackpot lit at 5x
+- **ENCORE ball save** (5s, visible countdown) and **WOBBLE nudge/tilt**
+
+Controls: Z / ← left flipper, / / → right flipper, SPACE hold-and-release plunger
+(skill shot band pays 25,000), N nudge, P ticket-stub proof screen, ENTER start.
+
+Play: serve `game/` with `node serve.ts` and open http://localhost:8080.
+
+Built for the make.fun best-pinball-game-20261208-1600 bounty.
+
+[![MIDWAY](https://img.shields.io/badge/MIDWAY-carnival%20pinball-e63946?ref=keen-harbor-21)](https://make.fun/c/best-pinball-game-20261208-1600)
