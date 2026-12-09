@@ -5,6 +5,7 @@ import { fmt } from './scoring.js';
 import { missionsDoneCount } from './modes.js';
 import { GRAND_MIDWAY_JACKPOT } from './grandmidway.js';
 import { championCurrent, championNext } from './champion.js';
+import { CROWN_JACKPOT } from './crown.js';
 import { highScoreTableWith, rankOnTable } from './bonus.js';
 
 // Three light levels everywhere: off / armed-ready / locked-complete, plus the
@@ -106,14 +107,23 @@ export function drawHud(ctx, game) {
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText(`COMBO x${scoring.combo}`, 944, 68);
   // The pill slot under the HUD: one pill, up to two segments joined with
-  // a dot — the live stakes, in priority order: the CHAMPION ladder
-  // (current rung, next rung, seconds left), the ENCORE save, the GRAND
-  // MIDWAY jackpot, and the GRAND MIDWAY bank progress (1/2) that stays
-  // lit from the first bank completion of the ball. A staged frame fixes
-  // its ENCORE text; live play counts the save down.
+  // a dot — the live stakes, in priority order: the MIDWAY CROWN (the
+  // FERRIS WHEEL crown jackpot, then the 5× poppers, with seconds left),
+  // the CHAMPION ladder (current rung, next rung, seconds left), the
+  // ENCORE save, the GRAND MIDWAY jackpot, and the GRAND MIDWAY bank
+  // progress (1/2) that stays lit from the first bank completion of the
+  // ball. A staged frame fixes its ENCORE text; live play counts the
+  // save down.
   const ch = game.champion;
   const chActive = ch && ch.active;
+  const crown = game.crown;
+  const crownActive = crown && crown.active;
   const pillSegs = [];
+  if (crownActive) {
+    pillSegs.push(crown.jackpotPaid
+      ? `★ MIDWAY CROWN — POPPERS 5× • ${Math.max(0, Math.ceil(crown.timeLeft))}s ★`
+      : `★ MIDWAY CROWN — FERRIS PAYS ${fmt(CROWN_JACKPOT)} • ${Math.max(0, Math.ceil(crown.timeLeft))}s ★`);
+  }
   if (chActive) {
     const next = championNext(ch);
     pillSegs.push(next !== null
@@ -171,12 +181,24 @@ export function drawBanner(ctx, game) {
   ctx.lineWidth = 3;
   ctx.strokeRect(240, 612, 480, 80);
   ctx.fillStyle = '#ffd166';
-  ctx.font = 'bold 26px sans-serif';
   ctx.textAlign = 'center';
+  // Fit the title inside the panel: a long mode name shrinks a step
+  // instead of spilling past the panel's edges.
+  let titleSize = 26;
+  ctx.font = `bold ${titleSize}px sans-serif`;
+  while (titleSize > 16 && ctx.measureText(modes.banner.text).width > 456) {
+    titleSize -= 1;
+    ctx.font = `bold ${titleSize}px sans-serif`;
+  }
   ctx.fillText(modes.banner.text, 480, 652);
   if (modes.banner.sub) {
     ctx.fillStyle = '#fff3d6';
-    ctx.font = '13px sans-serif';
+    let subSize = 13;
+    ctx.font = `${subSize}px sans-serif`;
+    while (subSize > 10 && ctx.measureText(modes.banner.sub).width > 456) {
+      subSize -= 1;
+      ctx.font = `${subSize}px sans-serif`;
+    }
     ctx.fillText(modes.banner.sub, 480, 676);
   }
   ctx.restore();
@@ -251,7 +273,7 @@ export function drawProofScreen(ctx, game) {
     ctx.textAlign = 'right';
     ctx.fillText(fmt(value), x + w - 40, ly);
     ctx.textAlign = 'left';
-    ly += 26;
+    ly += 24;
   }
   // Total line.
   ly += 6;
@@ -329,9 +351,9 @@ export function drawProofScreen(ctx, game) {
     ctx.textAlign = 'left';
     ctx.fillStyle = row.you ? '#e63946' : '#3a1c07';
     ctx.font = row.you ? 'bold 18px sans-serif' : '18px sans-serif';
-    ctx.fillText(`${i + 1}. ${row.name}`, 300, ly + i * 26);
+    ctx.fillText(`${i + 1}. ${row.name}`, 300, ly + i * 24);
     ctx.textAlign = 'right';
-    ctx.fillText(fmt(row.score), 660, ly + i * 26);
+    ctx.fillText(fmt(row.score), 660, ly + i * 24);
   });
   ctx.textAlign = 'center';
   ctx.font = '13px sans-serif';
@@ -348,11 +370,12 @@ export function breakdownLines(game) {
   const jackpot = modes.jackpotsCollected * 250000;
   const grandMidway = game.grandMidway.jackpotsCollected * GRAND_MIDWAY_JACKPOT;
   const champion = game.champion ? game.champion.earned : 0;
+  const crown = game.crown ? game.crown.earned : 0;
   const missions = modes.missions.filter((m) => m.done).length * 25000;
   const tickets = modes.ticketsEarned * 15000;
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - missions - tickets - tour - skill);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - missions - tickets - tour - skill);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -362,6 +385,7 @@ export function breakdownLines(game) {
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],
     ['CHAMPION jackpots', champion],
+    ['MIDWAY CROWN jackpots', crown],
   ];
 }
 
@@ -414,8 +438,9 @@ export function drawAttract(ctx, game) {
   ctx.fillText('Light all five booths to complete the tour — three skill-shot tiers on the plunger.', 480, 614);
   ctx.fillText('Complete R-I-N-G-S twice in one ball — GRAND MIDWAY multiball, JACKPOT lane pays 100,000.', 480, 638);
   ctx.fillText('Complete R-I-N-G-S a third time — CHAMPION wizard mode, jackpots up to 400,000.', 480, 662);
+  ctx.fillText('Complete CHAMPION — MIDWAY CROWN: the FERRIS WHEEL pays 750,000 and poppers pay 5×.', 480, 686);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 696);
+  ctx.fillText('Press ENTER or click to play', 480, 720);
   ctx.restore();
 }

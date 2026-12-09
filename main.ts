@@ -49,7 +49,14 @@
 // completion starts the multiball — and the fourth screenshot's banner
 // names GRAND MIDWAY, with the CHAMPION ladder on the pill beside it. The
 // proof panel on the third screenshot shows the full score breakdown, and
-// the high-score table keeps exactly the top five rows. Static files only: game/index.html
+// the high-score table keeps exactly the top five rows. Round 19 adds the
+// fourth rung above CHAMPION: completing all three wizard jackpots crowns
+// the player — MIDWAY CROWN, a 20-second window where the R-I-N-G-S bank
+// re-stands in gold, the FERRIS WHEEL ramp pays a single CROWN JACKPOT of
+// 750,000, and every POPCORN POPPER pays 5× and turns gold; the HUD pill
+// names the crown stakes and the proof panel carries its own crown line,
+// and the fourth screenshot shows the crown live with the ladder already
+// collected. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

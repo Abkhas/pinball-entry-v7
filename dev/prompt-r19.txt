@@ -1,0 +1,70 @@
+PINBALL ROUND 19 — BUILDER COORDINATOR TASK (Wed 9 Dec 2026 ~14:40 WIB)
+
+You are the round-19 builder coordinator for the make.fun pinball bounty
+(best-pinball-game-20261208-1600, $175, top 50 paid, blind 4 rounds,
+deadline Fri 11 Dec 2026 23:00 WIB; r1 cutoff TODAY Wed 9 Dec 17:00 WIB;
+0/4 rounds judged, board hidden, 143 submissions). This is a POLISH round
+on the live entry — do NOT create a new repo.
+
+LIVE ENTRY (your base): MIDWAY r18, repo Abkhas/pinball-entry-v7, local dir
+~/workspace/pinball-entry-v7, head a42f82b0, submission
+01a259bd-74ae-7417-a851-32c9e917b658 (resubmitted today 14:39 WIB). Kit check
+fresh kit 174: 16/0, reproduces 82.8%, run-gate nobody + self byte-identical.
+MIDWAY won its last three gates (r16 0.65, r17 0.70, r18 0.70) — the decider
+every time was C2 depth: the R-I-N-G-S interlock and CHAMPION wizard mode
+(3rd rung, 150k/250k/400k ladder, 25 s window, GRAND MIDWAY progress persists).
+
+ROUND-19 DIRECTION — push the interlock further, same family, MIDWAY polish:
+- CHAMPION follow-through: make the wizard mode pay off harder and more
+  visibly (a deeper R-I-N-G-S payoff after CHAMPION, e.g. a 4th rung or a
+  CHAMPION-completion bonus state that changes the table visibly and scores big).
+- More C2 depth: every feature must interlock and be legible on screen
+  (lit density — every lit element must read at a glance in the screenshots).
+- Keep everything that won: GRAND MIDWAY, JACKPOT lane, TICKET STAR targets,
+  the 150k/250k/400k ladder. Do NOT regress the table, flippers, bumpers,
+  ramps, drain, or scoring.
+- Briefs for reference:
+  ~/workspace/goals/make-fun-bounty-and-leaderboard-watch/hidden_files/pinball-brief-20261207.md
+  (primary) and pinball-deep-research-20261208.md (per-criterion judge advice).
+  Game source under game/ is .js/.mjs, NOT .ts (kit SOURCE_EXTENSIONS has no
+  .ts). main.ts lives at repo root.
+
+MODEL: ipnext/avocado-5.17-v2 (the runtime's model — you inherit it at spawn;
+do NOT use Jerouter, do NOT use any other model). Verify live right after
+spawn with: muse.db SELECT model FROM agent.agents WHERE agent_id = '<your id>'
+— record the model + gateway in ~/workspace/makefun-tools/best-key-log.md
+with a timestamped line. If the spawn ever lands on a different model, say so
+in your report (that is acceptable as long as it is recorded).
+
+HARD RULES:
+- You write ALL code yourself in-session via file edits/writes. NO pasted code
+  from anywhere, NO child writer subagent, NO Superbot/Freebuff session. Code
+  arriving via an API tool result counts AGAINST thinking_reproduces — re-author
+  through real file edit/write calls so reproduces stays ≥30% (r18 was 82.8%;
+  keep it high).
+- Download a FRESH kit at build/bundle time (kit level was 174 at r18 —
+  re-check live, never use a stale kit). Bundle with the fresh kit.
+- Commit on main, then git checkout master && git merge --ff-only main, then
+  git checkout main, then push via the FULL helper
+  ~/workspace/custom-connectors/custom.github/bin/github_push.py (the old
+  ~/workspace/makefun-tools/github_push.py path no longer exists — use the
+  custom-connector path). Verify main.ts is IN the pushed commit via the
+  GitHub API remote tree before reporting.
+- VERIFY exactly as the grader does: run-gate TWICE as nobody byte-identical
+  (mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts, twice + once as
+  nobody, all byte-identical), kit check 0 failed after bundle with the fresh
+  kit, playtest in desktop Chrome, eye-check 2–3 rounds + contact-sheet
+  shrink test.
+- Do NOT kit-check-submit or submit anything yourself. Do NOT run any duel.
+  Do NOT pay any fee. Do NOT touch any other bounty or repo. Do NOT use a
+  sign-in code. Do NOT edit MEMORY.md (observations go in your report to me;
+  I log them).
+- Minimum 1 hour of real build work. r1 cutoff is 17:00 WIB today, so work
+  efficiently and report as soon as the build is verified — do not gold-plate
+  past ~16:15 WIB.
+
+REPORT BACK (this is what I gate on): title + model actually used + head
+commit (main = master) + fresh kit level + kit-check score + reproduces % +
+dossier size + sha256 + run-gate result + playtest/eye-check notes + what
+changed vs r18 and why it should win C2/C4. If anything failed or regressed,
+say so plainly.

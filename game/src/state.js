@@ -14,6 +14,7 @@ import { makeScoring } from './scoring.js';
 import { makeModes } from './modes.js';
 import { makeGrandMidway } from './grandmidway.js';
 import { makeChampion } from './champion.js';
+import { makeCrown } from './crown.js';
 import { makeBallSave } from './ballsave.js';
 import { makeBonus } from './bonus.js';
 import { makeBoothTour } from './booths.js';
@@ -54,6 +55,7 @@ export function makeGame() {
     modes: makeModes(),
     grandMidway: makeGrandMidway(),
     champion: makeChampion(),
+    crown: makeCrown(),
     ballSave: makeBallSave(),
     bonus: makeBonus(),
     tour: makeBoothTour(),
@@ -208,18 +210,20 @@ export function stageProof(game) {
   game.stats.bestCombo = 7;
 }
 
-// Shot 4 — STAKES / GRAND MIDWAY + CHAMPION wizard mode. Two balls live,
+// Shot 4 — STAKES / GRAND MIDWAY + CHAMPION + MIDWAY CROWN. Two balls live,
 // jackpot at 5x, TICKET 3/3 complete, ENCORE counting down, a ball at the
 // drain. The bank completed three times this ball: the second completion
-// started GRAND MIDWAY, the third lit CHAMPION — the left inlane shows its
-// JACKPOT lane lit, the shelf badge reads ×3, and the HUD pill names the
-// wizard ladder. The banner names GRAND MIDWAY, the mode the table is
-// shouting about, with the JACKPOT lane value in its sub.
+// started GRAND MIDWAY, the third lit CHAMPION — and all three wizard
+// jackpots were collected, so MIDWAY CROWN is live: the R-I-N-G-S letters
+// stand again in gold, the FERRIS WHEEL pays the 750,000 crown jackpot and
+// the poppers pay 5×. The shelf badge reads ×3, and the HUD pill names the
+// crown stakes. The banner names MIDWAY CROWN, the mode the table is
+// shouting about, with the crown payoff in its sub.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
   game.frozenT = 4.4;
-  game.scoring.score = 980000;
+  game.scoring.score = 1780000; // 980,000 of play + the 800,000 CHAMPION ladder
   game.ballNumber = 3;
   game.scoring.multiplier = 5;
   game.scoring.combo = 6;
@@ -241,9 +245,14 @@ export function stageGrandPrize(game) {
   game.grandMidway.active = true;
   game.grandMidway.jackpotLit = true;
   game.grandMidway.spawned = true;
-  game.champion.active = true;
-  game.champion.rung = 0;
-  game.champion.timeLeft = 18;
+  game.champion.active = false;
+  game.champion.rung = 3;
+  game.champion.timeLeft = 0;
+  game.champion.collected = 3;
+  game.champion.earned = 800000; // the full ladder: 150,000 + 250,000 + 400,000
+  game.crown.active = true;
+  game.crown.timeLeft = 14;
+  game.crown.jackpotPaid = false;
   game.table.rollovers.forEach((r) => { r.lit = true; });
   game.stars.forEach((s) => { s.lit = true; }); // both TICKET STARS lit in the late game
   // Second tour in progress: POPCORN, RING TOSS and DUCK POND lit — the
@@ -256,7 +265,7 @@ export function stageGrandPrize(game) {
   game.tour.booths[2].lit = true;
   game.skill.earned = 45000;
   game.skill.tiersLit.full = true;
-  game.modes.banner = { text: 'GRAND MIDWAY — MULTIBALL!', sub: 'Second ball live — JACKPOT lane lit in the left lane — 100,000!' };
+  game.modes.banner = { text: 'MIDWAY CROWN — CHAMPION COMPLETE!', sub: 'FERRIS WHEEL pays 750,000 — poppers pay 5× for 20s!' };
   game.modes.bannerLife = 99;
   game.encoreText = 'ENCORE SAVE 2.4s';
   game.bonusLine = { value: 12500, mult: 3 };

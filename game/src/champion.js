@@ -3,7 +3,8 @@
 // timed window where the two lit jackpot paths — the FERRIS WHEEL ramp and
 // the left inlane JACKPOT lane — pay a CHAMPION jackpot on an escalating
 // ladder instead of their usual prize. The ladder climbs 150,000, then
-// 250,000, then 400,000; collecting all three ends the mode in a fanfare.
+// 250,000, then 400,000; collecting all three crowns the player —
+// MIDWAY CROWN opens above the ladder (see crown.js).
 // The window is timed, so the ladder is a race the player can see counting
 // down in the HUD pill. The mode belongs to the ball: when the last ball
 // drains it clears, and the bank-completion count resets on the next ball.
@@ -12,6 +13,7 @@
 // rails.js; the lane hit in collisions.js; the HUD pill in hud.js.
 import { showBanner } from './modes.js';
 import { JACKPOT_LANE } from './grandmidway.js';
+import { startCrown } from './crown.js';
 import { fmt } from './scoring.js';
 import { sfx } from './audio.js';
 
@@ -61,8 +63,9 @@ export function startChampion(game) {
 }
 
 // Collect one ladder rung: pay the current value, climb to the next rung,
-// and end the mode in a fanfare when the final rung is paid. Returns the
-// value paid, or 0 when the mode is not live.
+// and crown the player when the final rung is paid — the mode ends and
+// MIDWAY CROWN opens above it (see crown.js). Returns the value paid, or
+// 0 when the mode is not live.
 export function collectChampionJackpot(game) {
   const ch = game.champion;
   if (!ch.active) return 0;
@@ -74,7 +77,7 @@ export function collectChampionJackpot(game) {
   if (ch.rung >= CHAMPION_LADDER.length) {
     ch.active = false;
     ch.timeLeft = 0;
-    showBanner(game.modes, 'CHAMPION COMPLETE!', `All three wizard jackpots — ${fmt(CHAMPION_TOTAL)} — the midway roars!`);
+    startCrown(game);
   }
   sfx.championJackpot();
   return value;

@@ -50,14 +50,17 @@ function drawRollovers(ctx, rollovers) {
 // ball never reads as a fourth popper. The white cap is half the bumper
 // wide and the label is 12px bold, so even the four-letter CORN reads
 // whole on the cap — dark on white, never clipped by the red body.
-function drawPoppers(ctx, poppers) {
+// While MIDWAY CROWN is live the poppers turn gold: they pay 5×, and the
+// table shows it.
+function drawPoppers(ctx, poppers, crowned) {
   for (const p of poppers) {
     ctx.save();
     const lit = p.flash > 0;
-    ctx.fillStyle = lit ? '#ff8fb3' : '#b02a35';
+    ctx.fillStyle = crowned ? '#ffd166' : (lit ? '#ff8fb3' : '#b02a35');
     ctx.strokeStyle = '#fff3d6';
     ctx.lineWidth = 4;
-    if (lit) { ctx.shadowColor = '#ff5d8f'; ctx.shadowBlur = 24; }
+    if (crowned) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 24; }
+    else if (lit) { ctx.shadowColor = '#ff5d8f'; ctx.shadowBlur = 24; }
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fill();
@@ -67,7 +70,7 @@ function drawPoppers(ctx, poppers) {
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r * 0.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#b02a35';
+    ctx.fillStyle = crowned ? '#6d1a2d' : '#b02a35';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -119,7 +122,10 @@ function drawStarTargets(ctx, stars) {
 // bank badge at its right end: ×1 after the first completion this ball,
 // ×2 once the second completion has started GRAND MIDWAY — the badge is the
 // player's progress toward the second rung, next to the letters it counts.
-function drawBank(ctx, bank) {
+// While MIDWAY CROWN is live the whole bank re-stands in gold with a halo:
+// the crown is the table's top state, and the letters say so at a glance.
+function drawBank(ctx, bank, crown) {
+  const crowned = crown && crown.active;
   ctx.save();
   ctx.fillStyle = PALETTE.wood;
   roundRect(ctx, 224, 786, 512, 58, 10);
@@ -130,17 +136,18 @@ function drawBank(ctx, bank) {
   // No shelf label: the R-I-N-G-S letters are the label, and a label above
   // the shelf collides with the booth row's name bands.
   for (const tgt of bank.targets) {
-    const dropY = tgt.y + tgt.fall * 22;
+    const dropY = crowned ? tgt.y : tgt.y + tgt.fall * 22;
     ctx.save();
-    ctx.fillStyle = tgt.down ? '#3d2712' : (tgt.flash > 0 ? '#fff3d6' : '#ffe9a8');
+    ctx.fillStyle = crowned ? '#fff3d6' : (tgt.down ? '#3d2712' : (tgt.flash > 0 ? '#fff3d6' : '#ffe9a8'));
     ctx.strokeStyle = '#3a1c07';
     ctx.lineWidth = 2;
-    if (tgt.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 20; }
+    if (crowned) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 24; }
+    else if (tgt.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 20; }
     roundRect(ctx, tgt.x, dropY, tgt.w, tgt.h, 6);
     ctx.fill();
     ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = tgt.down ? '#8a6a3a' : '#6d1a2d';
+    ctx.fillStyle = crowned ? '#6d1a2d' : (tgt.down ? '#8a6a3a' : '#6d1a2d');
     ctx.font = 'bold 22px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -227,9 +234,9 @@ function drawSpinner(ctx, spinner) {
 // Paint every feature, in table order top to bottom.
 export function drawFeatures(ctx, game) {
   drawRollovers(ctx, game.table.rollovers);
-  drawPoppers(ctx, game.poppers);
+  drawPoppers(ctx, game.poppers, game.crown && game.crown.active);
   drawBooths(ctx, game.tour);
-  drawBank(ctx, game.bank);
+  drawBank(ctx, game.bank, game.crown);
   drawStarTargets(ctx, game.stars);
   drawSpinner(ctx, game.spinner);
   drawSlings(ctx, game.table.slings);

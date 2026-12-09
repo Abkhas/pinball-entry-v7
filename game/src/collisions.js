@@ -9,6 +9,7 @@ import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount,
 import { hitStarTarget } from './targets.js';
 import { hitJackpotLane, startGrandMidway, relightGrandJackpot, collectGrandJackpot, GRAND_MIDWAY_JACKPOT, JACKPOT_LANE } from './grandmidway.js';
 import { startChampion, collectChampionJackpot } from './champion.js';
+import { CROWN_POPPER_MULT } from './crown.js';
 import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { collideSpinner } from './spinner.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
@@ -31,8 +32,10 @@ export function collideBall(game, b) {
   collideSpinner(b, g.spinner);
 
   // Popcorn poppers: a hit flashes the ring and feeds the balloon mission.
+  // While MIDWAY CROWN is live every popper pays 5x its base value.
   hitPopper(b, g.poppers, (p, value) => {
-    award(g.scoring, p.x, p.y - 40, value, '');
+    const crowned = g.crown.active;
+    award(g.scoring, p.x, p.y - 40, crowned ? value * CROWN_POPPER_MULT : value, crowned ? 'CROWN ×5' : '');
     progressMission(g.modes, 'balloonpop', 1);
     if (totalPopperHits(g.poppers) % 10 === 0) feedTicketMeter(g.scoring);
     sfx.bumper();

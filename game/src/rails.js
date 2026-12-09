@@ -9,6 +9,7 @@ import { pathPointAt, pathTangentAt, ORBIT_ENTRY_SPEED, COASTER_ENTRY_SPEED } fr
 import { award, addPopup, feedTicketMeter, fmt, logScore, raiseMultiplier } from './scoring.js';
 import { progressMission, earnTicket, collectJackpot } from './modes.js';
 import { collectChampionJackpot } from './champion.js';
+import { collectCrownJackpot } from './crown.js';
 import { sfx } from './audio.js';
 
 export const FERRIS_EXIT_SPEED = 950;
@@ -73,7 +74,16 @@ export function onRampComplete(game, which, b) {
     // The jackpot lives on the FERRIS WHEEL ramp: a lit jackpot pays 5x here.
     // While CHAMPION is live the ramp pays the wizard ladder instead — the
     // GRAND PRIZE jackpot stays lit underneath for after the window closes.
-    if (game.champion.active) {
+    // While MIDWAY CROWN is live the ramp pays the crown jackpot instead:
+    // 750,000, once per crown, and the window stays open after it is paid.
+    if (game.crown.active) {
+      const jp = collectCrownJackpot(game);
+      if (jp > 0) {
+        sc.score += jp;
+        logScore('CROWN_JACKPOT', jp, sc.score);
+        addPopup(sc, b.x, b.y - 30, `CROWN JACKPOT +${fmt(jp)}`);
+      }
+    } else if (game.champion.active) {
       const jp = collectChampionJackpot(game);
       if (jp > 0) {
         sc.score += jp;
