@@ -1,5 +1,9 @@
 # MIDWAY — The Carnival Table
 
+[![make.fun · best-pinball-game-20261208-1600](https://make.fun/badge/best-pinball-game-20261208-1600.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+[![rank](https://make.fun/badge/best-pinball-game-20261208-1600/Abkhas/pinball-entry-v7/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+[![reward](https://make.fun/badge/best-pinball-game-20261208-1600/Abkhas/pinball-entry-v7/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+
 A travelling carnival midway at night, string lights over everything. The ball is
 a prize ball rolling through the fair. Earn tickets by aiming, buy prizes with
 tickets, and light the GRAND PRIZE jackpot on the FERRIS WHEEL ramp.
