@@ -14,7 +14,7 @@ import { resetMultiplier, registerAimedHit, registerWhiff, fmt, logScore, addPop
 import { computeBonus, startBonusCount, rankOnTable } from './bonus.js';
 import { resetBank, resetRollovers, resetStars } from './targets.js';
 import { resetBooths, lightNextBooth, completeTour } from './booths.js';
-import { clearCrown } from './crown.js';
+import { clearCrown, resumeCrown } from './crown.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -28,12 +28,14 @@ export const SEARCH_KICK_Y = 260;
 export const WEDGE_KICK_X = 320;
 export const WEDGE_KICK_Y = -420;
 
-// Put a fresh ball on the plunger and arm the ENCORE save.
+// Put a fresh ball on the plunger and arm the ENCORE save. A crown kept
+// across the drain resumes here, with the seconds it had left.
 export function serveBall(game, announce) {
   const b = makeBall(PLUNGER_X, PLUNGER_REST_Y);
   game.balls = [b];
   stageBall(game.plunger);
   armBallSave(game.ballSave, performance.now());
+  resumeCrown(game);
   game.stats.ballStartT = game.time;
   if (announce) announce(`Ball ${game.ballNumber} of 3 — hold SPACE to launch`);
 }

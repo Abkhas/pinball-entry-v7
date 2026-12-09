@@ -5,7 +5,7 @@
 import { inPlungerLane } from './table.js';
 import { clearGrandMidway } from './grandmidway.js';
 import { clearChampion } from './champion.js';
-import { clearCrown } from './crown.js';
+import { pauseCrownOnDrain } from './crown.js';
 import { addPopup } from './scoring.js';
 import { sfx } from './audio.js';
 
@@ -34,7 +34,9 @@ export function removeBall(game, b) {
     if (game.modes.multiball) game.modes.multiball = false;
     if (game.grandMidway) clearGrandMidway(game.grandMidway);
     if (game.champion) clearChampion(game.champion);
-    if (game.crown) clearCrown(game.crown);
+    // The crown is the one mode the drain cannot take: it pauses with
+    // its seconds left and resumes on the next ball's serve.
+    if (game.crown) pauseCrownOnDrain(game);
     return true;
   }
   return false;

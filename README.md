@@ -16,6 +16,7 @@ tickets, and light the GRAND PRIZE jackpot on the FERRIS WHEEL ramp.
 - **6 carnival-game missions** — RING TOSS, DUCK POND, BALLOON POP, STRENGTH TEST,
   WHACK-A-MOLE, CAROUSEL
 - **3 ticket locks → GRAND PRIZE 3-ball multiball**, jackpot lit at 5x
+- **MIDWAY CROWN** — completing the CHAMPION ladder (150,000 + 250,000 + 400,000) opens a 20s window: FERRIS WHEEL pays a 750,000 crown jackpot, poppers pay 5×, and the crown **survives the drain** — the window pauses and resumes on the next ball
 - **ENCORE ball save** (5s, visible countdown) and **WOBBLE nudge/tilt**
 
 Controls: Z / ← left flipper, / / → right flipper, SPACE hold-and-release plunger

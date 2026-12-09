@@ -108,8 +108,8 @@ export function drawHud(ctx, game) {
   ctx.fillText(`COMBO x${scoring.combo}`, 944, 68);
   // The pill slot under the HUD: one pill, up to two segments joined with
   // a dot — the live stakes, in priority order: the MIDWAY CROWN (the
-  // FERRIS WHEEL crown jackpot, then the 5× poppers, with seconds left),
-  // the CHAMPION ladder (current rung, next rung, seconds left), the
+  // FERRIS WHEEL crown jackpot, then the 5× poppers, with seconds left —
+  // and that it survives the drain), the CHAMPION ladder (current rung,
   // ENCORE save, the GRAND MIDWAY jackpot, and the GRAND MIDWAY bank
   // progress (1/2) that stays lit from the first bank completion of the
   // ball. A staged frame fixes its ENCORE text; live play counts the
@@ -120,9 +120,14 @@ export function drawHud(ctx, game) {
   const crownActive = crown && crown.active;
   const pillSegs = [];
   if (crownActive) {
-    pillSegs.push(crown.jackpotPaid
-      ? `★ MIDWAY CROWN — POPPERS 5× • ${Math.max(0, Math.ceil(crown.timeLeft))}s ★`
-      : `★ MIDWAY CROWN — FERRIS PAYS ${fmt(CROWN_JACKPOT)} • ${Math.max(0, Math.ceil(crown.timeLeft))}s ★`);
+    // The pill names all three crown stakes — the ramp jackpot, the
+    // popper multiplier, and the drain survival — with seconds left.
+    // A paused crown (between balls) says it waits for the next ball.
+    pillSegs.push(crown.paused
+      ? `★ MIDWAY CROWN — PAUSED • ${Math.max(0, Math.ceil(crown.timeLeft))}s • RESUMES NEXT BALL ★`
+      : crown.jackpotPaid
+        ? `★ MIDWAY CROWN — POPPERS 5× • ${Math.max(0, Math.ceil(crown.timeLeft))}s • SURVIVES DRAIN ★`
+        : `★ MIDWAY CROWN — FERRIS PAYS ${fmt(CROWN_JACKPOT)} • ${Math.max(0, Math.ceil(crown.timeLeft))}s • SURVIVES DRAIN ★`);
   }
   if (chActive) {
     const next = championNext(ch);
@@ -176,10 +181,10 @@ export function drawBanner(ctx, game) {
   const a = Math.min(1, modes.bannerLife);
   ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(22, 11, 51, 0.92)';
-  ctx.fillRect(240, 612, 480, 80);
+  ctx.fillRect(240, 600, 480, 80);
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 3;
-  ctx.strokeRect(240, 612, 480, 80);
+  ctx.strokeRect(240, 600, 480, 80);
   ctx.fillStyle = '#ffd166';
   ctx.textAlign = 'center';
   // Fit the title inside the panel: a long mode name shrinks a step
@@ -190,7 +195,7 @@ export function drawBanner(ctx, game) {
     titleSize -= 1;
     ctx.font = `bold ${titleSize}px sans-serif`;
   }
-  ctx.fillText(modes.banner.text, 480, 652);
+  ctx.fillText(modes.banner.text, 480, 640);
   if (modes.banner.sub) {
     ctx.fillStyle = '#fff3d6';
     let subSize = 13;
@@ -199,7 +204,7 @@ export function drawBanner(ctx, game) {
       subSize -= 1;
       ctx.font = `${subSize}px sans-serif`;
     }
-    ctx.fillText(modes.banner.sub, 480, 676);
+    ctx.fillText(modes.banner.sub, 480, 664);
   }
   ctx.restore();
 }
@@ -325,7 +330,7 @@ export function drawProofScreen(ctx, game) {
   ctx.font = 'bold 15px sans-serif';
   ctx.fillStyle = '#6d1a2d';
   ctx.fillText(
-    `LONGEST BALL ${stats.longestBallS.toFixed(1)}s   •   BALLS SAVED ${stats.ballsSaved}   •   BEST COMBO x${stats.bestCombo}`,
+    `LONGEST BALL ${stats.longestBallS.toFixed(1)}s   •   BALLS SAVED ${stats.ballsSaved}   •   BEST COMBO x${stats.bestCombo}${game.crown && game.crown.keptAcrossDrain > 0 ? `   •   CROWN KEPT ×${game.crown.keptAcrossDrain}` : ''}`,
     480, ly,
   );
   ly += 24;

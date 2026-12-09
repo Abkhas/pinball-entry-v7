@@ -216,9 +216,10 @@ export function stageProof(game) {
 // started GRAND MIDWAY, the third lit CHAMPION — and all three wizard
 // jackpots were collected, so MIDWAY CROWN is live: the R-I-N-G-S letters
 // stand again in gold, the FERRIS WHEEL pays the 750,000 crown jackpot and
-// the poppers pay 5×. The shelf badge reads ×3, and the HUD pill names the
-// crown stakes. The banner names MIDWAY CROWN, the mode the table is
-// shouting about, with the crown payoff in its sub.
+// the poppers pay 5×. The crown was earned on ball 2 and KEPT ACROSS THE
+// DRAIN into ball 3 — the window paused with its seconds left instead of
+// dying with the ball — so the HUD pill and the banner both name the drain
+// survival, and the proof ledger carries the kept count.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -251,8 +252,10 @@ export function stageGrandPrize(game) {
   game.champion.collected = 3;
   game.champion.earned = 800000; // the full ladder: 150,000 + 250,000 + 400,000
   game.crown.active = true;
+  game.crown.paused = false;
   game.crown.timeLeft = 14;
   game.crown.jackpotPaid = false;
+  game.crown.keptAcrossDrain = 1; // earned on ball 2, kept across the drain into ball 3
   game.table.rollovers.forEach((r) => { r.lit = true; });
   game.stars.forEach((s) => { s.lit = true; }); // both TICKET STARS lit in the late game
   // Second tour in progress: POPCORN, RING TOSS and DUCK POND lit — the
@@ -265,7 +268,7 @@ export function stageGrandPrize(game) {
   game.tour.booths[2].lit = true;
   game.skill.earned = 45000;
   game.skill.tiersLit.full = true;
-  game.modes.banner = { text: 'MIDWAY CROWN — CHAMPION COMPLETE!', sub: 'FERRIS WHEEL pays 750,000 — poppers pay 5× for 20s!' };
+  game.modes.banner = { text: 'MIDWAY CROWN — CHAMPION COMPLETE!', sub: 'FERRIS WHEEL pays 750,000 — poppers pay 5× — CROWN SURVIVES THE DRAIN!' };
   game.modes.bannerLife = 99;
   game.encoreText = 'ENCORE SAVE 2.4s';
   game.bonusLine = { value: 12500, mult: 3 };
