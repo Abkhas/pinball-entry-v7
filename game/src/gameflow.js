@@ -10,11 +10,14 @@ import { checkDrain, removeBall } from './drain.js';
 import { trySkillShot } from './plunger.js';
 import { makeGame } from './state.js';
 import { armBallSave } from './ballsave.js';
-import { resetMultiplier, fmt, logScore, addPopup } from './scoring.js';
+import { resetMultiplier, registerAimedHit, registerWhiff, fmt, logScore, addPopup } from './scoring.js';
 import { computeBonus, startBonusCount, rankOnTable } from './bonus.js';
 import { resetBank, resetRollovers } from './targets.js';
+import { resetBooths, lightNextBooth, completeTour } from './booths.js';
+import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
+import { sfx } from './audio.js';
 
 export const BALL_COUNT = BALLS_PER_GAME;
 export const STILL_LIMIT_S = 1.2;
@@ -41,6 +44,11 @@ export function startGame(game, announce) {
   game.scoring.score = 0;
   game.scoring.multiplier = 2;
   game.stats = { longestBallS: 0, ballsSaved: 0, bestCombo: 0, ballStartT: 0, ferrisHits: 0, coasterHits: 0, rampHits: 0, shotsFired: 0 };
+  game.tour.toursCompleted = 0;
+  game.tour.tourBonusEarned = 0;
+  resetBooths(game.tour);
+  game.skill.earned = 0;
+  resetSkillTiers(game.skill);
   serveBall(game, announce);
 }
 
@@ -69,6 +77,8 @@ export function nextBallOrGameOver(game, announce) {
   game.phase = 'playing';
   resetBank(game.bank);
   resetRollovers(game.table.rollovers);
+  resetBooths(game.tour);
+  resetSkillTiers(game.skill);
   serveBall(game, announce);
 }
 
@@ -141,6 +151,26 @@ export function tickBallRecovery(game, b, dt) {
   }
 }
 
+// Pay out a skill-shot tier: light its lane lamp, count it as an aimed hit,
+// and on the top tier light the next booth on the tour directly.
+function applySkillTier(game, b, { tier, prize }) {
+  const sk = game.skill;
+  sk.tiersLit[tier.id] = true;
+  sk.earned += prize;
+  game.scoring.score += prize;
+  logScore(`SKILL_${tier.id.toUpperCase()}`, prize, game.scoring.score);
+  addPopup(game.scoring, b.x, b.y - 30, `${tier.name} SKILL SHOT +${fmt(prize)}`);
+  registerAimedHit(game.scoring);
+  sfx.ticket();
+  if (tier.booth) {
+    const res = lightNextBooth(game.tour);
+    if (res) {
+      addPopup(game.scoring, res.booth.x + 23, res.booth.y - 10, `${res.booth.name} LIT!`);
+      if (res.tourComplete) completeTour(game, res.bonus);
+    }
+  }
+}
+
 // One tick for one live ball: ride a captured rail, or step the physics
 // with the collision tests, catch a ramp, pay a skill shot, leave the lane,
 // and handle the drain. Returns true when the ball ended the ball (the
@@ -150,9 +180,26 @@ export function tickBall(game, b, dt, announce) {
     updateRail(game, b, dt);
     return false;
   }
+  const prevY = b.y;
   stepBall(b, dt, (ball) => collideBall(game, ball));
+  // Whiff: the ball came back down to the flippers from up-table without
+  // hitting anything since it last left them. The streak breaks and the
+  // ladder steps down one rung.
+  if (b.y < 950) b.upHigh = true;
+  if (prevY <= 1040 && b.y > 1040 && b.upHigh && !inPlungerLane(b)
+    && game.scoring.hitsSinceFlipper === 0) {
+    b.upHigh = false;
+    if (registerWhiff(game.scoring)) {
+      addPopup(game.scoring, b.x, b.y - 30, `WHIFF — MULTIPLIER x${game.scoring.multiplier}`);
+    }
+  }
+  if (prevY >= 1040 && b.y < 1040) {
+    // The ball left the flipper zone upward: the aimed-hit count restarts.
+    game.scoring.hitsSinceFlipper = 0;
+  }
   tryCaptureRail(game, b);
-  trySkillShot(game, b);
+  const skillRes = trySkillShot(game, b);
+  if (skillRes) applySkillTier(game, b, skillRes);
   tryLaneExit(game, b);
   const drain = checkDrain(game, b);
   if (drain === 'saved') {

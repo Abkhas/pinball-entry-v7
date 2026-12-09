@@ -1,7 +1,8 @@
 // lanes.js — the bottom of the table: the outlane dividers and inlane return
 // guides as wooden rails, the lane labels, the drain, and the plunger lane
-// with its power meter and skill-shot band. One job: the lanes and the drain.
+// with its power meter and skill-shot tiers. One job: the lanes and the drain.
 import { PALETTE, TABLE_RIGHT, LANE_DIVIDER_X } from './constants.js';
+import { SKILL_TIERS, tierForPower } from './skillshot.js';
 
 // Wooden rails with a gold pinstripe: outlane dividers and inlane guides.
 function drawRails(ctx) {
@@ -59,9 +60,11 @@ function drawDrain(ctx) {
   ctx.restore();
 }
 
-// Plunger lane: dark lane with a gold frame, the lit skill-shot band at the
-// top, the spring, and the power meter while charging. The green window on
-// the meter is the skill-shot band: release inside it and the shot pays.
+// Plunger lane: dark lane with a gold frame, the skill-shot band at the top,
+// the spring, and the power meter while charging. The three coloured bands
+// on the meter are the skill-shot tiers (SOFT green, MEDIUM gold, FULL pink):
+// release inside a band and that tier pays. The spring follows the held
+// power, so a staged frame can show it compressed.
 function drawPlungerLane(ctx, game) {
   ctx.save();
   ctx.fillStyle = '#3a1c07';
@@ -69,14 +72,14 @@ function drawPlungerLane(ctx, game) {
   ctx.strokeStyle = '#ffc93c';
   ctx.lineWidth = 3;
   ctx.strokeRect(LANE_DIVIDER_X + 2, 300, TABLE_RIGHT - LANE_DIVIDER_X - 4, 880);
-  ctx.fillStyle = game.plunger.skillBandLit ? '#ffd166' : '#5a3a1a';
+  ctx.fillStyle = '#ffd166';
   ctx.fillRect(LANE_DIVIDER_X + 2, 300, TABLE_RIGHT - LANE_DIVIDER_X - 4, 26);
   ctx.fillStyle = '#6d1a2d';
-  ctx.font = 'bold 11px sans-serif';
+  ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('SKILL 25K', 880, 317);
+  ctx.fillText('SKILL SHOT', 880, 317);
   const pl = game.plunger;
-  const comp = pl.charging ? pl.power * 46 : 0;
+  const comp = pl.power * 46;
   ctx.strokeStyle = '#fff3d6';
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -90,11 +93,25 @@ function drawPlungerLane(ctx, game) {
   if (pl.charging) {
     ctx.fillStyle = '#2e1a08';
     ctx.fillRect(856, 1000, 48, 130);
-    ctx.fillStyle = pl.power > 0.62 && pl.power < 0.78 ? '#80ed99' : '#ffc93c';
+    // Tier bands on the meter: the power window each tier pays in.
+    for (const t of SKILL_TIERS) {
+      ctx.fillStyle = t.color;
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(856, 1130 - 130 * t.max, 8, 130 * (t.max - t.min));
+      ctx.globalAlpha = 1;
+    }
+    const tier = tierForPower(pl.power);
+    ctx.fillStyle = tier ? tier.color : '#ffc93c';
     const h = 130 * pl.power;
-    ctx.fillRect(856, 1130 - h, 48, h);
+    ctx.fillRect(864, 1130 - h, 40, h);
     ctx.strokeStyle = '#fff3d6';
     ctx.strokeRect(856, 1000, 48, 130);
+    if (tier) {
+      ctx.fillStyle = '#fff3d6';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(tier.name, 880, 992);
+    }
   }
   ctx.restore();
 }

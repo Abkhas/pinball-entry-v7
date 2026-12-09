@@ -18,7 +18,7 @@ import { tickPlunger } from './plunger.js';
 import { makeInput, bindInput } from './input.js';
 import { bindControls } from './controls.js';
 import { drawTable } from './table-art.js';
-import { drawFlippers, drawBall, drawPopups } from './pieces.js';
+import { drawFlippers, drawBall, drawPopups, drawAimGuide } from './pieces.js';
 import { drawHud, drawBanner, drawWobble, drawProofScreen, drawGameOver, drawBonusLine, drawAttract } from './hud.js';
 import { sfx } from './audio.js';
 
@@ -88,6 +88,7 @@ function render() {
   ctx.clearRect(0, 0, GAME_W, GAME_H);
   const t = game.frozen ? game.frozenT : game.time;
   drawTable(ctx, game, t);
+  drawAimGuide(ctx, game.aimGuide);
   drawFlippers(ctx, game.flippers);
   for (const b of game.balls) drawBall(ctx, b);
   drawPopups(ctx, game.scoring.popups);

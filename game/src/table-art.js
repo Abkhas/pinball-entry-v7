@@ -8,6 +8,7 @@ import { drawMidwayDressing } from './midway-dressing.js';
 import { drawRamps } from './ramps.js';
 import { drawFeatures } from './features.js';
 import { drawLanes } from './lanes.js';
+import { drawSkillLanes } from './skillshot.js';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -50,5 +51,8 @@ export function drawTable(ctx, game, t) {
   drawRamps(ctx, game, t);
   drawFeatures(ctx, game);
   drawLanes(ctx, game);
+  // The skill lanes live inside the plunger lane, so they paint after the
+  // lane itself — otherwise the lane's dark fill covers the lamps.
+  drawSkillLanes(ctx, game.skill);
   drawTicketBooth(ctx);
 }

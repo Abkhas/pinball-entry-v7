@@ -14,6 +14,8 @@ import { makeScoring } from './scoring.js';
 import { makeModes } from './modes.js';
 import { makeBallSave } from './ballsave.js';
 import { makeBonus } from './bonus.js';
+import { makeBoothTour } from './booths.js';
+import { makeSkillShot } from './skillshot.js';
 
 export function makeStats() {
   return {
@@ -49,6 +51,9 @@ export function makeGame() {
     modes: makeModes(),
     ballSave: makeBallSave(),
     bonus: makeBonus(),
+    tour: makeBoothTour(),
+    skill: makeSkillShot(),
+    aimGuide: null, // staged shot only: {x0, y0, x1, y1} faint aim line
     stats: makeStats(),
     launchSpeed: 0,
   };
@@ -101,6 +106,7 @@ export function stageCover(game) {
   game.table.rollovers[0].lit = true;
   game.poppers[2].flash = 8;
   game.scoring.popups.push({ x: 480, y: 330, text: '+250', life: 0.8, maxLife: 1.1 });
+  game.tour.booths[0].lit = true; // POPCORN lit, the tour just starting
   game.flippers.left.snap();
   game.flippers.left.angle = game.flippers.left.upAngle;
   game.flippers.left.angularVel = 0;
@@ -113,8 +119,9 @@ export function stageCover(game) {
   game.stats.bestCombo = 3;
 }
 
-// Shot 2 — CONTROL / AIM. Ball just leaving the right flipper toward the lit
-// ROLLER COASTER ramp, ring bank half-down, ENCORE save running.
+// Shot 2 — CONTROL / AIM. Ball cradled on the right flipper, plunger held
+// compressed at 68% in the MEDIUM skill tier, faint aim guide to the lit
+// BALLOON DARTS booth, right sling still flashing from the last kick.
 export function stageAim(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -137,18 +144,25 @@ export function stageAim(game) {
   game.bank.targets[2].fall = 1;
   game.table.rollovers[0].lit = true;
   game.table.rollovers[1].lit = true;
-  game.plunger.skillBandLit = true;
-  game.plunger.charging = false;
+  game.tour.booths[0].lit = true; // POPCORN + RING TOSS lit, aiming for BALLOON DARTS
+  game.tour.booths[1].lit = true;
+  game.skill.earned = 5000; // ball 1 paid the SOFT tier
+  game.plunger.charging = true;
   game.plunger.power = 0.68;
+  game.table.slings[1].flash = 6;
   game.encoreText = 'ENCORE SAVE 3.2s';
-  game.scoring.popups.push({ x: 620, y: 700, text: '+5,000', life: 0.9, maxLife: 1.1 });
+  game.scoring.popups.push({ x: 630, y: 700, text: 'SOFT SKILL +5,000', life: 0.9, maxLife: 1.1 });
   game.flippers.right.snap();
   game.flippers.right.angle = game.flippers.right.upAngle;
   game.flippers.right.angularVel = 0;
-  const b = setBallAt(game, 545, 1045, 420, -780, { bend: -8 });
-  b.trail = [
-    { x: 538, y: 1057 }, { x: 531, y: 1070 }, { x: 525, y: 1082 },
-  ];
+  // Cradled on the right flipper: mid-flipper, resting on the capsule, still.
+  const b = makeBall(592, 1085);
+  b.vx = 0;
+  b.vy = 0;
+  b.trail = [];
+  game.balls = [b];
+  // Faint aim guide from the cradled ball to the BALLOON DARTS booth.
+  game.aimGuide = { x0: 592, y0: 1085, x1: 630, y1: 740 };
   game.stats.longestBallS = 31.7;
   game.stats.ballsSaved = 1;
   game.stats.bestCombo = 5;
@@ -170,6 +184,14 @@ export function stageProof(game) {
   setMission(game, 'ringtoss', 6, true);
   setMission(game, 'duckpond', 3, true);
   setMission(game, 'balloonpop', 10, true);
+  // One booth tour completed (25,000) and two skill tiers paid
+  // (SOFT 5,000 on ball 1, MEDIUM 15,000 on ball 2): the proof ledger below
+  // must sum exactly — 520,000 = 370,000 play + 75,000 missions + 30,000
+  // tickets + 25,000 tour + 20,000 skill.
+  game.tour.toursCompleted = 1;
+  game.tour.tourBonusEarned = 25000;
+  game.skill.earned = 20000;
+  game.skill.tiersLit.med = true;
   game.stats.longestBallS = 42.3;
   game.stats.ballsSaved = 2;
   game.stats.bestCombo = 7;
@@ -198,6 +220,16 @@ export function stageGrandPrize(game) {
   setMission(game, 'carousel', 4, true);
   game.bank.targets.forEach((t) => { t.down = true; t.fall = 1; });
   game.table.rollovers.forEach((r) => { r.lit = true; });
+  // Second tour in progress: POPCORN, RING TOSS and DUCK POND lit — the
+  // FULL skill tier on ball 3 lit the third booth directly. One tour
+  // completed (25,000), three skill tiers paid (5,000 + 15,000 + 25,000).
+  game.tour.toursCompleted = 1;
+  game.tour.tourBonusEarned = 25000;
+  game.tour.booths[0].lit = true;
+  game.tour.booths[1].lit = true;
+  game.tour.booths[2].lit = true;
+  game.skill.earned = 45000;
+  game.skill.tiersLit.full = true;
   game.modes.banner = { text: 'GRAND PRIZE — MULTIBALL!', sub: 'Jackpot lit on the FERRIS WHEEL ramp — 5x!' };
   game.modes.bannerLife = 99;
   game.encoreText = 'ENCORE SAVE 2.4s';

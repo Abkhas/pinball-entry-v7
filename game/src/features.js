@@ -4,6 +4,7 @@
 // live in collisions.js, targets.js, bumpers.js and spinner.js.
 import { PALETTE } from './constants.js';
 import { drawFlash } from './effects.js';
+import { drawBooths } from './booths.js';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -161,6 +162,7 @@ function drawSlings(ctx, slings) {
 export function drawFeatures(ctx, game) {
   drawRollovers(ctx, game.table.rollovers);
   drawPoppers(ctx, game.poppers);
+  drawBooths(ctx, game.tour);
   drawBank(ctx, game.bank);
   drawSpinner(ctx, game.spinner);
   drawSlings(ctx, game.table.slings);

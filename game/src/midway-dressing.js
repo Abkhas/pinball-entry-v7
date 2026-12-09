@@ -178,6 +178,49 @@ function drawCrowd(ctx, side) {
   ctx.restore();
 }
 
+// Sawdust clumps: darker and lighter patches trampled into the mid-table,
+// so the sawdust reads as a floor the crowd has walked on, not a flat fill.
+function drawSawdustClumps(ctx) {
+  ctx.save();
+  const clumps = [
+    [220, 880, 46, 14, 'rgba(90, 50, 10, 0.20)'],
+    [700, 900, 58, 16, 'rgba(90, 50, 10, 0.20)'],
+    [360, 980, 40, 12, 'rgba(224, 170, 106, 0.18)'],
+    [620, 990, 44, 13, 'rgba(224, 170, 106, 0.18)'],
+    [480, 1060, 60, 15, 'rgba(90, 50, 10, 0.16)'],
+    [180, 1040, 36, 11, 'rgba(90, 50, 10, 0.18)'],
+    [780, 1060, 38, 12, 'rgba(90, 50, 10, 0.18)'],
+    [480, 600, 52, 13, 'rgba(224, 170, 106, 0.14)'],
+  ];
+  for (const [x, y, rx, ry, c] of clumps) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Warm light beams spilling down from the midway lamps at the top corners,
+// over the dressing and under the features — the light the sawdust sits in.
+function drawLightBeams(ctx, t) {
+  ctx.save();
+  for (const [x0, x1] of [[120, 300], [840, 660]]) {
+    const g = ctx.createLinearGradient(x0, 560, x1, 1060);
+    g.addColorStop(0, 'rgba(255, 201, 60, 0.08)');
+    g.addColorStop(1, 'rgba(255, 201, 60, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x0 - 30, 560);
+    ctx.lineTo(x0 + 30, 560);
+    ctx.lineTo(x1 + 70, 1060);
+    ctx.lineTo(x1 - 70, 1060);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 // Paint all the mid-table dressing, in one call, behind the ramps.
 export function drawMidwayDressing(ctx, game, t) {
   const jackpotLit = game.modes.jackpotLit;
@@ -186,6 +229,10 @@ export function drawMidwayDressing(ctx, game, t) {
   drawSwag(ctx, 280, 706, 680, 706, 40, t, jackpotLit);
   drawPennants(ctx, 185, 592, 268, 648);
   drawPennants(ctx, 692, 648, 775, 592);
+  drawPennants(ctx, 120, 700, 240, 760);
+  drawPennants(ctx, 720, 760, 840, 700);
+  drawSawdustClumps(ctx);
+  drawLightBeams(ctx, t);
   drawPopcornCart(ctx, 58, 628);
   drawCandyCart(ctx, 748, 628);
   drawCrowd(ctx, 'left');

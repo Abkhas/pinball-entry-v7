@@ -4,6 +4,7 @@
 // string lights around the dome. One job: the background. The ramps, the
 // features, the lanes and the set dressing paint over it.
 import { GAME_W, GAME_H, HUD_H, PALETTE, TABLE_LEFT, TABLE_RIGHT } from './constants.js';
+import { drawSkyline } from './skyline.js';
 
 const LIGHT_COLORS = ['#ff5d8f', '#ffc93c', '#2ec4b6', '#4cc9f0', '#80ed99', '#ff9f1c'];
 
@@ -76,6 +77,9 @@ export function drawBackdrop(ctx, t) {
   ctx.fillRect(0, 0, GAME_W, GAME_H);
   ctx.fillStyle = PALETTE.sawdust;
   ctx.fillRect(TABLE_LEFT, 100, TABLE_RIGHT - TABLE_LEFT, 1080);
+  // The midway skyline behind everything: tent peaks, a distant wheel,
+  // bokeh and corner light spill — the depth layer.
+  drawSkyline(ctx, t);
   ctx.fillStyle = 'rgba(90, 50, 10, 0.25)';
   for (const s of SPECKLES) {
     ctx.beginPath();

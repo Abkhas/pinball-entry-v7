@@ -6,6 +6,7 @@
 import { collideSegment, collideCircle, collideFlipper } from './physics.js';
 import { hitPopper, tickPoppers, totalPopperHits } from './bumpers.js';
 import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount, resetRollovers, BANK_BONUS } from './targets.js';
+import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { collideSpinner } from './spinner.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
 import { progressMission, earnTicket } from './modes.js';
@@ -64,6 +65,14 @@ export function collideBall(game, b) {
     sfx.rollover();
   });
 
+  // Booth tour: a hit lights one midway booth. All five lit in one ball
+  // completes the tour — a growing bonus plus a GRAND PRIZE ticket.
+  const boothRes = hitBooth(b, g.tour, (booth, value) => {
+    award(g.scoring, booth.x + 23, booth.y - 10, value, booth.name);
+    sfx.target();
+  });
+  if (boothRes && boothRes.tourComplete) completeTour(g, boothRes.bonus);
+
   // Slingshots kick the ball away — down-and-in toward the flipper, hard
   // enough to clear the sling zone in one kick (a weak kick lets the ball
   // bounce in place and farm the sling). A short cooldown stops one pass
@@ -89,6 +98,7 @@ export function collideBall(game, b) {
 // from the conductor, never from inside a hit test.
 export function tickCollisionFx(game, dt) {
   tickPoppers(game.poppers);
+  tickBooths(game.tour);
   for (const s of game.table.slings) {
     if (s.flash > 0) s.flash--;
     if (s.cooldown > 0) s.cooldown -= dt;

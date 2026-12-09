@@ -76,6 +76,32 @@ export function drawBall(ctx, b) {
   ctx.restore();
 }
 
+// The faint aim guide: a dashed sight-line from a cradled ball to the
+// target it is lined up on. Staged shots only — live play never shows it,
+// the player aims by feel. Drawn under the flippers and the ball.
+export function drawAimGuide(ctx, guide) {
+  if (!guide) return;
+  ctx.save();
+  ctx.globalAlpha = 0.4;
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(guide.x0, guide.y0);
+  ctx.lineTo(guide.x1, guide.y1);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const a = Math.atan2(guide.y1 - guide.y0, guide.x1 - guide.x0);
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.moveTo(guide.x1, guide.y1);
+  ctx.lineTo(guide.x1 - Math.cos(a - 0.4) * 12, guide.y1 - Math.sin(a - 0.4) * 12);
+  ctx.lineTo(guide.x1 - Math.cos(a + 0.4) * 12, guide.y1 - Math.sin(a + 0.4) * 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 // Floating score popups, rising and fading over about a second.
 export function drawPopups(ctx, popups) {
   ctx.save();

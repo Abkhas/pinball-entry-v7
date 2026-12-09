@@ -91,6 +91,18 @@ export function drawHud(ctx, game) {
   ctx.fillStyle = '#fff3d6';
   ctx.font = 'bold 16px sans-serif';
   ctx.fillText(`${done}/6`, 640, 42);
+  // Booth tour progress, under the missions.
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(
+    `TOUR ${game.tour.booths.filter((b) => b.lit).length}/5${game.tour.toursCompleted > 0 ? ` • DONE ${game.tour.toursCompleted}` : ''}`,
+    640, 60,
+  );
+  // Combo streak, under the multiplier.
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`COMBO x${scoring.combo}`, 944, 68);
   // ENCORE ball-save countdown: a green pill in the sky strip under the HUD,
   // clear of the SCORE label.
   const encoreText = game.encoreText || (ballSave.saveActive
@@ -122,18 +134,18 @@ export function drawBanner(ctx, game) {
   const a = Math.min(1, modes.bannerLife);
   ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(22, 11, 51, 0.92)';
-  ctx.fillRect(120, 660, 720, 96);
+  ctx.fillRect(120, 612, 720, 80);
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 3;
-  ctx.strokeRect(120, 660, 720, 96);
+  ctx.strokeRect(120, 612, 720, 80);
   ctx.fillStyle = '#ffd166';
-  ctx.font = 'bold 34px sans-serif';
+  ctx.font = 'bold 30px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(modes.banner.text, 480, 706);
+  ctx.fillText(modes.banner.text, 480, 652);
   if (modes.banner.sub) {
     ctx.fillStyle = '#fff3d6';
-    ctx.font = '15px sans-serif';
-    ctx.fillText(modes.banner.sub, 480, 734);
+    ctx.font = '13px sans-serif';
+    ctx.fillText(modes.banner.sub, 480, 676);
   }
   ctx.restore();
 }
@@ -162,7 +174,7 @@ export function drawProofScreen(ctx, game) {
   ctx.fillStyle = 'rgba(16, 8, 32, 0.88)';
   ctx.fillRect(0, 0, GAME_W, 1280);
   // The stub itself.
-  const x = 130, y = 140, w = 700, h = 900;
+  const x = 130, y = 130, w = 700, h = 940;
   ctx.fillStyle = '#fff3d6';
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 4;
@@ -254,12 +266,19 @@ export function drawProofScreen(ctx, game) {
     ctx.fillText(`${m.done ? '✓' : '○'} ${m.name} ${m.progress}/${m.goal}`, col, ly + Math.floor(i / 2) * 22);
   });
   ctx.textAlign = 'center';
-  // Stats row.
+  // Stats row, including the physics story in numbers.
   ly += 70;
   ctx.font = 'bold 15px sans-serif';
   ctx.fillStyle = '#6d1a2d';
   ctx.fillText(
     `LONGEST BALL ${stats.longestBallS.toFixed(1)}s   •   BALLS SAVED ${stats.ballsSaved}   •   BEST COMBO x${stats.bestCombo}`,
+    480, ly,
+  );
+  ly += 24;
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillStyle = '#7a4a22';
+  ctx.fillText(
+    `PHYSICS 120 Hz × 4 SUBSTEPS   •   TOUR BONUS ${fmt(game.tour.tourBonusEarned)}   •   MULTIPLIER x${scoring.multiplier}`,
     480, ly,
   );
   // High-score table: exactly top 5, the shown score still chasing.
@@ -289,18 +308,23 @@ export function drawProofScreen(ctx, game) {
   ctx.restore();
 }
 
-// The proof breakdown: base play + ramp tickets + mission prizes + jackpot,
-// each line a real ledger entry, summing exactly to the score.
+// The proof breakdown: base play + ramp tickets + mission prizes + booth
+// tour bonuses + skill-shot prizes + jackpot, each line a real ledger entry,
+// summing exactly to the score.
 export function breakdownLines(game) {
-  const { scoring, modes, stats } = game;
+  const { scoring, modes } = game;
   const jackpot = modes.jackpotsCollected * 250000;
   const missions = modes.missions.filter((m) => m.done).length * 25000;
   const tickets = modes.ticketsEarned * 15000;
-  const play = Math.max(0, scoring.score - jackpot - missions - tickets);
+  const tour = game.tour.tourBonusEarned;
+  const skill = game.skill.earned;
+  const play = Math.max(0, scoring.score - jackpot - missions - tickets - tour - skill);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
     ['Ticket ladder', tickets],
+    ['Booth tour bonuses', tour],
+    ['Skill-shot prizes', skill],
     ['GRAND PRIZE jackpots', jackpot],
   ];
 }
@@ -351,6 +375,7 @@ export function drawAttract(ctx, game) {
   ctx.font = '18px sans-serif';
   ctx.fillText('Tickets → Prizes → GRAND PRIZE', 480, 566);
   ctx.fillText('Earn tickets by aiming. Three tickets light the GRAND PRIZE.', 480, 596);
+  ctx.fillText('Light all five booths to complete the tour — three skill-shot tiers on the plunger.', 480, 626);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
   ctx.fillText('Press ENTER or click to play', 480, 660);

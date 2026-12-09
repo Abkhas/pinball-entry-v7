@@ -1,4 +1,4 @@
-// MIDWAY — The Carnival Table (round 7 polish of the round-6 build).
+// MIDWAY — The Carnival Table (round 8 polish of the round-7 build).
 // A pinball table set on a night midway: a ferris-wheel dome anchors the top,
 // a roller-coaster ramp crosses the middle, and the playfield is dressed edge
 // to edge with string lights, striped awnings, booth facades and crowd
@@ -8,7 +8,14 @@
 // each live in their own module. The player climbs a ticket ladder —
 // TICKETS earn PRIZES, PRIZES unlock the GRAND PRIZE — with a skill shot,
 // a combo counter, ENCORE ball save, WOBBLE nudge and tilt, three ticket
-// locks and a three-ball GRAND PRIZE multiball with jackpot. The proof panel
+// locks and a three-ball GRAND PRIZE multiball with jackpot. Round 8 deepens
+// the table three ways: a BOOTH TOUR of five lit booths that pays a growing
+// tour bonus and a GRAND PRIZE ticket when all five light in one ball; a
+// combo multiplier ladder that climbs on consecutive aimed hits and steps
+// down only on a whiff or a drain, never on a timer; and three skill-shot
+// tiers on the plunger (SOFT / MEDIUM / FULL), the top tier lighting a tour
+// booth directly. A midway skyline with tent peaks, a distant wheel and
+// string-light bokeh sits behind the playfield for depth. The proof panel
 // on the third screenshot shows the full score breakdown, and the high-score
 // table keeps exactly the top five rows. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
