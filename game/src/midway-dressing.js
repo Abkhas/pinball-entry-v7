@@ -164,12 +164,12 @@ function drawPennants(ctx, x0, y0, x1, y1) {
 export function drawMidwayDressing(ctx, game, t) {
   const jackpotLit = game.modes.jackpotLit;
   drawSwag(ctx, 120, 600, 300, 640, 34, t, jackpotLit);
-  drawSwag(ctx, 664, 548, 844, 528, 26, t, jackpotLit);
+  drawSwag(ctx, 748, 542, 844, 528, 26, t, jackpotLit);
   drawSwag(ctx, 280, 688, 680, 688, 36, t, jackpotLit);
   drawSwag(ctx, 120, 868, 258, 890, 24, t, jackpotLit);
   drawSwag(ctx, 702, 890, 840, 868, 24, t, jackpotLit);
   drawPennants(ctx, 185, 592, 268, 648);
-  drawPennants(ctx, 700, 516, 792, 486);
+  drawPennants(ctx, 748, 512, 832, 490);
   drawPennants(ctx, 120, 700, 240, 760);
   drawPennants(ctx, 720, 760, 840, 700);
   drawPennants(ctx, 300, 862, 420, 880);

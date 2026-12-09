@@ -34,62 +34,59 @@ function board(ctx, x, y, w, h, fill) {
   ctx.restore();
 }
 
-// The chase rows: the top four regulars plus YOU wherever you sit, so the
-// challenger is always on the board — 2nd-4th while chasing, #1 once the
-// grand crown pays. Each row carries its true rank in the full table.
+// The chase rows: the whole top six, every shot — the five regulars
+// plus YOU, so the climb reads with no rank skipped. Each row carries
+// its true rank in the full table.
 function chaseRows(game) {
   const full = [...HIGH_SCORES, { name: 'YOU', score: game.scoring.score, you: true }]
     .sort((a, b) => b.score - a.score);
-  const youRank = full.findIndex((r) => r.you) + 1;
-  const shown = youRank <= 4
-    ? full.slice(0, 5)
-    : [...full.slice(0, 4), full[youRank - 1]];
-  return shown.map((r) => ({ ...r, rank: full.indexOf(r) + 1 }));
+  return full.slice(0, 6).map((r) => ({ ...r, rank: full.indexOf(r) + 1 }));
 }
 
 // RINGMASTER VERA — the crown-jewel guardian — with a face, and the chase
-// table under her name. She holds #1 at 1,050,000; the board shows the top
-// four plus YOU, so the climb reads on every shot.
+// table under her name. She holds #1 at 1,050,000. The card sits on the
+// left mid-table, clear of the jewel rail, the rollovers and the poppers,
+// so no booth, ramp or sign hides behind it.
 export function drawBossCard(ctx, game) {
-  const x = 658, y = 460, w = 187, h = 96;
+  const x = 150, y = 464, w = 174, h = 106;
   board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
   ctx.save();
   // Her face: cream round face, top hat, eyes and a moustache.
   ctx.fillStyle = '#fff3d6';
   ctx.beginPath();
-  ctx.arc(673, 481, 9, 0, Math.PI * 2);
+  ctx.arc(165, 487, 8, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#6d1a2d';
-  ctx.fillRect(666, 462, 14, 8); // hat crown
-  ctx.fillRect(663, 470, 20, 3); // hat brim
+  ctx.fillRect(158, 468, 14, 8); // hat crown
+  ctx.fillRect(155, 476, 20, 3); // hat brim
   ctx.fillStyle = '#1c0d02';
   ctx.beginPath();
-  ctx.arc(670, 480, 1.5, 0, Math.PI * 2);
-  ctx.arc(676, 480, 1.5, 0, Math.PI * 2);
+  ctx.arc(162, 486, 1.5, 0, Math.PI * 2);
+  ctx.arc(168, 486, 1.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#6d1a2d';
   ctx.beginPath();
-  ctx.ellipse(673, 486, 5, 2, 0, 0, Math.PI * 2);
+  ctx.ellipse(165, 491, 4.5, 2, 0, 0, Math.PI * 2);
   ctx.fill();
   // Name and what she guards.
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = PALETTE.gold;
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('RINGMASTER VERA', 690, 481);
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('RINGMASTER VERA', 180, 486);
   ctx.fillStyle = '#ffb3c1';
-  ctx.font = '9px sans-serif';
-  ctx.fillText('GUARDS THE JEWEL RAIL', 690, 494);
-  // The chase rows.
+  ctx.font = '8px sans-serif';
+  ctx.fillText('GUARDS THE JEWEL RAIL', 180, 499);
+  // The chase rows: six rows, ranks 1-6, no gap.
   const rows = chaseRows(game);
   rows.forEach((r, i) => {
-    const ry = 506 + i * 11;
+    const ry = 510 + i * 10;
     ctx.fillStyle = r.you ? '#ff6fa5' : '#fff3d6';
-    ctx.font = r.you ? 'bold 11px sans-serif' : '11px sans-serif';
+    ctx.font = r.you ? 'bold 10px sans-serif' : '10px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`${r.rank}. ${r.name}`, 666, ry);
+    ctx.fillText(`${r.rank}. ${r.name}`, 158, ry);
     ctx.textAlign = 'right';
-    ctx.fillText(fmt(r.score), 837, ry);
+    ctx.fillText(fmt(r.score), 316, ry);
   });
   ctx.restore();
 }
@@ -97,7 +94,11 @@ export function drawBossCard(ctx, game) {
 // BANK-or-RIDE: the priced choice, with the countdown on it. Bank the
 // tickets while the pot is hot and they pay double; let the clock run out
 // and the pot cools to single; drain and the unbanked tickets are gone.
-// Both sides print their arithmetic, so the gamble is a calculation.
+// Both sides print their arithmetic, so the gamble is a calculation. The
+// board sits high on the table, clear of the coaster arc below it, the
+// poppers above it and the booth-tour sign — the ramp reads whole.
+// The ride side names the NEXT jewel, not the banked count, so it agrees
+// with the jewel box.
 export function drawBankOrRide(ctx, game) {
   const { modes, bankTimer } = game;
   if (modes.ticketsEarned <= 0 || modes.banner) return;
@@ -106,31 +107,31 @@ export function drawBankOrRide(ctx, game) {
   const mult = bankPotMult(bt);
   const bankValue = n * TICKET_VALUE * mult;
   const gc = game.grandCrown;
-  const x = 170, y = 594, w = 570, h = 100, cx = x + w / 2;
+  const x = 330, y = 508, w = 410, h = 80, cx = x + w / 2;
   board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = PALETTE.gold;
-  fitFont(ctx, '★ BANK OR RIDE? ★', 20, w - 20);
-  ctx.fillText('★ BANK OR RIDE? ★', cx, y + 24);
+  fitFont(ctx, '★ BANK OR RIDE? ★', 18, w - 20);
+  ctx.fillText('★ BANK OR RIDE? ★', cx, y + 21);
   ctx.fillStyle = '#fff3d6';
   const bankLine = `BANK ${n} TICKET${n > 1 ? 'S' : ''}: ${n} × 15,000 × ${mult} = ${fmt(bankValue)} SAFE`;
-  fitFont(ctx, bankLine, 15, w - 20, 'normal');
-  ctx.fillText(bankLine, cx, y + 47);
+  fitFont(ctx, bankLine, 14, w - 20, 'normal');
+  ctx.fillText(bankLine, cx, y + 40);
   const rideLine = gc && gc.active
     ? (grandCrownNext(gc) !== null
       ? `RIDE THE RAIL: GRAND CROWN ${fmt(grandCrownCurrent(gc))} → ${fmt(grandCrownNext(gc))}`
       : `RIDE THE RAIL: GRAND CROWN ${fmt(grandCrownCurrent(gc))} — FINAL`)
-    : `RIDE THE RAIL: JEWEL ${Math.min(gc ? gc.jewels + 1 : 1, 3)}/3 → GRAND CROWN ${fmt(GRAND_CROWN_LADDER[0])}`;
-  fitFont(ctx, rideLine, 15, w - 20, 'normal');
-  ctx.fillText(rideLine, cx, y + 69);
+    : `RIDE THE RAIL: NEXT JEWEL ${Math.min(gc ? gc.jewels + 1 : 1, 3)}/3 → GRAND CROWN ${fmt(GRAND_CROWN_LADDER[0])}`;
+  fitFont(ctx, rideLine, 14, w - 20, 'normal');
+  ctx.fillText(rideLine, cx, y + 58);
   const timerLine = bt.hot
     ? `x${mult} IF BANKED IN ${Math.max(0, Math.ceil(bt.leftS))}s — POT COOLS TO x1 • DRAIN FORFEITS TICKETS`
     : 'POT COOLED — BANK PAYS x1 • DRAIN FORFEITS TICKETS';
   ctx.fillStyle = bt.hot ? PALETTE.gold : '#ffb3c1';
-  fitFont(ctx, timerLine, 13, w - 20);
-  ctx.fillText(timerLine, cx, y + 91);
+  fitFont(ctx, timerLine, 12, w - 20);
+  ctx.fillText(timerLine, cx, y + 75);
   ctx.restore();
 }
 

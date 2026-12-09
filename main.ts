@@ -82,7 +82,15 @@
 // ladder climbs for real — jewels 1/3, then 2/3, then 3/3 with the jackpot
 // lit, then the grand crown live — while the proof panel keeps its ledger
 // exact and now carries the challenger row when the score sits below the
-// top five, so the chase never drops off the stub. Static files only: game/index.html
+// top five, so the chase never drops off the stub. Round 33 polishes the
+// r32 head itself: the VERA chase card moves to the left mid-table, clear
+// of the candy cart, and shows the whole top six with no rank skipped;
+// the BANK-or-RIDE board moves high on the table, clear of the coaster
+// arc and the booth-tour sign, and its ride side names the NEXT jewel so
+// it agrees with the jewel box; the booth row gains a tour tracker — the
+// lit count, one pip per booth and the next tour's bonus — and the mode
+// banner shrinks into the coaster arch, so no panel ever hides a ramp,
+// a booth or a sign. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

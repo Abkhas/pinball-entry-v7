@@ -205,9 +205,9 @@ export function stageAim(game) {
   game.plunger.power = 0.68;
   game.table.slings[1].flash = 6;
   game.encoreText = 'ENCORE SAVE 3.2s';
-  // The popup rides on the open mid-table, clear of the coaster label and
-  // the BANK-or-RIDE board below it.
-  game.scoring.popups.push({ x: 280, y: 575, text: 'SOFT SKILL +5,000', life: 0.9, maxLife: 1.1 });
+  // The popup rides in the open arch, clear of the coaster arc above
+  // it and the ramp label below it.
+  game.scoring.popups.push({ x: 480, y: 660, text: 'SOFT SKILL +5,000', life: 0.9, maxLife: 1.1 });
   game.flippers.right.snap();
   game.flippers.right.angle = game.flippers.right.upAngle;
   game.flippers.right.angularVel = 0;
@@ -352,7 +352,7 @@ export function stageGrandPrize(game) {
   game.tour.booths[2].lit = true;
   game.skill.earned = 45000;
   game.skill.tiersLit.full = true;
-  game.modes.banner = { text: 'GRAND CROWN — SUPER-WIZARD MODE!', sub: 'Jewels 3/3 — every lit path pays 500,000 → 750,000 → 1,000,000!' };
+  game.modes.banner = { text: 'GRAND CROWN — SUPER-WIZARD MODE!', sub: 'Jewels 3/3 — lit paths pay 500,000 → 1,000,000!' };
   game.modes.bannerLife = 99;
   game.encoreText = 'ENCORE SAVE 2.4s';
   game.bonusLine = { value: 12500, mult: 3 };

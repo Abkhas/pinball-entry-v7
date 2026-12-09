@@ -147,21 +147,25 @@ export function drawRamps(ctx, game, t) {
   table.coasterPath.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
   ctx.stroke();
   ctx.shadowBlur = 0;
-  // Trestle supports.
+  // Trestle supports, standing on the track: two posts clear of the
+  // booth-tour tracker below, their tops on the arc itself (y 634).
   ctx.strokeStyle = '#7a4a22';
   ctx.lineWidth = 4;
-  for (const x of [260, 480, 700]) {
+  for (const x of [260, 700]) {
     ctx.beginPath();
-    ctx.moveTo(x, 640);
+    ctx.moveTo(x, 634);
     ctx.lineTo(x, 700);
     ctx.stroke();
   }
-  ctx.fillStyle = '#fff3d6';
-  ctx.font = 'bold 15px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('ROLLER COASTER', 480, 548);
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillStyle = '#ffdf8a';
-  ctx.fillText(`RAMP — 5,000  •  MULTIPLIER x${scoring.multiplier}`, 480, 566);
+  // The ramp's name and value ride one line under the arch, clear of the
+  // BANK board above and the booth-tour tracker below it. A mode banner
+  // covers this line while it is up, so the label hides rather than
+  // peeking out from behind the banner's edges.
+  if (!game.modes.banner) {
+    ctx.fillStyle = '#fff3d6';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`ROLLER COASTER — RAMP 5,000  •  MULTIPLIER x${scoring.multiplier}`, 480, 684);
+  }
   ctx.restore();
 }

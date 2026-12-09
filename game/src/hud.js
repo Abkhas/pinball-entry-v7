@@ -183,9 +183,9 @@ export function drawHud(ctx, game) {
   ctx.restore();
 }
 
-// The banner: a narrow panel across the middle of the table, clear of the
-// carts at the margins and clear of the booth row below it — the carts and
-// the booths stay readable while the banner is up.
+// The banner: a compact panel inside the coaster arch — clear of the
+// arc above it and the booth row below it — so a mode call never hides
+// the ramp or a sign while it is up.
 export function drawBanner(ctx, game) {
   const { modes } = game;
   if (!modes.banner) return;
@@ -193,30 +193,30 @@ export function drawBanner(ctx, game) {
   const a = Math.min(1, modes.bannerLife);
   ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(22, 11, 51, 0.92)';
-  ctx.fillRect(240, 600, 480, 80);
+  ctx.fillRect(330, 618, 300, 68);
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 3;
-  ctx.strokeRect(240, 600, 480, 80);
+  ctx.strokeRect(330, 618, 300, 68);
   ctx.fillStyle = '#ffd166';
   ctx.textAlign = 'center';
   // Fit the title inside the panel: a long mode name shrinks a step
   // instead of spilling past the panel's edges.
-  let titleSize = 26;
+  let titleSize = 20;
   ctx.font = `bold ${titleSize}px sans-serif`;
-  while (titleSize > 16 && ctx.measureText(modes.banner.text).width > 456) {
+  while (titleSize > 14 && ctx.measureText(modes.banner.text).width > 284) {
     titleSize -= 1;
     ctx.font = `bold ${titleSize}px sans-serif`;
   }
-  ctx.fillText(modes.banner.text, 480, 640);
+  ctx.fillText(modes.banner.text, 480, 656);
   if (modes.banner.sub) {
     ctx.fillStyle = '#fff3d6';
-    let subSize = 13;
+    let subSize = 12;
     ctx.font = `${subSize}px sans-serif`;
-    while (subSize > 10 && ctx.measureText(modes.banner.sub).width > 456) {
+    while (subSize > 9 && ctx.measureText(modes.banner.sub).width > 284) {
       subSize -= 1;
       ctx.font = `${subSize}px sans-serif`;
     }
-    ctx.fillText(modes.banner.sub, 480, 664);
+    ctx.fillText(modes.banner.sub, 480, 676);
   }
   ctx.restore();
 }
@@ -360,13 +360,13 @@ export function drawProofScreen(ctx, game) {
     `5 RIDES • 6 MISSIONS • 3 CROWN JEWELS • x${scoring.multiplier} MULTIPLIER • ${specLine()}`,
     480, ly,
   );
-  // High-score table: the top five, with the challenger row kept even when
-  // the score sits below the top five — the chase never drops off the stub.
+  // High-score table: the whole top six, no rank skipped — the chase
+  // reads complete even when the score sits below the top five.
   ly += 30;
   const full = [...HIGH_SCORES, { name: 'YOU', score: scoring.score, you: true }]
     .sort((a, b) => b.score - a.score);
   const rank = full.findIndex((r) => r.you) + 1;
-  const rows = rank <= 5 ? full.slice(0, 5) : [...full.slice(0, 4), full[rank - 1]];
+  const rows = full.slice(0, 6);
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(

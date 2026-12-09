@@ -1,10 +1,6 @@
-// booths.js — the BOOTH TOUR: five midway booths in a row across the
-// mid-table, each a distinct aimed shot with its own lit/unlit state.
-// Lighting all five in one ball completes the tour: a growing tour bonus
-// that feeds the ticket ladder, plus one GRAND PRIZE ticket. Systems feed
-// each other — booths -> tour -> tickets -> GRAND PRIZE — never a checklist.
-// A hit is earned by AIMING at a booth facade, never by a force the player
-// cannot control. One job: the tour state, the hit test, the payout, the draw.
+// booths.js — the BOOTH TOUR: five booths in a row, each an aimed shot.
+// Lighting all five in one ball pays a growing tour bonus plus one GRAND
+// PRIZE ticket. One job: the tour state, the hit test, the payout, the draw.
 import { fmt, logScore, addPopup } from './scoring.js';
 import { earnTicket, showBanner } from './modes.js';
 import { lightFor } from './palette.js';
@@ -18,10 +14,7 @@ export const BOOTH_H = 60;
 export const BOOTH_HIT_R = 20;
 
 // The five booths, left to right along the midway row, just above the
-// RING TOSS bank. Boxes sit clear of both ramp rails and the ramp entries.
-// Facades are 76 wide so every name fits at 9px bold on its own dark band —
-// no label ever clips. Colours stay inside the one warm palette: red,
-// amber, gold, coral and burnt orange — distinct, never a competing hue.
+// RING TOSS bank. Facades are 76 wide so every name fits at 9px bold.
 export const BOOTH_DEFS = [
   { id: 'popcorn', name: 'POPCORN', color: '#e63946', x: 162, y: 713 },
   { id: 'ringtoss', name: 'RING TOSS', color: '#ff9f1c', x: 292, y: 713 },
@@ -64,10 +57,8 @@ export function completeTour(game, bonus) {
   sfx.jackpot();
 }
 
-// Circle vs a booth facade. A hit lights the booth, bounces the ball back
-// the way it came, and pays. Returns the booth hit, or null. The caller
-// (collisions) pays the hit value through award(); this function only owns
-// the booth state and the tour completion.
+// Circle vs a booth facade. A hit lights the booth, bounces the ball
+// back, and pays. Returns the booth hit, or null.
 export function hitBooth(b, tour, onHit) {
   for (const booth of tour.booths) {
     if (booth.lit) continue;
@@ -92,8 +83,7 @@ export function hitBooth(b, tour, onHit) {
   return null;
 }
 
-// The top skill-shot tier lights the next unlit booth directly. Returns the
-// same shape as hitBooth so the caller handles a tour completion once.
+// The top skill-shot tier lights the next unlit booth directly.
 export function lightNextBooth(tour) {
   const booth = tour.booths.find((x) => !x.lit);
   if (!booth) return null;
@@ -107,8 +97,7 @@ export function lightNextBooth(tour) {
   return { booth, tourComplete: false, bonus: 0 };
 }
 
-// The tour resets every ball: five booths in ONE ball is the challenge.
-// The bonus total and the tour count survive — they are the game's ledger.
+// The tour resets every ball; the bonus total and tour count survive.
 export function resetBooths(tour) {
   for (const b of tour.booths) {
     b.lit = false;
@@ -120,11 +109,8 @@ export function tickBooths(tour) {
   for (const b of tour.booths) if (b.flash > 0) b.flash--;
 }
 
-// One booth facade: a striped awning, a coloured body, an arched window and
-// the name on its own dark band, so the name is legible at any size. Lit vs
-// unlit differ in BOTH colour and brightness, and the step is big: an unlit
-// booth is dark desaturated wood with a dead pane, a lit one is bright warm
-// colour with a near-white window and a gold glow.
+// One booth facade: striped awning, coloured body, arched window, name
+// on its own dark band. Lit vs unlit differ in colour and brightness.
 function drawBooth(ctx, booth) {
   const { x, y } = booth;
   const level = lightFor(booth.lit ? 2 : 0);
@@ -168,12 +154,33 @@ function drawBooth(ctx, booth) {
 }
 
 // Paint the whole booth row, in table order with the other features.
+// The tour tracker above the row: the lit count, one pip per booth in
+// its colour, and the next tour's bonus — the climb reads at a glance.
 export function drawBooths(ctx, tour) {
+  const lit = boothsLitCount(tour);
+  const label = `BOOTH TOUR ${lit}/5`;
+  const tail = `NEXT +${fmt(TOUR_BONUS_BASE * (tour.toursCompleted + 1))}`;
   ctx.save();
-  ctx.fillStyle = '#fff3d6';
   ctx.font = 'bold 13px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('BOOTH TOUR', 480, 704);
+  const labelW = ctx.measureText(label).width;
+  const total = labelW + 14 + 80 + 14 + ctx.measureText(tail).width;
+  let cx = 480 - total / 2;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff3d6';
+  ctx.fillText(label, cx, 704);
+  cx += labelW + 14;
+  tour.booths.forEach((b, i) => {
+    ctx.fillStyle = b.lit ? b.color : '#3d2712';
+    ctx.beginPath();
+    ctx.arc(cx + i * 16 + 6, 700, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#3a1c07';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+  cx += 80 + 14;
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText(tail, cx, 704);
   ctx.restore();
   for (const booth of tour.booths) drawBooth(ctx, booth);
 }
