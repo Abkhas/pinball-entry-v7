@@ -8,6 +8,7 @@ import { hitPopper, tickPoppers, totalPopperHits } from './bumpers.js';
 import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount, resetRollovers, BANK_BONUS } from './targets.js';
 import { hitStarTarget } from './targets.js';
 import { hitJackpotLane, startGrandMidway, relightGrandJackpot, collectGrandJackpot, GRAND_MIDWAY_JACKPOT, JACKPOT_LANE } from './grandmidway.js';
+import { startChampion, collectChampionJackpot } from './champion.js';
 import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { collideSpinner } from './spinner.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
@@ -50,15 +51,21 @@ export function collideBall(game, b) {
       logScore('BANK_BONUS', BANK_BONUS, g.scoring.score);
       // The first completion teaches the second rung: once more in this
       // ball starts GRAND MIDWAY. The popup is the teaching, the banner
-      // is the payoff when the second completion lands.
+      // is the payoff when the second completion lands. A third completion
+      // in the same ball lights CHAMPION, the wizard mode above it.
       addPopup(g.scoring, 480, 760, g.bank.completions === 1
         ? `BANK BONUS +${fmt(BANK_BONUS)} — ONCE MORE FOR GRAND MIDWAY!`
-        : `BANK BONUS +${fmt(BANK_BONUS)}`);
+        : g.bank.completions === 3
+          ? `BANK BONUS +${fmt(BANK_BONUS)} — CHAMPION MODE LIT!`
+          : `BANK BONUS +${fmt(BANK_BONUS)}`);
       sfx.ticket();
-      // Second rung: completing R-I-N-G-S twice in one ball starts GRAND
-      // MIDWAY multiball; completing it again while the mode is live
+      // Third rung: completing R-I-N-G-S a third time in one ball starts
+      // CHAMPION wizard mode. Second rung: completing it twice starts
+      // GRAND MIDWAY multiball; completing it again while the mode is live
       // re-lights a spent JACKPOT lane.
-      if (g.bank.completions >= 2) {
+      if (g.bank.completions === 3) {
+        startChampion(g);
+      } else if (g.bank.completions >= 2) {
         if (!g.grandMidway.active) startGrandMidway(g);
         else if (!g.grandMidway.jackpotLit) relightGrandJackpot(g);
       }
@@ -104,14 +111,30 @@ export function collideBall(game, b) {
   // GRAND MIDWAY JACKPOT lane: a ball rolling through the lit left inlane
   // pays the jackpot and ends the mode — the balls already live keep
   // playing. The lane only pays while it is lit, so a dead lane is just
-  // a lane, never a farm.
-  if (hitJackpotLane(b, g.grandMidway)) {
-    const jp = collectGrandJackpot(g);
-    if (jp > 0) {
-      g.scoring.score += jp;
-      logScore('GRAND_MIDWAY_JACKPOT', jp, g.scoring.score);
-      addPopup(g.scoring, JACKPOT_LANE.x, JACKPOT_LANE.y - 40, `GRAND MIDWAY JACKPOT +${fmt(jp)}`);
-      sfx.grandJackpot();
+  // a lane, never a farm. While CHAMPION is live the same lane pays the
+  // wizard ladder instead, rung by rung, and the GRAND MIDWAY jackpot
+  // stays lit underneath for after the window closes.
+  if (hitJackpotLane(b, g.grandMidway, g.champion.active)) {
+    if (g.champion.active) {
+      // One rung per pass through the lane: a ball parked in the trigger
+      // pays once, then the lane re-arms only after every ball leaves it.
+      if (g.champion.laneArmed) {
+        g.champion.laneArmed = false;
+        const jp = collectChampionJackpot(g);
+        if (jp > 0) {
+          g.scoring.score += jp;
+          logScore('CHAMPION_JACKPOT', jp, g.scoring.score);
+          addPopup(g.scoring, JACKPOT_LANE.x, JACKPOT_LANE.y - 40, `CHAMPION JACKPOT +${fmt(jp)}`);
+        }
+      }
+    } else {
+      const jp = collectGrandJackpot(g);
+      if (jp > 0) {
+        g.scoring.score += jp;
+        logScore('GRAND_MIDWAY_JACKPOT', jp, g.scoring.score);
+        addPopup(g.scoring, JACKPOT_LANE.x, JACKPOT_LANE.y - 40, `GRAND MIDWAY JACKPOT +${fmt(jp)}`);
+        sfx.grandJackpot();
+      }
     }
   }
 

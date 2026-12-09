@@ -10,6 +10,7 @@ import { tickCollisionFx } from './collisions.js';
 import { nextBallOrGameOver, tickBall, tickBallClock } from './gameflow.js';
 import { tickModes, maybeSpawnMultiball } from './modes.js';
 import { tickGrandMidway, maybeSpawnGrandMidway } from './grandmidway.js';
+import { tickChampion } from './champion.js';
 import { tickBallSave } from './ballsave.js';
 import { tickBonus } from './bonus.js';
 import { tickBank, tickRollovers, tickStars } from './targets.js';
@@ -69,6 +70,7 @@ function update(dt) {
   tickBank(g.bank);
   tickStars(g.stars);
   tickGrandMidway(g.grandMidway);
+  tickChampion(g, dt);
   tickRollovers(g.table.rollovers);
   tickBallSave(g.ballSave, performance.now());
   tickSpinnerPaid(g, dt);

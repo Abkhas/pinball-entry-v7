@@ -4,6 +4,7 @@ import { GAME_W, GAME_H, HUD_H, PALETTE, HIGH_SCORES } from './constants.js';
 import { fmt } from './scoring.js';
 import { missionsDoneCount } from './modes.js';
 import { GRAND_MIDWAY_JACKPOT } from './grandmidway.js';
+import { championCurrent, championNext } from './champion.js';
 import { highScoreTableWith, rankOnTable } from './bonus.js';
 
 // Three light levels everywhere: off / armed-ready / locked-complete, plus the
@@ -104,44 +105,52 @@ export function drawHud(ctx, game) {
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText(`COMBO x${scoring.combo}`, 944, 68);
-  // ENCORE ball-save countdown: a green pill in the sky strip under the HUD,
-  // clear of the SCORE label.
-  const encoreText = game.encoreText || (ballSave.saveActive
-    ? `ENCORE SAVE ${Math.max(0, (ballSave.saveUntil - performance.now()) / 1000).toFixed(1)}s`
-    : null);
-  if (encoreText) {
+  // The pill slot under the HUD: one pill, up to two segments joined with
+  // a dot — the live stakes, in priority order: the CHAMPION ladder
+  // (current rung, next rung, seconds left), the ENCORE save, the GRAND
+  // MIDWAY jackpot, and the GRAND MIDWAY bank progress (1/2) that stays
+  // lit from the first bank completion of the ball. A staged frame fixes
+  // its ENCORE text; live play counts the save down.
+  const ch = game.champion;
+  const chActive = ch && ch.active;
+  const pillSegs = [];
+  if (chActive) {
+    const next = championNext(ch);
+    pillSegs.push(next !== null
+      ? `★ CHAMPION ${fmt(championCurrent(ch))} → ${fmt(next)} • ${Math.max(0, Math.ceil(ch.timeLeft))}s ★`
+      : `★ CHAMPION ${fmt(championCurrent(ch))} — FINAL • ${Math.max(0, Math.ceil(ch.timeLeft))}s ★`);
+  }
+  const encoreSecs = game.encoreText
+    ? (game.encoreText.match(/([\d.]+)s/) || [])[1]
+    : (ballSave.saveActive
+      ? Math.max(0, (ballSave.saveUntil - performance.now()) / 1000).toFixed(1)
+      : null);
+  if (encoreSecs) {
+    pillSegs.push(chActive ? `ENCORE ${encoreSecs}s` : `ENCORE SAVE ${encoreSecs}s`);
+  }
+  if (!chActive && game.grandMidway.jackpotLit) {
+    pillSegs.push(`★ GRAND MIDWAY JACKPOT ${fmt(GRAND_MIDWAY_JACKPOT)} ★`);
+  }
+  if (!chActive && !game.grandMidway.jackpotLit && game.bank.completions === 1) {
+    pillSegs.push('GRAND MIDWAY 1/2');
+  }
+  const pillText = pillSegs.slice(0, 2).join(' • ');
+  if (pillText) {
     ctx.save();
     ctx.font = 'bold 12px sans-serif';
-    const w = ctx.measureText(encoreText).width + 20;
-    ctx.fillStyle = '#123f22';
-    ctx.strokeStyle = '#80ed99';
+    const w = ctx.measureText(pillText).width + 20;
+    // Green for a lone ENCORE save, gold on maroon for the jackpot pills.
+    const encoreOnly = pillText.startsWith('ENCORE');
+    ctx.fillStyle = encoreOnly ? '#123f22' : '#6d1a2d';
+    ctx.strokeStyle = encoreOnly ? '#80ed99' : '#ffc93c';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(480 - w / 2, 80, w, 17, 8);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#80ed99';
+    ctx.fillStyle = encoreOnly ? '#80ed99' : '#ffd166';
     ctx.textAlign = 'center';
-    ctx.fillText(encoreText, 480, 93);
-    ctx.restore();
-  } else if (game.grandMidway.jackpotLit) {
-    // GRAND MIDWAY jackpot lit: the same pill slot as ENCORE, gold instead
-    // of green — the lane value is named here, so the stakes are on screen
-    // while the lane is live. ENCORE takes the slot when both are live.
-    const jpText = `★ GRAND MIDWAY JACKPOT ${fmt(GRAND_MIDWAY_JACKPOT)} ★`;
-    ctx.save();
-    ctx.font = 'bold 12px sans-serif';
-    const w = ctx.measureText(jpText).width + 20;
-    ctx.fillStyle = '#6d1a2d';
-    ctx.strokeStyle = '#ffc93c';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(480 - w / 2, 80, w, 17, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ffd166';
-    ctx.textAlign = 'center';
-    ctx.fillText(jpText, 480, 93);
+    ctx.fillText(pillText, 480, 93);
     ctx.restore();
   }
   ctx.restore();
@@ -259,7 +268,7 @@ export function drawProofScreen(ctx, game) {
   ctx.fillText(fmt(scoring.score), x + w - 40, ly);
   ctx.textAlign = 'center';
   // Multiplier ladder x2 -> x5, current marked.
-  ly += 44;
+  ly += 34;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText('MULTIPLIER LADDER', 480, ly);
@@ -290,7 +299,7 @@ export function drawProofScreen(ctx, game) {
   });
   ctx.textAlign = 'center';
   // Stats row, including the physics story in numbers.
-  ly += 70;
+  ly += 60;
   ctx.font = 'bold 15px sans-serif';
   ctx.fillStyle = '#6d1a2d';
   ctx.fillText(
@@ -332,17 +341,18 @@ export function drawProofScreen(ctx, game) {
 }
 
 // The proof breakdown: base play + ramp tickets + mission prizes + booth
-// tour bonuses + skill-shot prizes + jackpot, each line a real ledger entry,
-// summing exactly to the score.
+// tour bonuses + skill-shot prizes + jackpots, each line a real ledger
+// entry, summing exactly to the score.
 export function breakdownLines(game) {
   const { scoring, modes } = game;
   const jackpot = modes.jackpotsCollected * 250000;
   const grandMidway = game.grandMidway.jackpotsCollected * GRAND_MIDWAY_JACKPOT;
+  const champion = game.champion ? game.champion.earned : 0;
   const missions = modes.missions.filter((m) => m.done).length * 25000;
   const tickets = modes.ticketsEarned * 15000;
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - missions - tickets - tour - skill);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - missions - tickets - tour - skill);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -351,6 +361,7 @@ export function breakdownLines(game) {
     ['Skill-shot prizes', skill],
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],
+    ['CHAMPION jackpots', champion],
   ];
 }
 
@@ -399,11 +410,12 @@ export function drawAttract(ctx, game) {
   ctx.fillText('THE CARNIVAL TABLE', 480, 524);
   ctx.font = '18px sans-serif';
   ctx.fillText('Tickets → Prizes → GRAND PRIZE', 480, 566);
-  ctx.fillText('Earn tickets by aiming. Three tickets light the GRAND PRIZE.', 480, 596);
-  ctx.fillText('Light all five booths to complete the tour — three skill-shot tiers on the plunger.', 480, 626);
-  ctx.fillText('Complete R-I-N-G-S twice in one ball — GRAND MIDWAY multiball, JACKPOT lane pays 100,000.', 480, 652);
+  ctx.fillText('Earn tickets by aiming. Three tickets light the GRAND PRIZE.', 480, 590);
+  ctx.fillText('Light all five booths to complete the tour — three skill-shot tiers on the plunger.', 480, 614);
+  ctx.fillText('Complete R-I-N-G-S twice in one ball — GRAND MIDWAY multiball, JACKPOT lane pays 100,000.', 480, 638);
+  ctx.fillText('Complete R-I-N-G-S a third time — CHAMPION wizard mode, jackpots up to 400,000.', 480, 662);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 688);
+  ctx.fillText('Press ENTER or click to play', 480, 696);
   ctx.restore();
 }

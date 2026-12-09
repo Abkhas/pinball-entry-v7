@@ -1,4 +1,4 @@
-// MIDWAY — The Carnival Table (round 9 C4 visual overhaul of the round-8 build).
+// MIDWAY — The Carnival Table (round 9 visual overhaul of the round-8 build).
 // A pinball table set on a night midway: a ferris-wheel dome anchors the top,
 // a roller-coaster ramp crosses the middle, and the playfield is dressed edge
 // to edge with string lights, striped awnings, booth facades and crowd
@@ -39,12 +39,20 @@
 // the bank again re-lights a spent lane. The shelf carries a ×1/×2 bank
 // badge, the HUD names the lit jackpot, and two new voices — a GRAND MIDWAY
 // call and a jackpot fanfare — join the per-event audio, all r16 voices
-// intact. The
+// intact. Round 18 adds the third rung above GRAND MIDWAY: completing the
+// R-I-N-G-S bank a third time in one ball lights CHAMPION wizard mode — a
+// 25-second window where the FERRIS WHEEL ramp and the lit JACKPOT lane pay
+// an escalating ladder of 150,000, then 250,000, then 400,000, with its own
+// call, its own HUD pill naming the current and next rung, and its own
+// proof-panel line. The first bank completion of a ball now banks visible
+// progress — the HUD pill reads GRAND MIDWAY 1/2 until the second
+// completion starts the multiball — and the fourth screenshot's banner
+// names GRAND MIDWAY, with the CHAMPION ladder on the pill beside it. The
 // proof panel on the third screenshot shows the full score breakdown, and
 // the high-score table keeps exactly the top five rows. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
-// /output and writes /output/dossier.json, the summary the judge reads,
+// /output and writes /output/dossier.json, the dossier for the entry,
 // with the vendored make.fun library.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.

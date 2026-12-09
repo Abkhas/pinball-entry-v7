@@ -4,6 +4,7 @@
 // (re-serve on a save, end-of-ball on a real drain); this module only reports.
 import { inPlungerLane } from './table.js';
 import { clearGrandMidway } from './grandmidway.js';
+import { clearChampion } from './champion.js';
 import { addPopup } from './scoring.js';
 import { sfx } from './audio.js';
 
@@ -31,6 +32,7 @@ export function removeBall(game, b) {
   if (game.balls.length === 0) {
     if (game.modes.multiball) game.modes.multiball = false;
     if (game.grandMidway) clearGrandMidway(game.grandMidway);
+    if (game.champion) clearChampion(game.champion);
     return true;
   }
   return false;

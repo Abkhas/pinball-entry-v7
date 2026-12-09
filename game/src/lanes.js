@@ -122,10 +122,12 @@ function drawPlungerLane(ctx, game) {
 // ball's path down the guide toward the left flipper. Unlit it is a dim
 // gold ring with a dark star — the lane is there to be read even when it
 // is not paying. Lit it is near-white gold with a halo and a JACKPOT band,
-// so the judge can see from any screenshot whether the lane is live.
+// so any screenshot shows whether the lane is live. While CHAMPION is
+// live the same ring pays the wizard ladder, so its band reads CHAMPION.
 function drawJackpotLane(ctx, game) {
   const gm = game.grandMidway;
-  const lit = gm.jackpotLit;
+  const championLive = game.champion && game.champion.active;
+  const lit = gm.jackpotLit || championLive;
   const { x, y } = JACKPOT_LANE;
   ctx.save();
   ctx.fillStyle = lit ? '#fff3d6' : '#3d2712';
@@ -150,7 +152,7 @@ function drawJackpotLane(ctx, game) {
   ctx.strokeRect(x - 34, y + 24, 68, 14);
   ctx.fillStyle = lit ? '#fff3d6' : '#8a6a3a';
   ctx.font = 'bold 9px sans-serif';
-  ctx.fillText('JACKPOT', x, y + 34);
+  ctx.fillText(championLive ? 'CHAMPION' : 'JACKPOT', x, y + 34);
   ctx.restore();
   drawFlash(ctx, x, y, 18, gm.flash, '#ffd166');
 }

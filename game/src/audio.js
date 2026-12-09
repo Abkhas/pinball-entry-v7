@@ -2,9 +2,9 @@
 // from anywhere else). Every scored event has its own voice, so the player
 // hears what the ball just did without looking at the score: a flipper snap,
 // a bumper pop, a ramp chime, a booth two-note chime, a skill-shot fanfare,
-// a multiball roar, a GRAND MIDWAY call, an ENCORE save chime, a nudge
-// thud, a tilt buzz, a jackpot fanfare and a GRAND MIDWAY jackpot fanfare.
-// Nothing on the table scores in silence.
+// a multiball roar, a GRAND MIDWAY call, a CHAMPION wizard call, an ENCORE
+// save chime, a nudge thud, a tilt buzz, a jackpot fanfare and a GRAND
+// MIDWAY jackpot fanfare. Nothing on the table scores in silence.
 export const AUDIO_ENABLED = true;
 
 let ctx = null;
@@ -100,6 +100,17 @@ export const sfx = {
   grandJackpot() {
     tone(262, 0.6, 'sine', 0.1);
     arp([659, 784, 1046, 1318, 1568], 80, 0.22, 'triangle', 0.14);
+  },
+  // CHAMPION wizard mode opens: a bright eight-note calliope run, higher
+  // and faster than the GRAND MIDWAY call, with a low root under it.
+  champion() {
+    tone(262, 0.5, 'sine', 0.1);
+    arp([659, 784, 1046, 1318, 1568, 1318, 1568, 2093], 60, 0.14, 'triangle', 0.12);
+  },
+  // A CHAMPION ladder rung pays: three rising notes, a step above the
+  // plain jackpot voice, so each rung sounds like a climb.
+  championJackpot() {
+    arp([1046, 1318, 1568], 70, 0.18, 'triangle', 0.14);
   },
   drain() { tone(320, 0.3, 'sawtooth', 0.08, 90); },
   launch() { tone(160, 0.25, 'sine', 0.1, 640); },

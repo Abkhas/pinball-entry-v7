@@ -4,6 +4,8 @@
 // ramps and the wheel. The rail physics lives in rails.js.
 import { FERRIS_WHEEL_CX, FERRIS_WHEEL_CY, FERRIS_WHEEL_R } from './table.js';
 import { WARM_LIGHTS } from './palette.js';
+import { championCurrent, championNext } from './champion.js';
+import { fmt } from './scoring.js';
 
 const LIGHT_COLORS = WARM_LIGHTS;
 
@@ -70,7 +72,9 @@ function drawFerrisWheel(ctx, t, jackpotLit) {
 // Paint the wheel and both ramps, with their lit labels and values.
 export function drawRamps(ctx, game, t) {
   const { table, modes, scoring } = game;
-  drawFerrisWheel(ctx, t, modes.jackpotLit);
+  // The hub lights for a lit jackpot — the GRAND PRIZE one, or the
+  // CHAMPION ladder while the wizard window is live.
+  drawFerrisWheel(ctx, t, modes.jackpotLit || (game.champion && game.champion.active));
 
   // Orbit lane: the FERRIS WHEEL ramp, a lit rail with chevrons.
   ctx.save();
@@ -108,7 +112,15 @@ export function drawRamps(ctx, game, t) {
   ctx.fillText('FERRIS WHEEL', 480, 122);
   ctx.font = 'bold 12px sans-serif';
   ctx.fillStyle = modes.jackpotLit ? '#ffd166' : '#ffdf8a';
-  ctx.fillText(modes.jackpotLit ? '★ GRAND PRIZE LIT — 250,000 ★' : 'RAMP — 5,000  •  JACKPOT 250,000', 480, 140);
+  // While CHAMPION is live the ramp pays the wizard ladder, so its label
+  // names the current rung and the next one — the ladder on the table.
+  const ch = game.champion;
+  const champLabel = ch && ch.active
+    ? (championNext(ch) !== null
+      ? `★ CHAMPION — ${fmt(championCurrent(ch))} → ${fmt(championNext(ch))} ★`
+      : `★ CHAMPION — FINAL ${fmt(championCurrent(ch))} ★`)
+    : null;
+  ctx.fillText(champLabel || (modes.jackpotLit ? '★ GRAND PRIZE LIT — 250,000 ★' : 'RAMP — 5,000  •  JACKPOT 250,000'), 480, 140);
   ctx.restore();
 
   // ROLLER COASTER ramp: a coaster track diving across the mid-table.

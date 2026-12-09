@@ -3,11 +3,14 @@
 // it: a second ball serves from the plunger, and the left inlane lights as
 // the JACKPOT lane — a ball rolling through the lit lane pays 100,000 and
 // ends the mode. Completing the bank again while the mode is live re-lights
-// a spent JACKPOT lane. The mode belongs to the ball: when the last ball
-// drains it clears, and the bank-completion count resets on the next ball.
-// One job: the GRAND MIDWAY state, its start, its jackpot lane and its
-// second ball. The bank completion itself lives in collisions.js; the
-// GRAND PRIZE multiball it must never disturb lives in modes.js.
+// a spent JACKPOT lane. A THIRD completion in the same ball lights
+// CHAMPION wizard mode above it (see champion.js) — while CHAMPION is live
+// the same lane pays the wizard ladder instead. The mode belongs to the
+// ball: when the last ball drains it clears, and the bank-completion count
+// resets on the next ball. One job: the GRAND MIDWAY state, its start, its
+// jackpot lane and its second ball. The bank completion itself lives in
+// collisions.js; the GRAND PRIZE multiball it must never disturb lives in
+// modes.js.
 import { showBanner } from './modes.js';
 import { makeBall } from './physics.js';
 import { PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -69,9 +72,12 @@ export function maybeSpawnGrandMidway(game) {
 }
 
 // Circle vs the lit JACKPOT lane. Returns the lane when the ball rolls
-// through it while it is lit, or null. The caller pays the jackpot.
-export function hitJackpotLane(b, gm) {
-  if (!gm.jackpotLit) return null;
+// through it while it is lit, or null. The caller pays the jackpot. The
+// lane also reads as lit while CHAMPION is live — the wizard window pays
+// its ladder through this same lane — so `championLit` forces the hit
+// even after the GRAND MIDWAY jackpot itself was collected.
+export function hitJackpotLane(b, gm, championLit) {
+  if (!gm.jackpotLit && !championLit) return null;
   const dx = b.x - JACKPOT_LANE.x;
   const dy = b.y - JACKPOT_LANE.y;
   if (dx * dx + dy * dy < (b.r + JACKPOT_LANE.r) * (b.r + JACKPOT_LANE.r)) {
