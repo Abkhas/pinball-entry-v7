@@ -1,5 +1,9 @@
 // audio.js — original synthesised sounds only (WebAudio, no samples, no music
-// from anywhere else). A flipper snap, a bumper pop, a ramp chime, a jackpot fanfare.
+// from anywhere else). Every scored event has its own voice, so the player
+// hears what the ball just did without looking at the score: a flipper snap,
+// a bumper pop, a ramp chime, a booth two-note chime, a skill-shot fanfare,
+// a multiball roar, an ENCORE save chime, a nudge thud, a tilt buzz and a
+// jackpot fanfare. Nothing on the table scores in silence.
 export const AUDIO_ENABLED = true;
 
 let ctx = null;
@@ -43,6 +47,13 @@ function tone(freq, dur, type, gain, slideTo) {
   osc.stop(ac.currentTime + dur);
 }
 
+// A short arpeggio: one tone per step, each starting `step` after the last.
+function arp(notes, step, dur, type, gain) {
+  notes.forEach((f, i) => {
+    setTimeout(() => tone(f, dur, type, gain), i * step);
+  });
+}
+
 export const sfx = {
   flipper() { tone(220, 0.07, 'square', 0.08, 440); },
   bumper() { tone(520, 0.09, 'sine', 0.14, 780); },
@@ -52,10 +63,28 @@ export const sfx = {
   spinner() { tone(740, 0.05, 'sine', 0.06, 740); },
   sling() { tone(180, 0.08, 'square', 0.1, 300); },
   ticket() { tone(1046, 0.12, 'sine', 0.12, 1568); },
+  // A booth lights: two rising notes, a chime, never the plain target tick.
+  booth() {
+    tone(784, 0.09, 'triangle', 0.12);
+    setTimeout(() => tone(1175, 0.14, 'triangle', 0.12), 80);
+  },
+  // A skill-shot tier pays: a three-note rising fanfare, higher than a booth.
+  skillshot() { arp([659, 880, 1318], 70, 0.14, 'triangle', 0.13); },
+  // GRAND PRIZE multiball opens: a fast rising run, the loudest call on the table.
+  multiball() { arp([392, 523, 659, 784, 1046, 1318], 60, 0.16, 'square', 0.09); },
+  // ENCORE rescues a drained ball: a warm two-note save chime, low then high.
+  ballsave() {
+    tone(523, 0.14, 'sine', 0.13);
+    setTimeout(() => tone(1046, 0.2, 'sine', 0.13), 110);
+  },
+  // A nudge shoves the table: a short low thud.
+  nudge() { tone(140, 0.09, 'sine', 0.14, 70); },
+  // A tilt kills the ball: a low buzzing saw, falling away.
+  tilt() { tone(220, 0.5, 'sawtooth', 0.1, 55); },
+  // A TICKET STAR lights: a bright ping, one octave above a rollover.
+  star() { tone(1318, 0.12, 'sine', 0.12, 1760); },
   jackpot() {
-    [523, 659, 784, 1046].forEach((f, i) => {
-      setTimeout(() => tone(f, 0.22, 'triangle', 0.14), i * 90);
-    });
+    arp([523, 659, 784, 1046], 90, 0.22, 'triangle', 0.14);
   },
   drain() { tone(320, 0.3, 'sawtooth', 0.08, 90); },
   launch() { tone(160, 0.25, 'sine', 0.1, 640); },

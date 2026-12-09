@@ -156,16 +156,24 @@ function drawPennants(ctx, x0, y0, x1, y1) {
 // Paint all the mid-table dressing, in one call, behind the ramps. The
 // candy cart sits at y 556, above the coaster ramp's crossing, so its CANDY
 // sign reads whole; the right swag and pennants ride above it too. The
-// middle swag rides at 688, clear of the BOOTH TOUR title at 704.
+// middle swag rides at 688, clear of the BOOTH TOUR title at 704. Round 16
+// fills the lower mid-table too: a swag and a pennant string flank the
+// CAROUSEL on each side, so no stretch beside the spinner sits dark —
+// every swag stops short of the TICKET STARS, so no bulb ever covers a
+// star or its TICKET band.
 export function drawMidwayDressing(ctx, game, t) {
   const jackpotLit = game.modes.jackpotLit;
   drawSwag(ctx, 120, 600, 300, 640, 34, t, jackpotLit);
   drawSwag(ctx, 664, 548, 844, 528, 26, t, jackpotLit);
   drawSwag(ctx, 280, 688, 680, 688, 36, t, jackpotLit);
+  drawSwag(ctx, 120, 868, 258, 890, 24, t, jackpotLit);
+  drawSwag(ctx, 702, 890, 840, 868, 24, t, jackpotLit);
   drawPennants(ctx, 185, 592, 268, 648);
   drawPennants(ctx, 700, 516, 792, 486);
   drawPennants(ctx, 120, 700, 240, 760);
   drawPennants(ctx, 720, 760, 840, 700);
+  drawPennants(ctx, 300, 862, 420, 880);
+  drawPennants(ctx, 540, 880, 660, 862);
   drawSawdustClumps(ctx);
   drawLightBeams(ctx, t);
   drawPopcornCart(ctx, 58, 628);
@@ -185,6 +193,10 @@ function drawSawdustClumps(ctx) {
     [180, 1040, 36, 11, 'rgba(90, 50, 10, 0.18)'],
     [780, 1060, 38, 12, 'rgba(90, 50, 10, 0.18)'],
     [480, 600, 52, 13, 'rgba(224, 170, 106, 0.14)'],
+    [240, 980, 44, 13, 'rgba(224, 170, 106, 0.16)'],
+    [720, 980, 44, 13, 'rgba(224, 170, 106, 0.16)'],
+    [340, 1010, 36, 11, 'rgba(90, 50, 10, 0.16)'],
+    [620, 1010, 36, 11, 'rgba(90, 50, 10, 0.16)'],
   ];
   for (const [x, y, rx, ry, c] of clumps) {
     ctx.fillStyle = c;

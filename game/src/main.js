@@ -11,7 +11,7 @@ import { nextBallOrGameOver, tickBall, tickBallClock } from './gameflow.js';
 import { tickModes, maybeSpawnMultiball } from './modes.js';
 import { tickBallSave } from './ballsave.js';
 import { tickBonus } from './bonus.js';
-import { tickBank, tickRollovers } from './targets.js';
+import { tickBank, tickRollovers, tickStars } from './targets.js';
 import { tickScoring, SCORE_LOG } from './scoring.js';
 import { tickSpinnerPaid } from './spinner.js';
 import { tickPlunger } from './plunger.js';
@@ -66,6 +66,7 @@ function update(dt) {
   tickScoring(g.scoring, dt);
   tickCollisionFx(g, dt);
   tickBank(g.bank);
+  tickStars(g.stars);
   tickRollovers(g.table.rollovers);
   tickBallSave(g.ballSave, performance.now());
   tickSpinnerPaid(g, dt);

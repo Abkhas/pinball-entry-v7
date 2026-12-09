@@ -8,7 +8,7 @@ import { makeFlippers } from './flippers.js';
 import { makePlunger } from './plunger.js';
 import { buildTable } from './table.js';
 import { makePoppers } from './bumpers.js';
-import { makeDropBank } from './targets.js';
+import { makeDropBank, makeStarTargets } from './targets.js';
 import { makeSpinner } from './spinner.js';
 import { makeScoring } from './scoring.js';
 import { makeModes } from './modes.js';
@@ -46,6 +46,7 @@ export function makeGame() {
     table: buildTable(),
     poppers: makePoppers(),
     bank: makeDropBank(),
+    stars: makeStarTargets(),
     spinner: makeSpinner(),
     scoring: makeScoring(),
     modes: makeModes(),
@@ -105,6 +106,7 @@ export function stageCover(game) {
   game.bank.targets[1].fall = 1;
   game.table.rollovers[0].lit = true;
   game.poppers[2].flash = 8;
+  game.stars[0].lit = true; // the left TICKET STAR is lit, the right one still dark
   game.scoring.popups.push({ x: 480, y: 330, text: '+250', life: 0.8, maxLife: 1.1 });
   game.tour.booths[0].lit = true; // POPCORN lit, the tour just starting
   game.flippers.left.snap();
@@ -152,7 +154,8 @@ export function stageAim(game) {
   game.plunger.power = 0.68;
   game.table.slings[1].flash = 6;
   game.encoreText = 'ENCORE SAVE 3.2s';
-  game.scoring.popups.push({ x: 630, y: 700, text: 'SOFT SKILL +5,000', life: 0.9, maxLife: 1.1 });
+  // The popup rides above the booth row, clear of the BOOTH TOUR title.
+  game.scoring.popups.push({ x: 630, y: 660, text: 'SOFT SKILL +5,000', life: 0.9, maxLife: 1.1 });
   game.flippers.right.snap();
   game.flippers.right.angle = game.flippers.right.upAngle;
   game.flippers.right.angularVel = 0;
@@ -221,6 +224,7 @@ export function stageGrandPrize(game) {
   setMission(game, 'carousel', 4, true);
   game.bank.targets.forEach((t) => { t.down = true; t.fall = 1; });
   game.table.rollovers.forEach((r) => { r.lit = true; });
+  game.stars.forEach((s) => { s.lit = true; }); // both TICKET STARS lit in the late game
   // Second tour in progress: POPCORN, RING TOSS and DUCK POND lit — the
   // FULL skill tier on ball 3 lit the third booth directly. One tour
   // completed (25,000), three skill tiers paid (5,000 + 15,000 + 25,000).

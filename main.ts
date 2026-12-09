@@ -22,7 +22,17 @@
 // armed / locked / jackpot in big jumps, the booth facades are wider with
 // every name on its own dark band, the slingshots are shaped housings with
 // lit kick faces, the carousel stands on a mount plate, and the foreground
-// crowd and front rail sit in front of the lowest playfield elements. The
+// crowd and front rail sit in front of the lowest playfield elements. Round 16
+// polishes the live entry itself instead of building a new family: two TICKET
+// STAR targets flank the CAROUSEL in the lower mid-table, where the frame used
+// to sit empty — each star lights on a hit, pays, and feeds the ticket meter,
+// so the lowest targets on the table feed the GRAND PRIZE lock; the lower
+// mid-table gains two more string-light swags, two pennant strings and more
+// sawdust, so no stretch beside the spinner sits dark; the CORN popper label
+// reads whole now, on a wider white cap at a smaller size; and the audio layer
+// grows a voice per event — booth chime, skill-shot fanfare, multiball roar,
+// ENCORE save chime, nudge thud, tilt buzz and star ping — so no scored event
+// is ever silent. The
 // proof panel on the third screenshot shows the full score breakdown, and
 // the high-score table keeps exactly the top five rows. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no

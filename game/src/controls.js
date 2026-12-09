@@ -31,9 +31,13 @@ export function bindControls(game, input, announce) {
       const res = nudge(game.ballSave, game.balls, game.stats.shotsFired % 2 === 0 ? -1 : 1, -1, performance.now());
       if (res === 'tilt') {
         showBanner(game.modes, 'TILT!', 'Flippers dead — this ball is lost');
+        sfx.tilt();
         setTimeout(() => { clearTilt(game.ballSave); }, 4000);
       } else if (res === 'warning') {
         addPopup(game.scoring, 480, 1150, 'WOBBLE WARNING!');
+        sfx.nudge();
+      } else if (res === 'ok') {
+        sfx.nudge();
       }
       return;
     }

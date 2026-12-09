@@ -100,3 +100,55 @@ export function resetRollovers(rollovers) {
 export function tickRollovers(rollovers) {
   for (const r of rollovers) if (r.flash > 0) r.flash--;
 }
+
+// TICKET STARS: two lit star targets flanking the CAROUSEL in the lower
+// mid-table, where the frame used to sit empty. A hit lights the star,
+// pays, and feeds the ticket meter — stars feed tickets, tickets lock the
+// GRAND PRIZE, so the lowest targets on the table feed the top prize. The
+// stars stay lit until the ball drains; a fresh ball starts them dark.
+export const STAR_TARGET_VALUE = 1000;
+export const STAR_R = 22;
+
+export function makeStarTargets() {
+  return [
+    { x: 290, y: 920, r: STAR_R, letter: '★', lit: false, flash: 0 },
+    { x: 670, y: 920, r: STAR_R, letter: '★', lit: false, flash: 0 },
+  ];
+}
+
+// Circle vs a star. A hit lights it, bounces the ball back the way it
+// came, and pays. Returns the star hit, or null. A lit star still pays
+// and flashes — the stars are always live, never dead targets.
+export function hitStarTarget(b, stars, onHit) {
+  for (const s of stars) {
+    const dx = b.x - s.x;
+    const dy = b.y - s.y;
+    if (dx * dx + dy * dy < (b.r + s.r) * (b.r + s.r)) {
+      s.lit = true;
+      s.flash = 8;
+      if (Math.abs(dy) > Math.abs(dx)) b.vy = -Math.abs(b.vy) * 0.6 - 60;
+      else b.vx = dx > 0 ? Math.abs(b.vx) * 0.6 + 60 : -Math.abs(b.vx) * 0.6 - 60;
+      // A lateral kick, always toward the middle of the table: a ball
+      // dropped dead-centre onto a star would otherwise bounce straight up
+      // and fall straight back down, pogoing on the star forever and
+      // farming it. The inward kick throws the ball off the star toward
+      // the CAROUSEL, so every hit ends with the ball leaving — never
+      // outward into a slingshot, where a slow ball can bounce in place.
+      b.vx += (s.x < 480 ? 1 : -1) * 240;
+      onHit(s, STAR_TARGET_VALUE);
+      return s;
+    }
+  }
+  return null;
+}
+
+export function resetStars(stars) {
+  for (const s of stars) {
+    s.lit = false;
+    s.flash = 0;
+  }
+}
+
+export function tickStars(stars) {
+  for (const s of stars) if (s.flash > 0) s.flash--;
+}

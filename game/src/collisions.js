@@ -6,6 +6,7 @@
 import { collideSegment, collideCircle, collideFlipper } from './physics.js';
 import { hitPopper, tickPoppers, totalPopperHits } from './bumpers.js';
 import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount, resetRollovers, BANK_BONUS } from './targets.js';
+import { hitStarTarget } from './targets.js';
 import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { collideSpinner } from './spinner.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
@@ -69,9 +70,22 @@ export function collideBall(game, b) {
   // completes the tour — a growing bonus plus a GRAND PRIZE ticket.
   const boothRes = hitBooth(b, g.tour, (booth, value) => {
     award(g.scoring, booth.x + 23, booth.y - 10, value, booth.name);
-    sfx.target();
+    sfx.booth();
   });
   if (boothRes && boothRes.tourComplete) completeTour(g, boothRes.bonus);
+
+  // TICKET STARS: a hit lights the star, pays, and feeds the ticket
+  // meter — three star hits earn a ticket toward the GRAND PRIZE lock,
+  // the same meter the ramps feed. The lowest targets feed the top prize.
+  hitStarTarget(b, g.stars, (s, value) => {
+    award(g.scoring, s.x, s.y - 34, value, 'TICKET STAR');
+    if (feedTicketMeter(g.scoring)) {
+      earnTicket(g.modes);
+      addPopup(g.scoring, s.x, s.y - 60, 'TICKET EARNED!');
+      sfx.ticket();
+    }
+    sfx.star();
+  });
 
   // Slingshots kick the ball away — down-and-in toward the flipper, hard
   // enough to clear the sling zone in one kick (a weak kick lets the ball

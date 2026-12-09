@@ -47,7 +47,9 @@ function drawRollovers(ctx, rollovers) {
 
 // POPCORN POPPERS: fat bumpers with lit rims. A fresh hit flashes pink.
 // Idle they sit a deeper red with a smaller white cap, so the near-white
-// ball never reads as a fourth popper.
+// ball never reads as a fourth popper. The white cap is half the bumper
+// wide and the label is 12px bold, so even the four-letter CORN reads
+// whole on the cap — dark on white, never clipped by the red body.
 function drawPoppers(ctx, poppers) {
   for (const p of poppers) {
     ctx.save();
@@ -63,15 +65,52 @@ function drawPoppers(ctx, poppers) {
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#fff3d6';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r * 0.36, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.r * 0.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#b02a35';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(p.label, p.x, p.y + 1);
     ctx.restore();
     drawFlash(ctx, p.x, p.y, p.r, p.flash, '#ff5d8f');
+  }
+}
+
+// TICKET STARS: gold star targets flanking the CAROUSEL. Lit vs unlit
+// differ in BOTH colour and brightness, and the step is big: an unlit
+// star is dark desaturated wood with a dim star, a lit one is near-white
+// gold with a halo. The TICKET band under each star says what the star
+// pays, on its own dark band, so the label reads as table art.
+function drawStarTargets(ctx, stars) {
+  for (const s of stars) {
+    ctx.save();
+    const level = lightFor(s.lit ? 2 : 0);
+    ctx.fillStyle = level.fill;
+    ctx.strokeStyle = s.lit ? '#fff3d6' : '#2e1a08';
+    ctx.lineWidth = 3;
+    if (level.glow) { ctx.shadowColor = level.glow; ctx.shadowBlur = level.glowBlur; }
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = level.text;
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s.letter, s.x, s.y + 1);
+    // Name band under the star: dark maroon, cream letters, always legible.
+    ctx.fillStyle = '#6d1a2d';
+    ctx.fillRect(s.x - 26, s.y + s.r + 4, 52, 14);
+    ctx.strokeStyle = '#ffc93c';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(s.x - 26, s.y + s.r + 4, 52, 14);
+    ctx.fillStyle = '#fff3d6';
+    ctx.font = 'bold 9px sans-serif';
+    ctx.fillText('TICKET', s.x, s.y + s.r + 14);
+    ctx.restore();
+    drawFlash(ctx, s.x, s.y, s.r, s.flash, '#ffd166');
   }
 }
 
@@ -171,6 +210,7 @@ export function drawFeatures(ctx, game) {
   drawPoppers(ctx, game.poppers);
   drawBooths(ctx, game.tour);
   drawBank(ctx, game.bank);
+  drawStarTargets(ctx, game.stars);
   drawSpinner(ctx, game.spinner);
   drawSlings(ctx, game.table.slings);
 }

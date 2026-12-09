@@ -12,7 +12,7 @@ import { makeGame } from './state.js';
 import { armBallSave } from './ballsave.js';
 import { resetMultiplier, registerAimedHit, registerWhiff, fmt, logScore, addPopup } from './scoring.js';
 import { computeBonus, startBonusCount, rankOnTable } from './bonus.js';
-import { resetBank, resetRollovers } from './targets.js';
+import { resetBank, resetRollovers, resetStars } from './targets.js';
 import { resetBooths, lightNextBooth, completeTour } from './booths.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
@@ -77,6 +77,7 @@ export function nextBallOrGameOver(game, announce) {
   game.phase = 'playing';
   resetBank(game.bank);
   resetRollovers(game.table.rollovers);
+  resetStars(game.stars);
   resetBooths(game.tour);
   resetSkillTiers(game.skill);
   serveBall(game, announce);
@@ -161,7 +162,7 @@ function applySkillTier(game, b, { tier, prize }) {
   logScore(`SKILL_${tier.id.toUpperCase()}`, prize, game.scoring.score);
   addPopup(game.scoring, b.x, b.y - 30, `${tier.name} SKILL SHOT +${fmt(prize)}`);
   registerAimedHit(game.scoring);
-  sfx.ticket();
+  sfx.skillshot();
   if (tier.booth) {
     const res = lightNextBooth(game.tour);
     if (res) {

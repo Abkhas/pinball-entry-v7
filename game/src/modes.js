@@ -5,6 +5,7 @@
 import { MISSIONS, TICKETS_NEEDED, GRAND_PRIZE, MULTIBALL_BALLS } from './constants.js';
 import { makeBall } from './physics.js';
 import { PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
+import { sfx } from './audio.js';
 
 export const GRAND_PRIZE_JACKPOT = GRAND_PRIZE;
 export const LOCKS_NEEDED = TICKETS_NEEDED;
@@ -73,6 +74,7 @@ export function startGrandPrize(modes, onMultiball) {
   modes.multiball = true;
   modes.jackpotLit = true;
   showBanner(modes, 'GRAND PRIZE — MULTIBALL!', 'Jackpot lit on the FERRIS WHEEL ramp — 5x!');
+  sfx.multiball();
   if (onMultiball) onMultiball();
 }
 

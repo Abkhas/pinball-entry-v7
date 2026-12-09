@@ -16,7 +16,7 @@ export function checkDrain(game, b) {
     game.stats.ballsSaved += 1;
     game.ballSave.saveActive = false;
     addPopup(game.scoring, 480, 1150, 'ENCORE — BALL SAVED!');
-    sfx.ticket();
+    sfx.ballsave();
     return 'saved';
   }
   return 'drained';
