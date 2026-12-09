@@ -174,6 +174,11 @@ export function drawMidwayDressing(ctx, game, t) {
   drawPennants(ctx, 720, 760, 840, 700);
   drawPennants(ctx, 300, 862, 420, 880);
   drawPennants(ctx, 540, 880, 660, 862);
+  // Round 17: the right inlane gets the same low dressing the left inlane
+  // got from its JACKPOT insert — a pennant string low in the channel, so
+  // the mirror side of the slingshot triangle is not bare sawdust. No lamp,
+  // no label here: the JACKPOT lane is the left lane only.
+  drawPennants(ctx, 700, 1000, 800, 955);
   drawSawdustClumps(ctx);
   drawLightBeams(ctx, t);
   drawPopcornCart(ctx, 58, 628);
@@ -190,6 +195,7 @@ function drawSawdustClumps(ctx) {
     [360, 980, 40, 12, 'rgba(224, 170, 106, 0.18)'],
     [620, 990, 44, 13, 'rgba(224, 170, 106, 0.18)'],
     [480, 1060, 60, 15, 'rgba(90, 50, 10, 0.16)'],
+    [740, 1030, 42, 12, 'rgba(90, 50, 10, 0.16)'],
     [180, 1040, 36, 11, 'rgba(90, 50, 10, 0.18)'],
     [780, 1060, 38, 12, 'rgba(90, 50, 10, 0.18)'],
     [480, 600, 52, 13, 'rgba(224, 170, 106, 0.14)'],

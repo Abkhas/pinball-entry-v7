@@ -24,7 +24,10 @@ export function makeDropBank() {
     fall: 0, // 0..1 fall animation
     flash: 0,
   }));
-  return { targets, bankLit: false, bankFlash: 0 };
+  return { targets, bankLit: false, bankFlash: 0, completions: 0 };
+  // completions counts bank completions this ball: the first pays the bank
+  // bonus, the second starts GRAND MIDWAY (see grandmidway.js). resetBank
+  // never touches it — the next ball resets it, in gameflow.js.
 }
 
 // Circle vs the top edge of a standing target. Returns the target hit, or null.

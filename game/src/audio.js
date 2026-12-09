@@ -2,8 +2,9 @@
 // from anywhere else). Every scored event has its own voice, so the player
 // hears what the ball just did without looking at the score: a flipper snap,
 // a bumper pop, a ramp chime, a booth two-note chime, a skill-shot fanfare,
-// a multiball roar, an ENCORE save chime, a nudge thud, a tilt buzz and a
-// jackpot fanfare. Nothing on the table scores in silence.
+// a multiball roar, a GRAND MIDWAY call, an ENCORE save chime, a nudge
+// thud, a tilt buzz, a jackpot fanfare and a GRAND MIDWAY jackpot fanfare.
+// Nothing on the table scores in silence.
 export const AUDIO_ENABLED = true;
 
 let ctx = null;
@@ -72,6 +73,13 @@ export const sfx = {
   skillshot() { arp([659, 880, 1318], 70, 0.14, 'triangle', 0.13); },
   // GRAND PRIZE multiball opens: a fast rising run, the loudest call on the table.
   multiball() { arp([392, 523, 659, 784, 1046, 1318], 60, 0.16, 'square', 0.09); },
+  // GRAND MIDWAY opens: a carnival calliope call — triangle, not square,
+  // seven notes with a repeated lift, so it never reads as the GRAND
+  // PRIZE roar. A low root under it keeps the table warm.
+  grandMidway() {
+    tone(262, 0.5, 'sine', 0.1);
+    arp([523, 659, 784, 1046, 784, 1046, 1318], 70, 0.15, 'triangle', 0.12);
+  },
   // ENCORE rescues a drained ball: a warm two-note save chime, low then high.
   ballsave() {
     tone(523, 0.14, 'sine', 0.13);
@@ -85,6 +93,13 @@ export const sfx = {
   star() { tone(1318, 0.12, 'sine', 0.12, 1760); },
   jackpot() {
     arp([523, 659, 784, 1046], 90, 0.22, 'triangle', 0.14);
+  },
+  // A GRAND MIDWAY jackpot pays: five notes, higher and longer than the
+  // GRAND PRIZE jackpot, with a low root — the biggest single payout on
+  // the table gets the biggest fanfare.
+  grandJackpot() {
+    tone(262, 0.6, 'sine', 0.1);
+    arp([659, 784, 1046, 1318, 1568], 80, 0.22, 'triangle', 0.14);
   },
   drain() { tone(320, 0.3, 'sawtooth', 0.08, 90); },
   launch() { tone(160, 0.25, 'sine', 0.1, 640); },

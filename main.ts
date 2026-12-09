@@ -32,7 +32,14 @@
 // reads whole now, on a wider white cap at a smaller size; and the audio layer
 // grows a voice per event — booth chime, skill-shot fanfare, multiball roar,
 // ENCORE save chime, nudge thud, tilt buzz and star ping — so no scored event
-// is ever silent. The
+// is ever silent. Round 17 deepens MIDWAY itself once more: completing the
+// R-I-N-G-S bank a second time in one ball starts GRAND MIDWAY multiball — a
+// second ball serves from the plunger and the left inlane lights as the
+// JACKPOT lane, paying 100,000 when the ball rolls through it; completing
+// the bank again re-lights a spent lane. The shelf carries a ×1/×2 bank
+// badge, the HUD names the lit jackpot, and two new voices — a GRAND MIDWAY
+// call and a jackpot fanfare — join the per-event audio, all r16 voices
+// intact. The
 // proof panel on the third screenshot shows the full score breakdown, and
 // the high-score table keeps exactly the top five rows. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no

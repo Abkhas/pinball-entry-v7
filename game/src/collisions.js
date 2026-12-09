@@ -7,6 +7,7 @@ import { collideSegment, collideCircle, collideFlipper } from './physics.js';
 import { hitPopper, tickPoppers, totalPopperHits } from './bumpers.js';
 import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount, resetRollovers, BANK_BONUS } from './targets.js';
 import { hitStarTarget } from './targets.js';
+import { hitJackpotLane, startGrandMidway, relightGrandJackpot, collectGrandJackpot, GRAND_MIDWAY_JACKPOT, JACKPOT_LANE } from './grandmidway.js';
 import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { collideSpinner } from './spinner.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
@@ -44,10 +45,23 @@ export function collideBall(game, b) {
     if (bankComplete(g.bank)) {
       g.bank.bankLit = true;
       g.bank.bankFlash = 10;
+      g.bank.completions += 1;
       g.scoring.score += BANK_BONUS;
       logScore('BANK_BONUS', BANK_BONUS, g.scoring.score);
-      addPopup(g.scoring, 480, 760, `BANK BONUS +${fmt(BANK_BONUS)}`);
+      // The first completion teaches the second rung: once more in this
+      // ball starts GRAND MIDWAY. The popup is the teaching, the banner
+      // is the payoff when the second completion lands.
+      addPopup(g.scoring, 480, 760, g.bank.completions === 1
+        ? `BANK BONUS +${fmt(BANK_BONUS)} — ONCE MORE FOR GRAND MIDWAY!`
+        : `BANK BONUS +${fmt(BANK_BONUS)}`);
       sfx.ticket();
+      // Second rung: completing R-I-N-G-S twice in one ball starts GRAND
+      // MIDWAY multiball; completing it again while the mode is live
+      // re-lights a spent JACKPOT lane.
+      if (g.bank.completions >= 2) {
+        if (!g.grandMidway.active) startGrandMidway(g);
+        else if (!g.grandMidway.jackpotLit) relightGrandJackpot(g);
+      }
       setTimeout(() => resetBank(g.bank), 1200);
     }
     sfx.target();
@@ -86,6 +100,20 @@ export function collideBall(game, b) {
     }
     sfx.star();
   });
+
+  // GRAND MIDWAY JACKPOT lane: a ball rolling through the lit left inlane
+  // pays the jackpot and ends the mode — the balls already live keep
+  // playing. The lane only pays while it is lit, so a dead lane is just
+  // a lane, never a farm.
+  if (hitJackpotLane(b, g.grandMidway)) {
+    const jp = collectGrandJackpot(g);
+    if (jp > 0) {
+      g.scoring.score += jp;
+      logScore('GRAND_MIDWAY_JACKPOT', jp, g.scoring.score);
+      addPopup(g.scoring, JACKPOT_LANE.x, JACKPOT_LANE.y - 40, `GRAND MIDWAY JACKPOT +${fmt(jp)}`);
+      sfx.grandJackpot();
+    }
+  }
 
   // Slingshots kick the ball away — down-and-in toward the flipper, hard
   // enough to clear the sling zone in one kick (a weak kick lets the ball

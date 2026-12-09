@@ -3,6 +3,7 @@
 import { GAME_W, GAME_H, HUD_H, PALETTE, HIGH_SCORES } from './constants.js';
 import { fmt } from './scoring.js';
 import { missionsDoneCount } from './modes.js';
+import { GRAND_MIDWAY_JACKPOT } from './grandmidway.js';
 import { highScoreTableWith, rankOnTable } from './bonus.js';
 
 // Three light levels everywhere: off / armed-ready / locked-complete, plus the
@@ -122,6 +123,25 @@ export function drawHud(ctx, game) {
     ctx.fillStyle = '#80ed99';
     ctx.textAlign = 'center';
     ctx.fillText(encoreText, 480, 93);
+    ctx.restore();
+  } else if (game.grandMidway.jackpotLit) {
+    // GRAND MIDWAY jackpot lit: the same pill slot as ENCORE, gold instead
+    // of green — the lane value is named here, so the stakes are on screen
+    // while the lane is live. ENCORE takes the slot when both are live.
+    const jpText = `★ GRAND MIDWAY JACKPOT ${fmt(GRAND_MIDWAY_JACKPOT)} ★`;
+    ctx.save();
+    ctx.font = 'bold 12px sans-serif';
+    const w = ctx.measureText(jpText).width + 20;
+    ctx.fillStyle = '#6d1a2d';
+    ctx.strokeStyle = '#ffc93c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(480 - w / 2, 80, w, 17, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffd166';
+    ctx.textAlign = 'center';
+    ctx.fillText(jpText, 480, 93);
     ctx.restore();
   }
   ctx.restore();
@@ -317,11 +337,12 @@ export function drawProofScreen(ctx, game) {
 export function breakdownLines(game) {
   const { scoring, modes } = game;
   const jackpot = modes.jackpotsCollected * 250000;
+  const grandMidway = game.grandMidway.jackpotsCollected * GRAND_MIDWAY_JACKPOT;
   const missions = modes.missions.filter((m) => m.done).length * 25000;
   const tickets = modes.ticketsEarned * 15000;
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
-  const play = Math.max(0, scoring.score - jackpot - missions - tickets - tour - skill);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - missions - tickets - tour - skill);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -329,6 +350,7 @@ export function breakdownLines(game) {
     ['Booth tour bonuses', tour],
     ['Skill-shot prizes', skill],
     ['GRAND PRIZE jackpots', jackpot],
+    ['GRAND MIDWAY jackpots', grandMidway],
   ];
 }
 
@@ -379,8 +401,9 @@ export function drawAttract(ctx, game) {
   ctx.fillText('Tickets → Prizes → GRAND PRIZE', 480, 566);
   ctx.fillText('Earn tickets by aiming. Three tickets light the GRAND PRIZE.', 480, 596);
   ctx.fillText('Light all five booths to complete the tour — three skill-shot tiers on the plunger.', 480, 626);
+  ctx.fillText('Complete R-I-N-G-S twice in one ball — GRAND MIDWAY multiball, JACKPOT lane pays 100,000.', 480, 652);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 660);
+  ctx.fillText('Press ENTER or click to play', 480, 688);
   ctx.restore();
 }

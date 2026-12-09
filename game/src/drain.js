@@ -3,6 +3,7 @@
 // and take the ball off the table. The conductor owns what happens next
 // (re-serve on a save, end-of-ball on a real drain); this module only reports.
 import { inPlungerLane } from './table.js';
+import { clearGrandMidway } from './grandmidway.js';
 import { addPopup } from './scoring.js';
 import { sfx } from './audio.js';
 
@@ -29,6 +30,7 @@ export function removeBall(game, b) {
   sfx.drain();
   if (game.balls.length === 0) {
     if (game.modes.multiball) game.modes.multiball = false;
+    if (game.grandMidway) clearGrandMidway(game.grandMidway);
     return true;
   }
   return false;

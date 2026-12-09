@@ -12,6 +12,7 @@ import { makeDropBank, makeStarTargets } from './targets.js';
 import { makeSpinner } from './spinner.js';
 import { makeScoring } from './scoring.js';
 import { makeModes } from './modes.js';
+import { makeGrandMidway } from './grandmidway.js';
 import { makeBallSave } from './ballsave.js';
 import { makeBonus } from './bonus.js';
 import { makeBoothTour } from './booths.js';
@@ -50,6 +51,7 @@ export function makeGame() {
     spinner: makeSpinner(),
     scoring: makeScoring(),
     modes: makeModes(),
+    grandMidway: makeGrandMidway(),
     ballSave: makeBallSave(),
     bonus: makeBonus(),
     tour: makeBoothTour(),
@@ -202,7 +204,9 @@ export function stageProof(game) {
 }
 
 // Shot 4 — STAKES / GRAND PRIZE multiball. Two balls live, jackpot at 5x,
-// TICKET 3/3 complete, ENCORE counting down, a ball at the drain.
+// TICKET 3/3 complete, ENCORE counting down, a ball at the drain. The bank
+// completed twice this ball, so GRAND MIDWAY is live too: the left inlane
+// shows its JACKPOT lane lit and the shelf badge reads ×2.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -223,6 +227,12 @@ export function stageGrandPrize(game) {
   setMission(game, 'whackamole', 6, true);
   setMission(game, 'carousel', 4, true);
   game.bank.targets.forEach((t) => { t.down = true; t.fall = 1; });
+  game.bank.completions = 2; // the bank completed twice this ball — that
+  // second completion is what started GRAND MIDWAY, so the shelf badge
+  // reads ×2 and the left inlane shows its JACKPOT lane lit.
+  game.grandMidway.active = true;
+  game.grandMidway.jackpotLit = true;
+  game.grandMidway.spawned = true;
   game.table.rollovers.forEach((r) => { r.lit = true; });
   game.stars.forEach((s) => { s.lit = true; }); // both TICKET STARS lit in the late game
   // Second tour in progress: POPCORN, RING TOSS and DUCK POND lit — the

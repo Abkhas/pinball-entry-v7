@@ -115,7 +115,10 @@ function drawStarTargets(ctx, stars) {
 }
 
 // R-I-N-G-S ring-toss bank on a wooden shelf. A hit target drops and dims;
-// a standing target is bright cream with a red letter.
+// a standing target is bright cream with a red letter. The shelf carries a
+// bank badge at its right end: ×1 after the first completion this ball,
+// ×2 once the second completion has started GRAND MIDWAY — the badge is the
+// player's progress toward the second rung, next to the letters it counts.
 function drawBank(ctx, bank) {
   ctx.save();
   ctx.fillStyle = PALETTE.wood;
@@ -142,6 +145,23 @@ function drawBank(ctx, bank) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(tgt.letter, tgt.x + tgt.w / 2, dropY + tgt.h / 2 + 1);
+    ctx.restore();
+  }
+  // Bank badge: completions this ball, on the shelf's free right end.
+  if (bank.completions > 0) {
+    const second = bank.completions >= 2;
+    ctx.save();
+    ctx.fillStyle = second ? '#fff3d6' : '#ffc93c';
+    if (second) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 16; }
+    roundRect(ctx, 692, 798, 38, 22, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#6d1a2d';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`×${bank.completions}`, 711, 810);
     ctx.restore();
   }
   ctx.restore();

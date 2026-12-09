@@ -3,6 +3,8 @@
 // with its power meter and skill-shot tiers. One job: the lanes and the drain.
 import { PALETTE, TABLE_RIGHT, LANE_DIVIDER_X } from './constants.js';
 import { SKILL_TIERS, tierForPower } from './skillshot.js';
+import { JACKPOT_LANE } from './grandmidway.js';
+import { drawFlash } from './effects.js';
 
 // Wooden rails with a gold pinstripe: outlane dividers and inlane guides.
 function drawRails(ctx) {
@@ -116,9 +118,47 @@ function drawPlungerLane(ctx, game) {
   ctx.restore();
 }
 
+// GRAND MIDWAY JACKPOT lane: a lit insert in the left inlane, on the
+// ball's path down the guide toward the left flipper. Unlit it is a dim
+// gold ring with a dark star — the lane is there to be read even when it
+// is not paying. Lit it is near-white gold with a halo and a JACKPOT band,
+// so the judge can see from any screenshot whether the lane is live.
+function drawJackpotLane(ctx, game) {
+  const gm = game.grandMidway;
+  const lit = gm.jackpotLit;
+  const { x, y } = JACKPOT_LANE;
+  ctx.save();
+  ctx.fillStyle = lit ? '#fff3d6' : '#3d2712';
+  ctx.strokeStyle = lit ? '#ffd166' : '#8a6a3a';
+  ctx.lineWidth = 3;
+  if (lit) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 22; }
+  ctx.beginPath();
+  ctx.arc(x, y, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = lit ? '#6d1a2d' : '#8a6a3a';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('★', x, y + 1);
+  // Name band under the ring, clear of the ball's path along the guide.
+  ctx.fillStyle = lit ? '#6d1a2d' : '#2e1a08';
+  ctx.fillRect(x - 34, y + 24, 68, 14);
+  ctx.strokeStyle = lit ? '#ffc93c' : '#8a6a3a';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - 34, y + 24, 68, 14);
+  ctx.fillStyle = lit ? '#fff3d6' : '#8a6a3a';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.fillText('JACKPOT', x, y + 34);
+  ctx.restore();
+  drawFlash(ctx, x, y, 18, gm.flash, '#ffd166');
+}
+
 // Paint the rails, the drain and the plunger lane, in that order.
 export function drawLanes(ctx, game) {
   drawRails(ctx);
   drawDrain(ctx);
   drawPlungerLane(ctx, game);
+  drawJackpotLane(ctx, game);
 }

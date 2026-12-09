@@ -1,0 +1,36 @@
+You are the round-17 builder coordinator for the make.fun pinball bounty (best-pinball-game-20261208-1600, $175, top 50 paid, blind 4 rounds, deadline Fri 11 Dec 2026 23:00 WIB; r1 cutoff TODAY Wed 9 Dec 17:00 WIB, r2 Thu 10 Dec 11:00 WIB, r3 Fri 11 Dec 05:00 WIB). 0/4 rounds judged, board hidden, 120 submissions. Live entry is OUR MIDWAY r16 (submission 01a25970, resubmitted 13:14 WIB today, status passed, fee already paid once — never pay it again).
+
+ROUND 17 = MIDWAY POLISH (not a new family). Judge pattern decides this: four new families in a row (LUMENREEF r12, HARBOURLIGHT r13, SUGARWORKS r14, MOTHERLODE r15) ALL lost 0.70–0.30 to MIDWAY r9 on C2 depth, while the MIDWAY polish r16 WON 0.65 then 0.70 (confirmation) vs r9 by ADDING depth to MIDWAY. Keep deepening MIDWAY.
+
+REPO: Abkhas/pinball-entry-v7, local ~/workspace/pinball-entry-v7, head 5b14030c ("MIDWAY r16 polish: TICKET STAR targets, lower-mid light, CORN label fix, per-event audio"). Work on this repo, on main. Commit message "MIDWAY r17 polish: ...".
+
+JUDGE CRITERIA (verbatim from the kit RULES.txt, most important first): 1. A complete pinball game shown in screenshots: table with flippers, ball, bumpers and ramps that score, a drain, a score worth chasing. 2. Fun and depth: shots worth aiming for, rules reward control, ball kept alive by skill. 3. Feel and polish: flippers snap, ball has real weight, table never feels random. 4. Look and originality: art fills the frame, targets read as targets, lights show what is lit. 5. Structure: source split into files with one clear job each, named for what they do. Decider rule: "The first criterion on which the two entries differ decides, unless a later one differs by much more."
+
+WHY r16 WON (duel verdicts, both orders, read by eye): C2 — star targets (targets.js 102→154 lines, tickStars/hitStarTarget) feeding the R-I-N-G-S bank and GRAND PRIZE ticket ladder; r9 had bare circles with no lit state to aim at. C3 — per-event audio (audio.js 91 lines, every scored event gets a voice) vs r9's 62 lines. C4 slight — denser mid-table, "CORN" spelled out where r9 clipped to "COR". C1/C5 even, physics/flippers/rails byte-identical.
+
+YOUR r17 SCOPE — one focused depth layer + polish, same pattern that won r16:
+1. C2 (the decider): a SECOND rung on the R-I-N-G-S bank — completing R-I-N-G-S a second time (or R-I-N-G-S + all 5 star targets lit) starts "GRAND MIDWAY" multiball (2-ball) with a lit JACKPOT lane that pays a big ticket bonus. It must be REAL code (new file or clearly extended targets.js, e.g. grandMidway.js / startGrandMidway), with VISIBLE lit state on the table and on the HUD, and its own audio voice. The judge must be able to name it in C2 the way it named the star targets.
+2. C3: distinct voice for GRAND MIDWAY start + jackpot; keep ALL r16 per-event audio intact.
+3. C4: densify whatever bare lower-mid / slingshot-triangle area REMAINS after r16 — eye-check the r16 shots first (screenshots/ in the repo), fill only what is still dark/empty, keep the single warm palette.
+4. KEEP UNTOUCHED: physics/flippers/rails byte-identical; the 4-shot structure; the star-target layer; the CORN label; proof arithmetic (top-5 high scores, bonus math must land — r16 fixed 194,000 bonus; do not regress it).
+
+FRESH KIT 173 (live level verified 13:15 WIB via x-makefun-kit-level header): download a FRESH kit at build/bundle time, never a stale kit. URL: https://make.fun/c/best-pinball-game-20261208-1600/kit — download to a file first (do NOT pipe curl to tar), extract to a fresh kit dir (e.g. ~/workspace/pinball-kit-173-r17), verify it prints level 173 with no warning on rounds. NOTE: the served CLI was rebuilt since r16 (served 3dd6a9fa2694 vs r16's copy efe28cd67142) — use the fresh download, not any old kit dir.
+
+GAME SOURCE RULE: game source under game/ is .js/.mjs, NOT .ts (the kit's SOURCE_EXTENSIONS has no .ts). Root main.ts stays .ts.
+
+TRANSCRIPT WARNING (hard rule): code arriving via an API tool result counts AGAINST thinking_reproduces. Write ALL code yourself in-session through real file edit/write calls — never paste code from anywhere (no pasted code, no child writer, no Freebuff/Superbot session; you are the only writer). Reproduce target ≥30% before any submit candidacy. POLISH-ROUND BUNDLE LESSON from r16: a single-session bundle scored only 3.9% reproduces (FAIL) — the files were written by earlier builder sessions. Bundle with the multi-session set: the r6/r8/r9/r16 builder sessions + parent sessions, in manifest order, with usage rows (submit.mjs --no-discover + --parent-session as r16 did, --mcp none, prompt-file = this round's job body, --prompt-origin scheduled). The parent re-bundles at turn end, but your bundle must already pass.
+
+VERIFY EXACTLY AS THE GRADER DOES (do not report done until all pass):
+- run-gate TWICE as yourself + ONCE as nobody, all byte-identical (mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts, twice + once as nobody).
+- Kit check 0 failed after bundling with the fresh kit 173.
+- Playtest in desktop Chrome (0 page errors), eye-check 2–3 rounds + contact-sheet shrink test; fix any legibility defect you find (a legibility pass flipped a tie to a win before — Space #22).
+- main.ts IN the pushed commit: verify the remote tree via the GitHub API (paths only) before finishing.
+- Push via the FULL helper ~/workspace/makefun-tools/github_push.py. Commit on main, then git checkout master && git merge --ff-only main, then git checkout main, then push.
+
+MODEL: expected ipnext/avocado-5.17-v2 (spawned subagents inherit the runtime model). Verify your actual model live via muse.db (SELECT model FROM agent.agents WHERE agent_id = '<your id>') and record model + gateway in ~/workspace/makefun-tools/best-key-log.md. If your spawn landed on Muse Spark that is also fine. Do NOT use Jerouter for code generation. The ONLY external key for the duel gate / judge advice is OpenRouter — and you do NOT run the duel; the parent gates.
+
+DO NOT: submit, duel, pay any fee, touch another bounty or repo, use a sign-in code, or message Khase / any chat yourself. Your report comes back to the parent only.
+
+TIME: minimum 1 hour of real work, but move FAST — r1 cutoff is TODAY 17:00 WIB and the parent must gate + resubmit before it. Target your report back by ~15:00 WIB.
+
+REPORT BACK (short, exact): title + model actually used; head commit (main = master, remote-verified); bundle file, size, sha256; kit check (pass/fail counts); run-gate result; dossier size + sha256; playtest/eye-check notes; anything the judge could still knock.

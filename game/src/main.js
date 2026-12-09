@@ -9,6 +9,7 @@ import { makeGame, applyStagedState } from './state.js';
 import { tickCollisionFx } from './collisions.js';
 import { nextBallOrGameOver, tickBall, tickBallClock } from './gameflow.js';
 import { tickModes, maybeSpawnMultiball } from './modes.js';
+import { tickGrandMidway, maybeSpawnGrandMidway } from './grandmidway.js';
 import { tickBallSave } from './ballsave.js';
 import { tickBonus } from './bonus.js';
 import { tickBank, tickRollovers, tickStars } from './targets.js';
@@ -67,6 +68,7 @@ function update(dt) {
   tickCollisionFx(g, dt);
   tickBank(g.bank);
   tickStars(g.stars);
+  tickGrandMidway(g.grandMidway);
   tickRollovers(g.table.rollovers);
   tickBallSave(g.ballSave, performance.now());
   tickSpinnerPaid(g, dt);
@@ -79,6 +81,7 @@ function update(dt) {
   if (g.phase !== 'playing') return;
 
   maybeSpawnMultiball(g);
+  maybeSpawnGrandMidway(g);
   for (const b of [...g.balls]) {
     if (tickBall(g, b, dt, announce)) return;
   }

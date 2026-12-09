@@ -76,6 +76,7 @@ export function nextBallOrGameOver(game, announce) {
   game.ballNumber += 1;
   game.phase = 'playing';
   resetBank(game.bank);
+  game.bank.completions = 0; // a new ball starts the bank count dark
   resetRollovers(game.table.rollovers);
   resetStars(game.stars);
   resetBooths(game.tour);
