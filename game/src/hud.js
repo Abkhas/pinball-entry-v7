@@ -8,6 +8,7 @@ import { championCurrent, championNext } from './champion.js';
 import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { CROWN_JACKPOT } from './crown.js';
 import { specLine } from './spec.js';
+import { SNAP_TIME } from './flippers.js';
 
 // Three light levels everywhere: off / armed-ready / locked-complete, plus the
 // jackpot in a class of its own. Lit vs unlit differ in BOTH colour and brightness.
@@ -348,7 +349,7 @@ export function drawProofScreen(ctx, game) {
   ctx.font = 'bold 13px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(
-    `PHYSICS 120 Hz × 4 SUBSTEPS   •   TOUR BONUS ${fmt(game.tour.tourBonusEarned)}   •   MULTIPLIER x${scoring.multiplier}`,
+    `PHYSICS 120 Hz × 4 SUBSTEPS • FLIPPER SNAP ${Math.round(SNAP_TIME * 1000)} ms • TOUR BONUS ${fmt(game.tour.tourBonusEarned)} • MULTIPLIER x${scoring.multiplier}`,
     480, ly,
   );
   // The counts strip, repeated on the proof: the table's spec, in one line.
