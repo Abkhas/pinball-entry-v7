@@ -18,7 +18,8 @@ import { tickPlunger } from './plunger.js';
 import { makeInput, bindInput } from './input.js';
 import { bindControls } from './controls.js';
 import { drawTable } from './table-art.js';
-import { drawFlippers, drawBall, drawPopups, drawAimGuide } from './pieces.js';
+import { drawBall } from './ball.js';
+import { drawFlippers, drawPopups, drawAimGuide } from './pieces.js';
 import { drawHud, drawBanner, drawWobble, drawProofScreen, drawGameOver, drawBonusLine, drawAttract } from './hud.js';
 import { sfx } from './audio.js';
 
@@ -90,7 +91,8 @@ function render() {
   drawTable(ctx, game, t);
   drawAimGuide(ctx, game.aimGuide);
   drawFlippers(ctx, game.flippers);
-  for (const b of game.balls) drawBall(ctx, b);
+  // Each ball trails its own shape, so two balls in multiball read apart.
+  game.balls.forEach((b, i) => drawBall(ctx, b, i));
   drawPopups(ctx, game.scoring.popups);
   drawHud(ctx, game);
   drawBanner(ctx, game);

@@ -4,9 +4,10 @@
 // string lights around the dome. One job: the background. The ramps, the
 // features, the lanes and the set dressing paint over it.
 import { GAME_W, GAME_H, HUD_H, PALETTE, TABLE_LEFT, TABLE_RIGHT } from './constants.js';
+import { WARM_LIGHTS } from './palette.js';
 import { drawSkyline } from './skyline.js';
 
-const LIGHT_COLORS = ['#ff5d8f', '#ffc93c', '#2ec4b6', '#4cc9f0', '#80ed99', '#ff9f1c'];
+const LIGHT_COLORS = WARM_LIGHTS;
 
 // Deterministic speckle field for the sawdust (same every run).
 function seededSpeckles(n, seed) {
@@ -28,7 +29,7 @@ function drawLightPools(ctx) {
   ];
   for (const [x, y, r] of pools) {
     const g = ctx.createRadialGradient(x, y, 8, x, y, r);
-    g.addColorStop(0, 'rgba(255, 201, 60, 0.16)');
+    g.addColorStop(0, 'rgba(255, 201, 60, 0.22)');
     g.addColorStop(1, 'rgba(255, 201, 60, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -94,6 +95,6 @@ export function drawBackdrop(ctx, t) {
   ctx.fillRect(TABLE_LEFT, 100, TABLE_RIGHT - TABLE_LEFT, 1080);
   drawLightPools(ctx);
   drawAwning(ctx, 60, 108, 150, 34, '#e63946', '#fff3d6');
-  drawAwning(ctx, 750, 108, 150, 34, '#2ec4b6', '#fff3d6');
+  drawAwning(ctx, 750, 108, 150, 34, '#ff9f1c', '#fff3d6');
   drawStringLights(ctx, t);
 }

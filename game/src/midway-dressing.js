@@ -1,10 +1,15 @@
 // midway-dressing.js — the carnival set dressing that fills the mid-table:
 // string-light swags draped across the middle, pennant strings flanking the
-// coaster hump, a popcorn cart and a candy cart against the walls, and the
-// crowd watching from the margins. One job: make the middle of the table as
+// coaster hump, a popcorn cart and a candy cart against the walls, and
+// sawdust the crowd has walked on. One job: make the middle of the table as
 // dense as the edges. Painted behind the ramps and targets, so nothing here
-// ever covers a target, a lane or a label.
-const LIGHT_COLORS = ['#ff5d8f', '#ffc93c', '#2ec4b6', '#4cc9f0', '#80ed99', '#ff9f1c'];
+// ever covers a target, a lane or a label. Every light is warm gold/amber —
+// the one palette. The crowd lives in foreground.js, in front of the lowest
+// playfield elements; the carts sit clear of the coaster ramp so no sign
+// ever reads clipped.
+import { WARM_LIGHTS } from './palette.js';
+
+const LIGHT_COLORS = WARM_LIGHTS;
 
 // A swag of midway string lights: a sagging wire with coloured bulbs.
 // `jackpotLit` turns the bulbs gold and doubles their glow — the lights
@@ -75,19 +80,19 @@ function drawPopcornCart(ctx, x, y) {
   ctx.restore();
 }
 
-// A candy-floss cart: teal and cream, pink floss puffs on sticks.
+// A candy-floss cart: warm amber and cream, pink floss puffs on sticks.
 function drawCandyCart(ctx, x, y) {
   ctx.save();
   const w = 86;
   for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#2ec4b6' : '#fff3d6';
+    ctx.fillStyle = i % 2 === 0 ? '#ff9f1c' : '#fff3d6';
     ctx.fillRect(x + i * (w / 5), y + 22, w / 5, 34);
   }
   ctx.strokeStyle = '#3a1c07';
   ctx.lineWidth = 2;
   ctx.strokeRect(x, y + 22, w, 34);
   for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#2ec4b6' : '#fff3d6';
+    ctx.fillStyle = i % 2 === 0 ? '#ff9f1c' : '#fff3d6';
     ctx.fillRect(x - 4 + i * ((w + 8) / 5), y, (w + 8) / 5, 16);
   }
   ctx.strokeRect(x - 4, y, w + 8, 16);
@@ -148,34 +153,23 @@ function drawPennants(ctx, x0, y0, x1, y1) {
   ctx.restore();
 }
 
-// The crowd at the margins: dark head-and-shoulder silhouettes watching from
-// the sides of the midway, every other one in a party hat. Background only.
-function drawCrowd(ctx, side) {
-  ctx.save();
-  const xs = side === 'left' ? [70, 92, 68, 90] : [812, 834, 810, 832];
-  const ys = [768, 812, 858, 904];
-  for (let i = 0; i < 4; i++) {
-    const x = xs[i];
-    const y = ys[i];
-    ctx.fillStyle = '#241028';
-    ctx.beginPath();
-    ctx.arc(x, y + 22, 15, Math.PI, 0);
-    ctx.fill();
-    ctx.fillRect(x - 15, y + 22, 30, 10);
-    ctx.beginPath();
-    ctx.arc(x, y, 10, 0, Math.PI * 2);
-    ctx.fill();
-    if (i % 2 === 0) {
-      ctx.fillStyle = '#ffc93c';
-      ctx.beginPath();
-      ctx.moveTo(x - 7, y - 7);
-      ctx.lineTo(x + 7, y - 7);
-      ctx.lineTo(x, y - 20);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
-  ctx.restore();
+// Paint all the mid-table dressing, in one call, behind the ramps. The
+// candy cart sits at y 556, above the coaster ramp's crossing, so its CANDY
+// sign reads whole; the right swag and pennants ride above it too. The
+// middle swag rides at 688, clear of the BOOTH TOUR title at 704.
+export function drawMidwayDressing(ctx, game, t) {
+  const jackpotLit = game.modes.jackpotLit;
+  drawSwag(ctx, 120, 600, 300, 640, 34, t, jackpotLit);
+  drawSwag(ctx, 664, 548, 844, 528, 26, t, jackpotLit);
+  drawSwag(ctx, 280, 688, 680, 688, 36, t, jackpotLit);
+  drawPennants(ctx, 185, 592, 268, 648);
+  drawPennants(ctx, 700, 516, 792, 486);
+  drawPennants(ctx, 120, 700, 240, 760);
+  drawPennants(ctx, 720, 760, 840, 700);
+  drawSawdustClumps(ctx);
+  drawLightBeams(ctx, t);
+  drawPopcornCart(ctx, 58, 628);
+  drawCandyCart(ctx, 748, 556);
 }
 
 // Sawdust clumps: darker and lighter patches trampled into the mid-table,
@@ -219,22 +213,4 @@ function drawLightBeams(ctx, t) {
     ctx.fill();
   }
   ctx.restore();
-}
-
-// Paint all the mid-table dressing, in one call, behind the ramps.
-export function drawMidwayDressing(ctx, game, t) {
-  const jackpotLit = game.modes.jackpotLit;
-  drawSwag(ctx, 120, 600, 300, 640, 34, t, jackpotLit);
-  drawSwag(ctx, 660, 640, 840, 600, 34, t, jackpotLit);
-  drawSwag(ctx, 280, 706, 680, 706, 40, t, jackpotLit);
-  drawPennants(ctx, 185, 592, 268, 648);
-  drawPennants(ctx, 692, 648, 775, 592);
-  drawPennants(ctx, 120, 700, 240, 760);
-  drawPennants(ctx, 720, 760, 840, 700);
-  drawSawdustClumps(ctx);
-  drawLightBeams(ctx, t);
-  drawPopcornCart(ctx, 58, 628);
-  drawCandyCart(ctx, 748, 628);
-  drawCrowd(ctx, 'left');
-  drawCrowd(ctx, 'right');
 }

@@ -13,13 +13,13 @@ function insertLamp(ctx, x, y, r, state, label) {
   if (state === 2) {
     ctx.fillStyle = '#fff3d6';
     ctx.shadowColor = '#ffd166';
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 24;
   } else if (state === 1) {
     ctx.fillStyle = '#ffc93c';
     ctx.shadowColor = '#ffc93c';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 14;
   } else {
-    ctx.fillStyle = '#3a2430';
+    ctx.fillStyle = '#241420';
     ctx.shadowBlur = 0;
   }
   ctx.beginPath();
@@ -127,6 +127,9 @@ export function drawHud(ctx, game) {
   ctx.restore();
 }
 
+// The banner: a narrow panel across the middle of the table, clear of the
+// carts at the margins and clear of the booth row below it — the carts and
+// the booths stay readable while the banner is up.
 export function drawBanner(ctx, game) {
   const { modes } = game;
   if (!modes.banner) return;
@@ -134,12 +137,12 @@ export function drawBanner(ctx, game) {
   const a = Math.min(1, modes.bannerLife);
   ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(22, 11, 51, 0.92)';
-  ctx.fillRect(120, 612, 720, 80);
+  ctx.fillRect(240, 612, 480, 80);
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 3;
-  ctx.strokeRect(120, 612, 720, 80);
+  ctx.strokeRect(240, 612, 480, 80);
   ctx.fillStyle = '#ffd166';
-  ctx.font = 'bold 30px sans-serif';
+  ctx.font = 'bold 26px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(modes.banner.text, 480, 652);
   if (modes.banner.sub) {

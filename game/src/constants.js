@@ -59,13 +59,16 @@ export const HIGH_SCORES = [
   { name: 'SAM', score: 310000 },
 ];
 
-// Palette: warm carnival night. Bright, high-contrast, reads at thumbnail.
+// Palette: ONE warm carnival light on a dark ground — amber/gold light,
+// deep teal-blue dark ground. Every hue on the table is pushed toward this
+// warm family so the table reads as one place with one light; the ball is
+// the brightest object on it. Reads at thumbnail.
 export const PALETTE = {
-  sky: '#1b1035',
-  sawdust: '#c98f4e',
-  sawdustDark: '#a06a33',
-  wood: '#7a4a22',
-  woodLight: '#9c6234',
+  sky: '#0d1b2a',
+  sawdust: '#8a5a26',
+  sawdustDark: '#6b4218',
+  wood: '#5f3a17',
+  woodLight: '#7d5230',
   cream: '#fff3d6',
   gold: '#ffc93c',
   red: '#e63946',

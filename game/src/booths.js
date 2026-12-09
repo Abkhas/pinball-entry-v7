@@ -7,23 +7,27 @@
 // cannot control. One job: the tour state, the hit test, the payout, the draw.
 import { fmt, logScore, addPopup } from './scoring.js';
 import { earnTicket, showBanner } from './modes.js';
+import { lightFor } from './palette.js';
 import { drawFlash } from './effects.js';
 import { sfx } from './audio.js';
 
 export const BOOTH_HIT_VALUE = 1000;
 export const TOUR_BONUS_BASE = 25000;
-export const BOOTH_W = 46;
-export const BOOTH_H = 54;
+export const BOOTH_W = 76;
+export const BOOTH_H = 60;
 export const BOOTH_HIT_R = 20;
 
 // The five booths, left to right along the midway row, just above the
 // RING TOSS bank. Boxes sit clear of both ramp rails and the ramp entries.
+// Facades are 76 wide so every name fits at 9px bold on its own dark band —
+// no label ever clips. Colours stay inside the one warm palette: red,
+// amber, gold, coral and burnt orange — distinct, never a competing hue.
 export const BOOTH_DEFS = [
-  { id: 'popcorn', name: 'POPCORN', color: '#e63946', x: 177, y: 713 },
-  { id: 'ringtoss', name: 'RING TOSS', color: '#2ec4b6', x: 307, y: 713 },
-  { id: 'duckpond', name: 'DUCK POND', color: '#ffc93c', x: 457, y: 713 },
-  { id: 'balloon', name: 'BALLOON DARTS', color: '#ff6fa5', x: 607, y: 713 },
-  { id: 'ferris', name: 'FERRIS WHEEL', color: '#b5179e', x: 747, y: 713 },
+  { id: 'popcorn', name: 'POPCORN', color: '#e63946', x: 162, y: 713 },
+  { id: 'ringtoss', name: 'RING TOSS', color: '#ff9f1c', x: 292, y: 713 },
+  { id: 'duckpond', name: 'DUCK POND', color: '#ffc93c', x: 442, y: 713 },
+  { id: 'balloon', name: 'BALLOON DARTS', color: '#f4845f', x: 592, y: 713 },
+  { id: 'ferris', name: 'FERRIS WHEEL', color: '#c1440e', x: 732, y: 713 },
 ];
 
 export function makeBoothTour() {
@@ -117,10 +121,13 @@ export function tickBooths(tour) {
 }
 
 // One booth facade: a striped awning, a coloured body, an arched window and
-// the name. Lit vs unlit differ in BOTH colour and brightness — a lit booth
-// glows gold with a bright window, an unlit one is dark wood with a dim pane.
+// the name on its own dark band, so the name is legible at any size. Lit vs
+// unlit differ in BOTH colour and brightness, and the step is big: an unlit
+// booth is dark desaturated wood with a dead pane, a lit one is bright warm
+// colour with a near-white window and a gold glow.
 function drawBooth(ctx, booth) {
   const { x, y } = booth;
+  const level = lightFor(booth.lit ? 2 : 0);
   ctx.save();
   // Striped awning.
   for (let i = 0; i < 4; i++) {
@@ -130,29 +137,31 @@ function drawBooth(ctx, booth) {
   ctx.strokeStyle = '#3a1c07';
   ctx.lineWidth = 2;
   ctx.strokeRect(x, y, BOOTH_W, 12);
-  // Body.
-  ctx.fillStyle = booth.lit ? booth.color : '#5a3a1a';
+  // Body: bright warm colour lit, dark wood unlit.
+  ctx.fillStyle = booth.lit ? booth.color : '#3d2712';
   ctx.fillRect(x, y + 12, BOOTH_W, BOOTH_H - 12);
   ctx.strokeRect(x, y + 12, BOOTH_W, BOOTH_H - 12);
-  if (booth.lit) {
-    ctx.shadowColor = '#ffd166';
-    ctx.shadowBlur = 16;
+  if (level.glow) {
+    ctx.shadowColor = level.glow;
+    ctx.shadowBlur = level.glowBlur;
   }
-  // Arched window: bright gold when lit, dark when not.
-  ctx.fillStyle = booth.lit ? '#ffd166' : '#2e1a08';
+  // Arched window: near-white and glowing when lit, a dead dark pane when not.
+  ctx.fillStyle = level.fill;
   ctx.beginPath();
-  ctx.moveTo(x + 10, y + 44);
-  ctx.lineTo(x + 10, y + 28);
-  ctx.arc(x + BOOTH_W / 2, y + 28, 13, Math.PI, 0);
-  ctx.lineTo(x + BOOTH_W - 10, y + 44);
+  ctx.moveTo(x + 14, y + 40);
+  ctx.lineTo(x + 14, y + 26);
+  ctx.arc(x + BOOTH_W / 2, y + 26, 15, Math.PI, 0);
+  ctx.lineTo(x + BOOTH_W - 14, y + 40);
   ctx.closePath();
   ctx.fill();
   ctx.shadowBlur = 0;
-  // Name under the window.
-  ctx.fillStyle = booth.lit ? '#fff3d6' : '#d9b380';
-  ctx.font = 'bold 8px sans-serif';
+  // Name band: dark maroon across the bottom so the name reads on any body.
+  ctx.fillStyle = '#6d1a2d';
+  ctx.fillRect(x, y + BOOTH_H - 15, BOOTH_W, 15);
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 9px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(booth.name, x + BOOTH_W / 2, y + BOOTH_H - 3);
+  ctx.fillText(booth.name, x + BOOTH_W / 2, y + BOOTH_H - 4);
   ctx.restore();
   const c = boothCenter(booth);
   drawFlash(ctx, c.x, c.y, BOOTH_HIT_R, booth.flash, '#ffd166');

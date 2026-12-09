@@ -3,8 +3,9 @@
 // ROLLER COASTER track dives across the mid-table on trestles. One job: the
 // ramps and the wheel. The rail physics lives in rails.js.
 import { FERRIS_WHEEL_CX, FERRIS_WHEEL_CY, FERRIS_WHEEL_R } from './table.js';
+import { WARM_LIGHTS } from './palette.js';
 
-const LIGHT_COLORS = ['#ff5d8f', '#ffc93c', '#2ec4b6', '#4cc9f0', '#80ed99', '#ff9f1c'];
+const LIGHT_COLORS = WARM_LIGHTS;
 
 // The ferris wheel: night-sky disc, glowing rim, turning spokes and cabins,
 // and the jackpot light in the hub. Gold when the jackpot is lit, red when not.
@@ -111,10 +112,11 @@ export function drawRamps(ctx, game, t) {
   ctx.restore();
 
   // ROLLER COASTER ramp: a coaster track diving across the mid-table.
+  // Warm gold, one palette with the ferris orbit — never a competing cyan.
   ctx.save();
-  ctx.strokeStyle = '#4cc9f0';
+  ctx.strokeStyle = '#ffb703';
   ctx.lineWidth = 6;
-  ctx.shadowColor = '#4cc9f0';
+  ctx.shadowColor = '#ffb703';
   ctx.shadowBlur = 10;
   ctx.beginPath();
   table.coasterPath.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
@@ -134,7 +136,7 @@ export function drawRamps(ctx, game, t) {
   ctx.textAlign = 'center';
   ctx.fillText('ROLLER COASTER', 480, 548);
   ctx.font = 'bold 12px sans-serif';
-  ctx.fillStyle = '#bdefff';
+  ctx.fillStyle = '#ffdf8a';
   ctx.fillText(`RAMP — 5,000  •  MULTIPLIER x${scoring.multiplier}`, 480, 566);
   ctx.restore();
 }

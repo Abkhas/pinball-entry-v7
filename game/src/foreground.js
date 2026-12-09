@@ -1,0 +1,72 @@
+// foreground.js — the front layer of the table: the crowd watching from the
+// margins, the dark wood front rail along the bottom, and the warm light
+// spill where the midway lamps hit the lowest sawdust. One job: depth in
+// front. This paints AFTER the features and the lanes, so the crowd and the
+// rail sit clearly IN FRONT of the lowest playfield elements — the third
+// depth layer after the skyline behind and the booth facades in the middle.
+// Nothing here ever covers a target, a lane label or a flipper.
+import { TABLE_LEFT, TABLE_RIGHT } from './constants.js';
+
+// The crowd at the margins: dark head-and-shoulder silhouettes watching
+// from the sides of the midway, every other one in a party hat. In front
+// of the outlane walls, so they read as people standing at the table's edge.
+function drawCrowd(ctx, side) {
+  ctx.save();
+  const xs = side === 'left' ? [70, 92, 68, 90] : [812, 834, 810, 832];
+  const ys = [768, 812, 858, 904];
+  for (let i = 0; i < 4; i++) {
+    const x = xs[i];
+    const y = ys[i];
+    ctx.fillStyle = '#160b1e';
+    ctx.beginPath();
+    ctx.arc(x, y + 22, 15, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(x - 15, y + 22, 30, 10);
+    ctx.beginPath();
+    ctx.arc(x, y, 10, 0, Math.PI * 2);
+    ctx.fill();
+    if (i % 2 === 0) {
+      ctx.fillStyle = '#ffc93c';
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y - 7);
+      ctx.lineTo(x + 7, y - 7);
+      ctx.lineTo(x, y - 20);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+// The front rail: a dark wood edge along the bottom of the playfield with a
+// gold top line, so the table ends in something solid instead of fading out.
+function drawFrontRail(ctx) {
+  ctx.save();
+  ctx.fillStyle = '#3d2712';
+  ctx.fillRect(TABLE_LEFT, 1170, TABLE_RIGHT - TABLE_LEFT, 14);
+  ctx.fillStyle = '#ffc93c';
+  ctx.fillRect(TABLE_LEFT, 1170, TABLE_RIGHT - TABLE_LEFT, 3);
+  ctx.fillStyle = 'rgba(255, 201, 60, 0.10)';
+  ctx.fillRect(TABLE_LEFT, 1173, TABLE_RIGHT - TABLE_LEFT, 4);
+  ctx.restore();
+}
+
+// Warm light spill across the lowest sawdust, under the flippers — the
+// midway lamps hitting the floor where the crowd stands.
+function drawBottomSpill(ctx) {
+  ctx.save();
+  const g = ctx.createRadialGradient(480, 1120, 20, 480, 1120, 420);
+  g.addColorStop(0, 'rgba(255, 201, 60, 0.10)');
+  g.addColorStop(1, 'rgba(255, 201, 60, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(TABLE_LEFT, 1020, TABLE_RIGHT - TABLE_LEFT, 164);
+  ctx.restore();
+}
+
+// Paint the whole foreground layer, in one call, after the lanes.
+export function drawForeground(ctx) {
+  drawBottomSpill(ctx);
+  drawCrowd(ctx, 'left');
+  drawCrowd(ctx, 'right');
+  drawFrontRail(ctx);
+}

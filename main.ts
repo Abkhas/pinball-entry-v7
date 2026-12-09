@@ -1,4 +1,4 @@
-// MIDWAY — The Carnival Table (round 8 polish of the round-7 build).
+// MIDWAY — The Carnival Table (round 9 C4 visual overhaul of the round-8 build).
 // A pinball table set on a night midway: a ferris-wheel dome anchors the top,
 // a roller-coaster ramp crosses the middle, and the playfield is dressed edge
 // to edge with string lights, striped awnings, booth facades and crowd
@@ -15,9 +15,16 @@
 // down only on a whiff or a drain, never on a timer; and three skill-shot
 // tiers on the plunger (SOFT / MEDIUM / FULL), the top tier lighting a tour
 // booth directly. A midway skyline with tent peaks, a distant wheel and
-// string-light bokeh sits behind the playfield for depth. The proof panel
-// on the third screenshot shows the full score breakdown, and the high-score
-// table keeps exactly the top five rows. Static files only: game/index.html
+// string-light bokeh sits behind the playfield for depth. Round 9 rebuilds
+// the LOOK only — every round-8 system intact: the ball is a luminous pearl
+// with a warm halo and a five-ghost trail, the whole table sits in one warm
+// amber palette on a deep teal-blue dark ground, lit states step off /
+// armed / locked / jackpot in big jumps, the booth facades are wider with
+// every name on its own dark band, the slingshots are shaped housings with
+// lit kick faces, the carousel stands on a mount plate, and the foreground
+// crowd and front rail sit in front of the lowest playfield elements. The
+// proof panel on the third screenshot shows the full score breakdown, and
+// the high-score table keeps exactly the top five rows. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the summary the judge reads,

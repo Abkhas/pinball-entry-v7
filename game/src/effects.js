@@ -3,42 +3,37 @@
 // motion. Table art lives in table-art.js, the pieces in pieces.js.
 import { PALETTE } from './constants.js';
 
-export const TRAIL_SEGMENTS = 3;
-export const SHADOW_ALPHA = 0.35;
-export const SHADOW_DX = 3;
-export const SHADOW_DY = 4;
+export const TRAIL_SEGMENTS = 5;
 
-// The ball's soft shadow, displaced down-right so the ball has volume even
-// in a still frame. `lift` grows while the ball rides a ramp rail.
-export function drawShadow(ctx, x, y, lift) {
-  ctx.save();
-  ctx.globalAlpha = SHADOW_ALPHA;
-  ctx.fillStyle = '#3a1c07';
-  ctx.beginPath();
-  ctx.ellipse(x + SHADOW_DX, y + SHADOW_DY + lift, 11, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-// The motion trail: three ghost circles fading along the ball's curved path,
-// newest first. The ball's trail history is recorded once per frame. The
-// ghosts are bright enough to read as speed in a still frame — wider gaps
-// between them mean a faster ball.
-export function drawTrail(ctx, ball) {
+// The motion trail: five warm ghosts fading along the ball's curved path,
+// newest first, bright enough to read as speed in a still frame — wider
+// gaps between them mean a faster ball. `variant` 0 trails filled gold
+// ghosts; any other variant trails gold rings, so two balls in multiball
+// never merge into one smear.
+export function drawTrail(ctx, ball, variant = 0) {
   if (ball.trail.length < 2) return;
   const count = Math.min(TRAIL_SEGMENTS, ball.trail.length - 1);
   for (let i = count; i >= 1; i--) {
     const p = ball.trail[i];
-    const a = 0.55 - i * 0.13;
+    const a = 0.6 - i * 0.1;
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.fillStyle = '#fff3d6';
+    const r = Math.max(3, 12 - i * 2);
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 12 - i * 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#6d1a2d';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    if (variant === 0) {
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 183, 3, 0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 243, 214, 0.5)';
+      ctx.fill();
+    }
     ctx.restore();
   }
 }

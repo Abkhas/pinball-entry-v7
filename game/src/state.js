@@ -113,6 +113,7 @@ export function stageCover(game) {
   const b = setBallAt(game, 430, 400, 260, -640, { bend: -6 });
   b.trail = [
     { x: 412, y: 448 }, { x: 396, y: 496 }, { x: 382, y: 544 },
+    { x: 370, y: 592 }, { x: 360, y: 640 },
   ];
   game.stats.longestBallS = 18.4;
   game.stats.ballsSaved = 0;
@@ -241,10 +242,12 @@ export function stageGrandPrize(game) {
   const b1 = makeBall(420, 300, -320, -420);
   b1.trail = [
     { x: 452, y: 348 }, { x: 488, y: 402 }, { x: 520, y: 458 },
+    { x: 548, y: 516 }, { x: 572, y: 576 },
   ];
   const b2 = makeBall(478, 1152, 60, 240);
   b2.trail = [
     { x: 470, y: 1110 }, { x: 462, y: 1072 }, { x: 456, y: 1040 },
+    { x: 452, y: 1012 }, { x: 450, y: 988 },
   ];
   game.balls = [b1, b2];
   game.stats.longestBallS = 58.9;

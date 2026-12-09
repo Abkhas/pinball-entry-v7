@@ -3,8 +3,11 @@
 // along the top of the table, warm string-light bokeh drifting over the
 // sawdust, and light spilling in from the top corners. One job: depth.
 // Everything here paints behind the dressing, the ramps and the features,
-// so no silhouette ever covers a target, a lane or a label.
-const BOKEH_COLORS = ['#ffc93c', '#ff6fa5', '#4cc9f0', '#80ed99', '#ff9f1c'];
+// so no silhouette ever covers a target, a lane or a label. Bokeh stays
+// inside the one warm palette — gold and amber only, never a competing hue.
+import { WARM_LIGHTS } from './palette.js';
+
+const BOKEH_COLORS = WARM_LIGHTS;
 
 // Deterministic bokeh field (same every run): soft glowing dots over the table.
 function seededBokeh(n, seed) {
@@ -25,10 +28,11 @@ function seededBokeh(n, seed) {
 const BOKEH = seededBokeh(26, 987654);
 
 // Tent peaks: dark midway tents in a row along the top of the table,
-// their striped flags catching the light. Painted faint, behind the dome.
+// their striped flags catching the light. Painted faint, behind the dome —
+// deep teal silhouettes, the dark ground showing through.
 function drawTentPeaks(ctx) {
   ctx.save();
-  ctx.fillStyle = 'rgba(36, 16, 40, 0.55)';
+  ctx.fillStyle = 'rgba(13, 27, 42, 0.75)';
   const peaks = [
     [70, 60, 170], [210, 84, 175], [330, 70, 160],
     [630, 70, 160], [750, 84, 175], [890, 60, 170],
@@ -49,7 +53,7 @@ function drawTentPeaks(ctx) {
     ctx.lineTo(x + 1, y - 66);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(36, 16, 40, 0.55)';
+    ctx.fillStyle = 'rgba(13, 27, 42, 0.75)';
   }
   ctx.restore();
 }

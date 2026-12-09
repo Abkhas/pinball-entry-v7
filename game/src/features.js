@@ -1,10 +1,13 @@
 // features.js — the things the ball hits: duck rollovers, popcorn poppers,
-// the R-I-N-G-S ring-toss bank, the CAROUSEL spinner and the slingshots.
-// One job: draw the playfield features and their lit states. The hit tests
-// live in collisions.js, targets.js, bumpers.js and spinner.js.
+// the R-I-N-G-S ring-toss bank and the CAROUSEL spinner. One job: draw the
+// playfield features and their lit states. The hit tests live in
+// collisions.js, targets.js, bumpers.js and spinner.js; the slingshots live
+// in slingshots.js, the booth tour in booths.js.
 import { PALETTE } from './constants.js';
+import { lightFor } from './palette.js';
 import { drawFlash } from './effects.js';
 import { drawBooths } from './booths.js';
+import { drawSlings } from './slingshots.js';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -16,21 +19,23 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// Duck rollovers: lit ducks glow gold with a dark-red letter; unlit ducks
-// are dark wood with a dim letter. Lit vs unlit differ in colour AND light.
+// Duck rollovers: lit ducks glow near-white with a gold halo; unlit ducks
+// are dark desaturated wood with a dim letter. Lit vs unlit differ in BOTH
+// colour and brightness, and the step is big enough to read at thumbnail.
 function drawRollovers(ctx, rollovers) {
   for (const r of rollovers) {
+    const level = lightFor(r.lit ? 2 : 0);
     ctx.save();
-    ctx.fillStyle = r.lit ? '#ffd166' : '#5a3a1a';
+    ctx.fillStyle = level.fill;
     ctx.strokeStyle = r.lit ? '#fff3d6' : '#2e1a08';
     ctx.lineWidth = 3;
-    if (r.lit) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 14; }
+    if (level.glow) { ctx.shadowColor = level.glow; ctx.shadowBlur = level.glowBlur; }
     ctx.beginPath();
     ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = r.lit ? '#6d1a2d' : '#d9b380';
+    ctx.fillStyle = level.text;
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -41,11 +46,13 @@ function drawRollovers(ctx, rollovers) {
 }
 
 // POPCORN POPPERS: fat bumpers with lit rims. A fresh hit flashes pink.
+// Idle they sit a deeper red with a smaller white cap, so the near-white
+// ball never reads as a fourth popper.
 function drawPoppers(ctx, poppers) {
   for (const p of poppers) {
     ctx.save();
     const lit = p.flash > 0;
-    ctx.fillStyle = lit ? '#ff8fb3' : '#e63946';
+    ctx.fillStyle = lit ? '#ff8fb3' : '#b02a35';
     ctx.strokeStyle = '#fff3d6';
     ctx.lineWidth = 4;
     if (lit) { ctx.shadowColor = '#ff5d8f'; ctx.shadowBlur = 24; }
@@ -56,9 +63,9 @@ function drawPoppers(ctx, poppers) {
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#fff3d6';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r * 0.45, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.r * 0.36, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#e63946';
+    ctx.fillStyle = '#b02a35';
     ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -78,17 +85,15 @@ function drawBank(ctx, bank) {
   ctx.strokeStyle = '#3a1c07';
   ctx.lineWidth = 3;
   ctx.stroke();
-  ctx.fillStyle = '#fff3d6';
-  ctx.font = 'bold 15px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('RING TOSS', 480, 778);
+  // No shelf label: the R-I-N-G-S letters are the label, and a label above
+  // the shelf collides with the booth row's name bands.
   for (const tgt of bank.targets) {
     const dropY = tgt.y + tgt.fall * 22;
     ctx.save();
-    ctx.fillStyle = tgt.down ? '#5a3a1a' : (tgt.flash > 0 ? '#ffd166' : '#fff3d6');
+    ctx.fillStyle = tgt.down ? '#3d2712' : (tgt.flash > 0 ? '#fff3d6' : '#ffe9a8');
     ctx.strokeStyle = '#3a1c07';
     ctx.lineWidth = 2;
-    if (tgt.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 16; }
+    if (tgt.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 20; }
     roundRect(ctx, tgt.x, dropY, tgt.w, tgt.h, 6);
     ctx.fill();
     ctx.stroke();
@@ -103,15 +108,40 @@ function drawBank(ctx, bank) {
   ctx.restore();
 }
 
-// CAROUSEL spinner: a carousel horse bar on its pivot, turning with the spin.
+// CAROUSEL spinner: a carousel horse bar on its pivot, turning with the
+// spin — anchored to the table on a round mount plate with a ground shadow,
+// so it reads as a physical object, never a floating capsule. The bar is
+// warm red now, part of the one palette; the hub stays gold.
 function drawSpinner(ctx, spinner) {
+  // Mount plate + ground shadow: the carousel's base, under the bar.
+  ctx.save();
+  ctx.fillStyle = 'rgba(28, 13, 2, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(spinner.x, spinner.y + 8, 34, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#5f3a17';
+  ctx.strokeStyle = '#ffc93c';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(spinner.x, spinner.y, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Bolt ring on the plate.
+  ctx.fillStyle = '#ffc93c';
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI * 2) / 6;
+    ctx.beginPath();
+    ctx.arc(spinner.x + Math.cos(a) * 19, spinner.y + Math.sin(a) * 19, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
   ctx.save();
   ctx.translate(spinner.x, spinner.y);
   ctx.rotate(spinner.angle);
-  ctx.fillStyle = '#b5179e';
+  ctx.fillStyle = '#e63946';
   ctx.strokeStyle = '#fff3d6';
   ctx.lineWidth = 3;
-  if (spinner.flash > 0) { ctx.shadowColor = '#ff6fa5'; ctx.shadowBlur = 18; }
+  if (spinner.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 18; }
   roundRect(ctx, -46, -9, 92, 18, 9);
   ctx.fill();
   ctx.stroke();
@@ -133,29 +163,6 @@ function drawSpinner(ctx, spinner) {
   ctx.shadowBlur = 3;
   ctx.fillText('CAROUSEL', spinner.x, spinner.y + 42);
   ctx.restore();
-}
-
-// Slingshots: striped wedges above the flippers, flashing gold on a kick.
-function drawSlings(ctx, slings) {
-  for (const s of slings) {
-    ctx.save();
-    const pts = s.side === 'left'
-      ? [[186, 992], [282, 1052], [186, 1082]]
-      : [[774, 992], [678, 1052], [774, 1082]];
-    ctx.fillStyle = s.flash > 0 ? '#ffd166' : '#e63946';
-    ctx.strokeStyle = '#fff3d6';
-    ctx.lineWidth = 3;
-    if (s.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 16; }
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    ctx.lineTo(pts[1][0], pts[1][1]);
-    ctx.lineTo(pts[2][0], pts[2][1]);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-    drawFlash(ctx, s.cx, s.cy, s.r * 0.5, s.flash, '#ffd166');
-  }
 }
 
 // Paint every feature, in table order top to bottom.
