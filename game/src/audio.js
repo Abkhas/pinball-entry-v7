@@ -3,8 +3,9 @@
 // hears what the ball just did without looking at the score: a flipper snap,
 // a bumper pop, a ramp chime, a booth two-note chime, a skill-shot fanfare,
 // a multiball roar, a GRAND MIDWAY call, a CHAMPION wizard call, a MIDWAY
-// CROWN call and a crown jackpot fanfare, an ENCORE save chime, a nudge
-// thud, a tilt buzz, a jackpot fanfare and a GRAND MIDWAY jackpot fanfare.
+// CROWN call and a crown jackpot fanfare, a CROWN JEWEL chime, a GRAND CROWN
+// call and a grand jackpot fanfare, an ENCORE save chime, a nudge thud, a
+// tilt buzz, a jackpot fanfare and a GRAND MIDWAY jackpot fanfare.
 // Nothing on the table scores in silence.
 export const AUDIO_ENABLED = true;
 
@@ -125,6 +126,25 @@ export const sfx = {
   // single fanfare.
   crownJackpot() {
     arp([1318, 1568, 2093, 2637, 3136], 70, 0.2, 'triangle', 0.14);
+  },
+  // A CROWN JEWEL banks: a bright two-note chime, a jewel dropping into
+  // the vault — higher than a ticket, shorter than a jackpot.
+  jewel() {
+    tone(1568, 0.1, 'sine', 0.13);
+    setTimeout(() => tone(2093, 0.18, 'sine', 0.13), 90);
+  },
+  // GRAND CROWN opens: a twelve-note calliope run, the highest and longest
+  // call on the table, with a low root under it — the grand crown is the
+  // top of the ladder, so it sounds like the top of the ladder.
+  grandCrown() {
+    tone(262, 0.8, 'sine', 0.1);
+    arp([1046, 1318, 1568, 2093, 2637, 3136, 2637, 3136, 3520, 3136, 3520, 4186], 55, 0.14, 'triangle', 0.12);
+  },
+  // A GRAND CROWN ladder rung pays: four rising notes, a step above the
+  // crown jackpot voice — the grand ladder is the biggest climb on the
+  // table, so each rung sounds like a climb above the crown.
+  grandCrownJackpot() {
+    arp([1568, 2093, 2637, 3520], 70, 0.2, 'triangle', 0.14);
   },
   drain() { tone(320, 0.3, 'sawtooth', 0.08, 90); },
   launch() { tone(160, 0.25, 'sine', 0.1, 640); },

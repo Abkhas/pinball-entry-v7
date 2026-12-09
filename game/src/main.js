@@ -12,6 +12,7 @@ import { tickModes, maybeSpawnMultiball } from './modes.js';
 import { tickGrandMidway, maybeSpawnGrandMidway } from './grandmidway.js';
 import { tickChampion } from './champion.js';
 import { tickCrown } from './crown.js';
+import { tickGrandCrown } from './grand-crown.js';
 import { tickBallSave } from './ballsave.js';
 import { tickBonus } from './bonus.js';
 import { tickBank, tickRollovers, tickStars } from './targets.js';
@@ -73,6 +74,7 @@ function update(dt) {
   tickGrandMidway(g.grandMidway);
   tickChampion(g, dt);
   tickCrown(g, dt);
+  tickGrandCrown(g, dt);
   tickRollovers(g.table.rollovers);
   tickBallSave(g.ballSave, performance.now());
   tickSpinnerPaid(g, dt);

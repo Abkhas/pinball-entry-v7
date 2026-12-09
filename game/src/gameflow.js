@@ -15,6 +15,7 @@ import { computeBonus, startBonusCount, rankOnTable } from './bonus.js';
 import { resetBank, resetRollovers, resetStars } from './targets.js';
 import { resetBooths, lightNextBooth, completeTour } from './booths.js';
 import { clearCrown, resumeCrown } from './crown.js';
+import { resetGrandCrown } from './grand-crown.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -53,6 +54,7 @@ export function startGame(game, announce) {
   game.skill.earned = 0;
   resetSkillTiers(game.skill);
   clearCrown(game.crown);
+  resetGrandCrown(game.grandCrown);
   serveBall(game, announce);
 }
 

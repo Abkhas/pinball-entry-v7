@@ -3,6 +3,7 @@
 // dome like the wheel's rim; the ROLLER COASTER ramp dives across the mid-table.
 // Both ramps are DRAWN paths with lit lane arrows, not labels alone.
 import { TABLE_LEFT, TABLE_RIGHT, TABLE_TOP, LANE_DIVIDER_X, DRAIN_Y } from './constants.js';
+import { JEWEL_PATH } from './crown-jewel.js';
 
 export const FERRIS_WHEEL_CX = 480;
 export const FERRIS_WHEEL_CY = 240;
@@ -125,6 +126,7 @@ export function buildTable() {
     slings: buildSlings(),
     ferrisPath: FERRIS_PATH,
     coasterPath: COASTER_PATH,
+    jewelPath: JEWEL_PATH,
     drainY: DRAIN_Y,
     laneDividerX: LANE_DIVIDER_X,
   };

@@ -56,7 +56,18 @@
 // 750,000, and every POPCORN POPPER pays 5× and turns gold; the HUD pill
 // names the crown stakes and the proof panel carries its own crown line,
 // and the fourth screenshot shows the crown live with the ladder already
-// collected. Static files only: game/index.html
+// collected. Round 22 adds the fifth rung above the crown: banking three
+// CROWN JEWELS while MIDWAY CROWN is lit opens GRAND CROWN, a 15-second
+// super-wizard window where the CROWN JEWEL rail, the FERRIS WHEEL ramp and
+// the lit JACKPOT lane pay an escalating ladder of 500,000, then 750,000,
+// then 1,000,000, with its own call, its own HUD pill naming the current
+// and next rung, and its own proof-panel line. The CROWN JEWEL rail is a
+// real rail-riding capture — the ball rides a raised rail up the left wall,
+// arcs over the upper-left under the dome and drops into a jewel vault with
+// three sockets — and completing the R-I-N-G-S bank a fourth time in one
+// ball while the crown is lit banks a jewel the same way. The fourth
+// screenshot shows GRAND CROWN live with the first grand rung already paid
+// and the ball riding the jewel rail into the vault. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

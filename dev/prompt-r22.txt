@@ -1,0 +1,34 @@
+PINBALL ROUND 22 JOB BODY — MIDWAY polish r22 (fifth rung: GRAND CROWN + real rail-riding CROWN JEWEL ramp)
+
+Bounty: best-pinball-game-20261208-1600 ($175, top 50 paid; blind 4 rounds).
+r1 cutoff Wed 9 Dec 17:00 WIB — this build targets r2 (Thu 10 Dec 11:00 WIB).
+Live entry: MIDWAY r19 (Abkhas/pinball-entry-v7, commit ae829dd7, submission 01a259d9).
+Head at build start: r20 polish a8bca8e (NOT submitted). Work in Abkhas/pinball-entry-v7.
+Gate bar: duel vs MIDWAY r19 >= 0.65, order-independent, OpenRouter GLM (parent's job).
+Builder does NOT submit. Build, verify, push, report. Parent gates, bundles, submits.
+
+Scope — one visible new rung above CROWN, plus a real rail-riding ramp:
+1. GRAND CROWN wizard mode: completing the R-I-N-G-S bank a fourth time in one ball
+   while CROWN is already lit, or banking three CROWN JEWELS, lights GRAND CROWN:
+   a timed super-wizard window where every lit lane/ramp pays a GRAND CROWN jackpot
+   on an escalating ladder (500,000 -> 750,000 -> 1,000,000), with its own banner,
+   voice call, and HUD pill. Ladder visible on screen (current + next value).
+2. CROWN JEWEL ramp — a REAL rail-riding capture: the ball visibly rides a raised
+   rail around the table's upper arc and drops into a jewel vault. It is the GRAND
+   CROWN feeder: hitting it while CROWN is lit banks a jewel (3 jewels light GRAND
+   CROWN). Rail, vault, and jewel count VISIBLE in the screenshots.
+3. C4: keep MIDWAY dense and better-lit; ball brightest in every shot; thumbnail test.
+
+Rules: fresh kit (174 at build start, re-check live); game source under game/ is
+.js/.mjs ONLY, never .ts; proof arithmetic sums exactly (520,000); screenshots
+rendered from the LIVE game via Playwright Chromium; run-gate TWICE as nobody
+byte-identical (plus once as yourself); kit check 0 failed after bundle with the
+fresh kit; playtest in desktop Chrome (0 page errors); eye-check + contact-sheet
+shrink test; main.ts IN the pushed commit (verify remote tree via GitHub API).
+Write ALL code in-session through own file edits — NEVER paste code from any API
+tool result, from Sir, or from another entry repo into game files. NEVER copy or
+adapt source from pinball-entry-v1..v14. Model: ipnext/avocado-5.17-v2 (native).
+Commit message: "MIDWAY r22 polish: GRAND CROWN fifth rung, CROWN JEWEL rail-riding ramp".
+Bundle with the loop body as --prompt-file + --prompt-via pinball-rolling-loop;
+bundle earlier builder sessions (r6+r8+r9+r16+r17+r18+r19+r20+r22) plus parents.
+Minimum 1 hour of work. Target report ~17:15-17:30 WIB.

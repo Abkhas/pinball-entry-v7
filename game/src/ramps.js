@@ -5,6 +5,8 @@
 import { FERRIS_WHEEL_CX, FERRIS_WHEEL_CY, FERRIS_WHEEL_R } from './table.js';
 import { WARM_LIGHTS } from './palette.js';
 import { championCurrent, championNext } from './champion.js';
+import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
+import { drawJewelRail } from './crown-jewel.js';
 import { fmt } from './scoring.js';
 
 const LIGHT_COLORS = WARM_LIGHTS;
@@ -112,16 +114,27 @@ export function drawRamps(ctx, game, t) {
   ctx.fillText('FERRIS WHEEL', 480, 122);
   ctx.font = 'bold 12px sans-serif';
   ctx.fillStyle = modes.jackpotLit ? '#ffd166' : '#ffdf8a';
-  // While CHAMPION is live the ramp pays the wizard ladder, so its label
-  // names the current rung and the next one — the ladder on the table.
+  // While GRAND CROWN is live the ramp pays the grand ladder, so its label
+  // names the current rung and the next one — the ladder on the table. While
+  // CHAMPION is live it pays the wizard ladder instead.
+  const gc = game.grandCrown;
+  const gcLabel = gc && gc.active
+    ? (grandCrownNext(gc) !== null
+      ? `★ GRAND CROWN — ${fmt(grandCrownCurrent(gc))} → ${fmt(grandCrownNext(gc))} ★`
+      : `★ GRAND CROWN — FINAL ${fmt(grandCrownCurrent(gc))} ★`)
+    : null;
   const ch = game.champion;
   const champLabel = ch && ch.active
     ? (championNext(ch) !== null
       ? `★ CHAMPION — ${fmt(championCurrent(ch))} → ${fmt(championNext(ch))} ★`
       : `★ CHAMPION — FINAL ${fmt(championCurrent(ch))} ★`)
     : null;
-  ctx.fillText(champLabel || (modes.jackpotLit ? '★ GRAND PRIZE LIT — 250,000 ★' : 'RAMP — 5,000  •  JACKPOT 250,000'), 480, 140);
+  ctx.fillText(gcLabel || champLabel || (modes.jackpotLit ? '★ GRAND PRIZE LIT — 250,000 ★' : 'RAMP — 5,000  •  JACKPOT 250,000'), 480, 140);
   ctx.restore();
+
+  // CROWN JEWEL rail and vault: the raised rail up the left wall, arcing
+  // over the upper-left into the vault under the dome.
+  drawJewelRail(ctx, game);
 
   // ROLLER COASTER ramp: a coaster track diving across the mid-table.
   // Warm gold, one palette with the ferris orbit — never a competing cyan.

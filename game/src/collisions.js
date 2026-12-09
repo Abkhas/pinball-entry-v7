@@ -9,6 +9,8 @@ import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount,
 import { hitStarTarget } from './targets.js';
 import { hitJackpotLane, startGrandMidway, relightGrandJackpot, collectGrandJackpot, GRAND_MIDWAY_JACKPOT, JACKPOT_LANE } from './grandmidway.js';
 import { startChampion, collectChampionJackpot } from './champion.js';
+import { collectGrandCrownJackpot } from './grand-crown.js';
+import { bankJewel } from './crown-jewel.js';
 import { CROWN_POPPER_MULT } from './crown.js';
 import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { collideSpinner } from './spinner.js';
@@ -72,6 +74,12 @@ export function collideBall(game, b) {
         if (!g.grandMidway.active) startGrandMidway(g);
         else if (!g.grandMidway.jackpotLit) relightGrandJackpot(g);
       }
+      // Fourth rung feeder: completing R-I-N-G-S a fourth time in one ball
+      // while MIDWAY CROWN is lit banks a CROWN JEWEL toward GRAND CROWN —
+      // the bank is the rail's second feeder for the fifth rung.
+      if (g.bank.completions === 4 && g.crown.active && bankJewel(g)) {
+        addPopup(g.scoring, 480, 720, `CROWN JEWEL ${g.grandCrown.jewels}/3!`);
+      }
       setTimeout(() => resetBank(g.bank), 1200);
     }
     sfx.target();
@@ -114,11 +122,24 @@ export function collideBall(game, b) {
   // GRAND MIDWAY JACKPOT lane: a ball rolling through the lit left inlane
   // pays the jackpot and ends the mode — the balls already live keep
   // playing. The lane only pays while it is lit, so a dead lane is just
-  // a lane, never a farm. While CHAMPION is live the same lane pays the
-  // wizard ladder instead, rung by rung, and the GRAND MIDWAY jackpot
-  // stays lit underneath for after the window closes.
-  if (hitJackpotLane(b, g.grandMidway, g.champion.active)) {
-    if (g.champion.active) {
+  // a lane, never a farm. While GRAND CROWN is live the same lane pays the
+  // grand ladder instead, rung by rung, and the GRAND MIDWAY jackpot stays
+  // lit underneath for after the window closes. While CHAMPION is live the
+  // lane pays the wizard ladder instead.
+  if (hitJackpotLane(b, g.grandMidway, g.champion.active || g.grandCrown.active)) {
+    if (g.grandCrown.active) {
+      // One rung per pass through the lane: a ball parked in the trigger
+      // pays once, then the lane re-arms only after every ball leaves it.
+      if (g.grandCrown.laneArmed) {
+        g.grandCrown.laneArmed = false;
+        const jp = collectGrandCrownJackpot(g);
+        if (jp > 0) {
+          g.scoring.score += jp;
+          logScore('GRAND_CROWN_JACKPOT', jp, g.scoring.score);
+          addPopup(g.scoring, JACKPOT_LANE.x, JACKPOT_LANE.y - 40, `GRAND CROWN JACKPOT +${fmt(jp)}`);
+        }
+      }
+    } else if (g.champion.active) {
       // One rung per pass through the lane: a ball parked in the trigger
       // pays once, then the lane re-arms only after every ball leaves it.
       if (g.champion.laneArmed) {

@@ -15,6 +15,7 @@
 // pill in features.js and hud.js.
 import { showBanner } from './modes.js';
 import { fmt } from './scoring.js';
+import { clearGrandCrown } from './grand-crown.js';
 import { sfx } from './audio.js';
 
 // The single crown jackpot, paid once per crown by the FERRIS WHEEL ramp.
@@ -81,6 +82,8 @@ export function tickCrown(game, dt) {
   if (crown.timeLeft <= 0) {
     crown.active = false;
     crown.timeLeft = 0;
+    // The feeder is gone: the grand window closes with the crown.
+    clearGrandCrown(game);
     showBanner(game.modes, 'CROWN OVER', 'The midway bows to its champion — climb the ladder again to re-crown.');
   }
 }

@@ -17,6 +17,7 @@ tickets, and light the GRAND PRIZE jackpot on the FERRIS WHEEL ramp.
   WHACK-A-MOLE, CAROUSEL
 - **3 ticket locks → GRAND PRIZE 3-ball multiball**, jackpot lit at 5x
 - **MIDWAY CROWN** — completing the CHAMPION ladder (150,000 + 250,000 + 400,000) opens a 20s window: FERRIS WHEEL pays a 750,000 crown jackpot, poppers pay 5×, and the crown **survives the drain** — the window pauses and resumes on the next ball
+- **GRAND CROWN** — banking three CROWN JEWELS while MIDWAY CROWN is lit opens a 15s super-wizard window: the CROWN JEWEL rail, the FERRIS WHEEL ramp and the lit JACKPOT lane pay an escalating ladder of 500,000 → 750,000 → 1,000,000. Jewels bank by riding the CROWN JEWEL rail (a real rail-riding capture up the left wall into a jewel vault) or by completing the R-I-N-G-S bank a fourth time in one ball while the crown is lit
 - **ENCORE ball save** (5s, visible countdown) and **WOBBLE nudge/tilt**
 
 Controls: Z / ← left flipper, / / → right flipper, SPACE hold-and-release plunger

@@ -5,6 +5,7 @@ import { fmt } from './scoring.js';
 import { missionsDoneCount } from './modes.js';
 import { GRAND_MIDWAY_JACKPOT } from './grandmidway.js';
 import { championCurrent, championNext } from './champion.js';
+import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { CROWN_JACKPOT } from './crown.js';
 import { highScoreTableWith, rankOnTable } from './bonus.js';
 
@@ -118,14 +119,24 @@ export function drawHud(ctx, game) {
   const chActive = ch && ch.active;
   const crown = game.crown;
   const crownActive = crown && crown.active;
+  const gc = game.grandCrown;
+  const gcActive = gc && gc.active;
   const pillSegs = [];
+  if (gcActive) {
+    const next = grandCrownNext(gc);
+    pillSegs.push(next !== null
+      ? `★ GRAND CROWN ${fmt(grandCrownCurrent(gc))} → ${fmt(next)} • ${Math.max(0, Math.ceil(gc.timeLeft))}s ★`
+      : `★ GRAND CROWN ${fmt(grandCrownCurrent(gc))} — FINAL • ${Math.max(0, Math.ceil(gc.timeLeft))}s ★`);
+  }
   if (crownActive) {
     // The pill names all three crown stakes — the ramp jackpot, the
     // popper multiplier, and the drain survival — with seconds left.
     // A paused crown (between balls) says it waits for the next ball.
+    // While GRAND CROWN is live the ramp pays the grand ladder, so the
+    // crown segment names the poppers instead of the ramp jackpot.
     pillSegs.push(crown.paused
       ? `★ MIDWAY CROWN — PAUSED • ${Math.max(0, Math.ceil(crown.timeLeft))}s • RESUMES NEXT BALL ★`
-      : crown.jackpotPaid
+      : (crown.jackpotPaid || gcActive)
         ? `★ MIDWAY CROWN — POPPERS 5× • ${Math.max(0, Math.ceil(crown.timeLeft))}s • SURVIVES DRAIN ★`
         : `★ MIDWAY CROWN — FERRIS PAYS ${fmt(CROWN_JACKPOT)} • ${Math.max(0, Math.ceil(crown.timeLeft))}s • SURVIVES DRAIN ★`);
   }
@@ -278,7 +289,7 @@ export function drawProofScreen(ctx, game) {
     ctx.textAlign = 'right';
     ctx.fillText(fmt(value), x + w - 40, ly);
     ctx.textAlign = 'left';
-    ly += 24;
+    ly += 22;
   }
   // Total line.
   ly += 6;
@@ -376,11 +387,12 @@ export function breakdownLines(game) {
   const grandMidway = game.grandMidway.jackpotsCollected * GRAND_MIDWAY_JACKPOT;
   const champion = game.champion ? game.champion.earned : 0;
   const crown = game.crown ? game.crown.earned : 0;
+  const grandCrown = game.grandCrown ? game.grandCrown.earned : 0;
   const missions = modes.missions.filter((m) => m.done).length * 25000;
   const tickets = modes.ticketsEarned * 15000;
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - missions - tickets - tour - skill);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -391,6 +403,7 @@ export function breakdownLines(game) {
     ['GRAND MIDWAY jackpots', grandMidway],
     ['CHAMPION jackpots', champion],
     ['MIDWAY CROWN jackpots', crown],
+    ['GRAND CROWN jackpots', grandCrown],
   ];
 }
 
@@ -444,8 +457,9 @@ export function drawAttract(ctx, game) {
   ctx.fillText('Complete R-I-N-G-S twice in one ball — GRAND MIDWAY multiball, JACKPOT lane pays 100,000.', 480, 638);
   ctx.fillText('Complete R-I-N-G-S a third time — CHAMPION wizard mode, jackpots up to 400,000.', 480, 662);
   ctx.fillText('Complete CHAMPION — MIDWAY CROWN: the FERRIS WHEEL pays 750,000 and poppers pay 5×.', 480, 686);
+  ctx.fillText('Bank three CROWN JEWELS while the crown is lit — GRAND CROWN: jackpots up to 1,000,000.', 480, 710);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 720);
+  ctx.fillText('Press ENTER or click to play', 480, 744);
   ctx.restore();
 }

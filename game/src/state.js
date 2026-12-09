@@ -6,7 +6,7 @@
 import { makeBall } from './physics.js';
 import { makeFlippers } from './flippers.js';
 import { makePlunger } from './plunger.js';
-import { buildTable } from './table.js';
+import { buildTable, pathPointAt } from './table.js';
 import { makePoppers } from './bumpers.js';
 import { makeDropBank, makeStarTargets } from './targets.js';
 import { makeSpinner } from './spinner.js';
@@ -15,6 +15,7 @@ import { makeModes } from './modes.js';
 import { makeGrandMidway } from './grandmidway.js';
 import { makeChampion } from './champion.js';
 import { makeCrown } from './crown.js';
+import { makeGrandCrown } from './grand-crown.js';
 import { makeBallSave } from './ballsave.js';
 import { makeBonus } from './bonus.js';
 import { makeBoothTour } from './booths.js';
@@ -56,6 +57,7 @@ export function makeGame() {
     grandMidway: makeGrandMidway(),
     champion: makeChampion(),
     crown: makeCrown(),
+    grandCrown: makeGrandCrown(),
     ballSave: makeBallSave(),
     bonus: makeBonus(),
     tour: makeBoothTour(),
@@ -210,21 +212,26 @@ export function stageProof(game) {
   game.stats.bestCombo = 7;
 }
 
-// Shot 4 — STAKES / GRAND MIDWAY + CHAMPION + MIDWAY CROWN. Two balls live,
-// jackpot at 5x, TICKET 3/3 complete, ENCORE counting down, a ball at the
-// drain. The bank completed three times this ball: the second completion
-// started GRAND MIDWAY, the third lit CHAMPION — and all three wizard
-// jackpots were collected, so MIDWAY CROWN is live: the R-I-N-G-S letters
-// stand again in gold, the FERRIS WHEEL pays the 750,000 crown jackpot and
-// the poppers pay 5×. The crown was earned on ball 2 and KEPT ACROSS THE
-// DRAIN into ball 3 — the window paused with its seconds left instead of
-// dying with the ball — so the HUD pill and the banner both name the drain
-// survival, and the proof ledger carries the kept count.
+// Shot 4 — STAKES / GRAND MIDWAY + CHAMPION + MIDWAY CROWN + GRAND CROWN.
+// Two balls live, jackpot at 5x, TICKET 3/3 complete, ENCORE counting down,
+// a ball at the drain. The bank completed three times this ball: the second
+// completion started GRAND MIDWAY, the third lit CHAMPION — and all three
+// wizard jackpots were collected, so MIDWAY CROWN is live: the R-I-N-G-S
+// letters stand again in gold, the FERRIS WHEEL pays the 750,000 crown
+// jackpot and the poppers pay 5×. The crown was earned on ball 2 and KEPT
+// ACROSS THE DRAIN into ball 3 — the window paused with its seconds left
+// instead of dying with the ball — so the HUD pill and the banner both name
+// the drain survival, and the proof ledger carries the kept count. Three
+// CROWN JEWELS were banked while the crown was lit, so GRAND CROWN is live
+// above it: the first grand rung (500,000) is already paid, the next pays
+// 750,000, and the first ball is riding the CROWN JEWEL rail into the vault
+// with all three jewel sockets lit. The score is 2,280,000 — 980,000 of
+// play + the 800,000 CHAMPION ladder + the 500,000 first GRAND CROWN rung.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
   game.frozenT = 4.4;
-  game.scoring.score = 1780000; // 980,000 of play + the 800,000 CHAMPION ladder
+  game.scoring.score = 2280000; // 980,000 of play + 800,000 CHAMPION + 500,000 GRAND CROWN rung 1
   game.ballNumber = 3;
   game.scoring.multiplier = 5;
   game.scoring.combo = 6;
@@ -256,6 +263,13 @@ export function stageGrandPrize(game) {
   game.crown.timeLeft = 14;
   game.crown.jackpotPaid = false;
   game.crown.keptAcrossDrain = 1; // earned on ball 2, kept across the drain into ball 3
+  game.grandCrown.active = true;
+  game.grandCrown.rung = 1; // the first grand rung is paid, the next pays 750,000
+  game.grandCrown.timeLeft = 12;
+  game.grandCrown.collected = 1;
+  game.grandCrown.earned = 500000; // the first grand rung
+  game.grandCrown.jewels = 3; // all three sockets lit — the climb that opened it
+  game.grandCrown.laneArmed = true;
   game.table.rollovers.forEach((r) => { r.lit = true; });
   game.stars.forEach((s) => { s.lit = true; }); // both TICKET STARS lit in the late game
   // Second tour in progress: POPCORN, RING TOSS and DUCK POND lit — the
@@ -268,18 +282,28 @@ export function stageGrandPrize(game) {
   game.tour.booths[2].lit = true;
   game.skill.earned = 45000;
   game.skill.tiersLit.full = true;
-  game.modes.banner = { text: 'MIDWAY CROWN — CHAMPION COMPLETE!', sub: 'FERRIS WHEEL pays 750,000 — poppers pay 5× — CROWN SURVIVES THE DRAIN!' };
+  game.modes.banner = { text: 'GRAND CROWN — SUPER-WIZARD MODE!', sub: 'Jewels 3/3 — every lit path pays 500,000 → 750,000 → 1,000,000!' };
   game.modes.bannerLife = 99;
   game.encoreText = 'ENCORE SAVE 2.4s';
   game.bonusLine = { value: 12500, mult: 3 };
   game.flippers.right.snap();
   game.flippers.right.angle = game.flippers.right.upAngle;
   game.flippers.right.angularVel = 0;
-  // Ball 1: mid-air off the ferris ramp, long trail. Ball 2: at the drain.
-  const b1 = makeBall(420, 300, -320, -420);
+  // Ball 1: riding the CROWN JEWEL rail into the vault, mid-arc, lifted
+  // with a trail along the rail behind it. Ball 2: at the drain.
+  const jp = pathPointAt(game.table.jewelPath, 0.55);
+  const b1 = makeBall(jp.x, jp.y);
+  b1.vx = 220;
+  b1.vy = -560;
+  b1.rail = { path: game.table.jewelPath, t: 0.55, speed: 620 };
+  b1.railT = 0.55;
+  b1.shadowLift = 14;
   b1.trail = [
-    { x: 452, y: 348 }, { x: 488, y: 402 }, { x: 520, y: 458 },
-    { x: 548, y: 516 }, { x: 572, y: 576 },
+    pathPointAt(game.table.jewelPath, 0.44),
+    pathPointAt(game.table.jewelPath, 0.33),
+    pathPointAt(game.table.jewelPath, 0.22),
+    pathPointAt(game.table.jewelPath, 0.12),
+    pathPointAt(game.table.jewelPath, 0.04),
   ];
   const b2 = makeBall(478, 1152, 60, 240);
   b2.trail = [
