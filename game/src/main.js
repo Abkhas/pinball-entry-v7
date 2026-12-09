@@ -25,6 +25,8 @@ import { drawTable } from './table-art.js';
 import { drawBall } from './ball.js';
 import { drawFlippers, drawPopups, drawAimGuide } from './pieces.js';
 import { drawHud, drawBanner, drawWobble, drawProofScreen, drawGameOver, drawBonusLine, drawAttract } from './hud.js';
+import { tickBankTimer } from './bank-timer.js';
+import { drawPanels } from './panels.js';
 import { sfx } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -86,6 +88,8 @@ function update(dt) {
   }
   if (g.phase !== 'playing') return;
 
+  // The bank pot only cools while a ball is live.
+  tickBankTimer(g, dt);
   maybeSpawnMultiball(g);
   maybeSpawnGrandMidway(g);
   for (const b of [...g.balls]) {
@@ -99,6 +103,7 @@ function render() {
   ctx.clearRect(0, 0, GAME_W, GAME_H);
   const t = game.frozen ? game.frozenT : game.time;
   drawTable(ctx, game, t);
+  drawPanels(ctx, game);
   drawAimGuide(ctx, game.aimGuide);
   drawFlippers(ctx, game.flippers);
   // Each ball trails its own shape, so two balls in multiball read apart.

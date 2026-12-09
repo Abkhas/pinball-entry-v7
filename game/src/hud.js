@@ -7,7 +7,7 @@ import { GRAND_MIDWAY_JACKPOT } from './grandmidway.js';
 import { championCurrent, championNext } from './champion.js';
 import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { CROWN_JACKPOT } from './crown.js';
-import { highScoreTableWith, rankOnTable } from './bonus.js';
+import { specLine } from './spec.js';
 
 // Three light levels everywhere: off / armed-ready / locked-complete, plus the
 // jackpot in a class of its own. Lit vs unlit differ in BOTH colour and brightness.
@@ -244,7 +244,7 @@ export function drawProofScreen(ctx, game) {
   ctx.fillStyle = 'rgba(16, 8, 32, 0.88)';
   ctx.fillRect(0, 0, GAME_W, 1280);
   // The stub itself.
-  const x = 130, y = 130, w = 700, h = 940;
+  const x = 130, y = 130, w = 700, h = 980;
   ctx.fillStyle = '#fff3d6';
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 4;
@@ -351,25 +351,38 @@ export function drawProofScreen(ctx, game) {
     `PHYSICS 120 Hz × 4 SUBSTEPS   •   TOUR BONUS ${fmt(game.tour.tourBonusEarned)}   •   MULTIPLIER x${scoring.multiplier}`,
     480, ly,
   );
-  // High-score table: exactly top 5, the shown score still chasing.
+  // The counts strip, repeated on the proof: the table's spec, in one line.
+  ly += 24;
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillStyle = '#6d1a2d';
+  ctx.fillText(
+    `5 RIDES • 6 MISSIONS • 3 CROWN JEWELS • x${scoring.multiplier} MULTIPLIER • ${specLine()}`,
+    480, ly,
+  );
+  // High-score table: the top five, with the challenger row kept even when
+  // the score sits below the top five — the chase never drops off the stub.
   ly += 30;
-  const rank = rankOnTable(scoring.score);
+  const full = [...HIGH_SCORES, { name: 'YOU', score: scoring.score, you: true }]
+    .sort((a, b) => b.score - a.score);
+  const rank = full.findIndex((r) => r.you) + 1;
+  const rows = rank <= 5 ? full.slice(0, 5) : [...full.slice(0, 4), full[rank - 1]];
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(
-    rank > 0 ? `HIGH SCORES — YOU ARE #${rank}, CHASING #${Math.max(1, rank - 1)}` : 'HIGH SCORES — TOP 5',
+    `HIGH SCORES — YOU ARE #${rank}, CHASING #${Math.max(1, rank - 1)}`,
     480, ly,
   );
-  const table = highScoreTableWith(scoring.score, 'YOU');
   ly += 26;
   ctx.font = '18px sans-serif';
-  table.forEach((row, i) => {
+  rows.forEach((row) => {
+    const trueRank = full.indexOf(row) + 1;
     ctx.textAlign = 'left';
     ctx.fillStyle = row.you ? '#e63946' : '#3a1c07';
     ctx.font = row.you ? 'bold 18px sans-serif' : '18px sans-serif';
-    ctx.fillText(`${i + 1}. ${row.name}`, 300, ly + i * 24);
+    ctx.fillText(`${trueRank}. ${row.name}`, 300, ly);
     ctx.textAlign = 'right';
-    ctx.fillText(fmt(row.score), 660, ly + i * 24);
+    ctx.fillText(fmt(row.score), 660, ly);
+    ly += 24;
   });
   ctx.textAlign = 'center';
   ctx.font = '13px sans-serif';

@@ -57,6 +57,6 @@ export function drawTable(ctx, game, t) {
   drawSkillLanes(ctx, game.skill);
   // The foreground paints last: crowd, bottom light spill and front rail
   // sit in front of the lowest playfield elements, the third depth layer.
-  drawForeground(ctx);
+  drawForeground(ctx, game);
   drawTicketBooth(ctx);
 }

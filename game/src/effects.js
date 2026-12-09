@@ -18,7 +18,7 @@ export function drawTrail(ctx, ball, variant = 0) {
     const a = 0.6 - i * 0.1;
     ctx.save();
     ctx.globalAlpha = a;
-    const r = Math.max(3, 12 - i * 2);
+    const r = Math.max(4, 13 - i * 2);
     ctx.beginPath();
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     if (variant === 0) {

@@ -36,6 +36,7 @@ export const ROLLOVER_VALUE = 500;
 export const SPINNER_VALUE = 100;
 export const SLING_VALUE = 100;
 export const SKILL_SHOT_VALUE = 25000;
+export const TICKET_VALUE = 15000; // what one banked ticket is worth on the stub
 export const MULTIPLIER_MAX = 5;
 export const BALLS_PER_GAME = 3;
 export const MULTIBALL_BALLS = 3;
@@ -50,13 +51,14 @@ export const MISSIONS = [
   { id: 'carousel', name: 'CAROUSEL', goal: 4, hint: 'Ride both ramps 4 times' },
 ];
 
-// High-score table: the shown score is still chasing the top entries.
+// High-score table: the midway regulars. The shown score is still chasing
+// the top entry — RINGMASTER VERA, the crown-jewel guardian, holds #1.
 export const HIGH_SCORES = [
-  { name: 'ZOE', score: 1400000 },
-  { name: 'MAX', score: 1120000 },
-  { name: 'PIP', score: 980000 },
+  { name: 'RINGMASTER VERA', score: 1050000 },
+  { name: 'ZOE', score: 940000 },
+  { name: 'MAX', score: 880000 },
+  { name: 'PIP', score: 820000 },
   { name: 'ADA', score: 640000 },
-  { name: 'SAM', score: 310000 },
 ];
 
 // Palette: ONE warm carnival light on a dark ground — amber/gold light,

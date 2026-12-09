@@ -20,6 +20,7 @@ import { makeBallSave } from './ballsave.js';
 import { makeBonus } from './bonus.js';
 import { makeBoothTour } from './booths.js';
 import { makeSkillShot } from './skillshot.js';
+import { makeBankTimer } from './bank-timer.js';
 
 export function makeStats() {
   return {
@@ -62,6 +63,9 @@ export function makeGame() {
     bonus: makeBonus(),
     tour: makeBoothTour(),
     skill: makeSkillShot(),
+    bankTimer: makeBankTimer(), // the priced clock on BANK-or-RIDE
+    shotLog: [], // the last shots with what each paid, for the receipt strip
+    crowdExtra: 0, // extra crowd figures this shot — the crowd grows
     aimGuide: null, // staged shot only: {x0, y0, x1, y1} faint aim line
     stats: makeStats(),
     launchSpeed: 0,
@@ -94,29 +98,49 @@ function setMission(game, id, progress, done) {
 }
 
 // Shot 1 — COVER. Full table, ball mid-flight toward the lit FERRIS WHEEL ramp,
-// left flipper snapped up, right flipper at rest, a bumper flashing with +250.
+// left flipper snapped up, right flipper at rest, a bumper flashing with the
+// popper's arithmetic. Mid-run and climbing: 175,000, multiplier x3, 3 of 6
+// missions done, tour 3/5, tickets 2/3, the first CROWN JEWEL banked (1/3)
+// and the hot pot counting down from 49s on the BANK-or-RIDE board.
 export function stageCover(game) {
   game.phase = 'playing';
   game.frozen = true;
   game.frozenT = 1.35;
-  game.scoring.score = 95000;
+  game.scoring.score = 175000;
   game.ballNumber = 1;
-  game.scoring.multiplier = 2;
-  game.scoring.combo = 2;
-  game.modes.locks = 1;
-  game.modes.ticketsEarned = 1;
+  game.scoring.multiplier = 3;
+  game.scoring.combo = 3;
+  game.modes.locks = 2;
+  game.modes.ticketsEarned = 2;
   game.modes.jackpotLit = true;
   setMission(game, 'ringtoss', 2, false);
-  setMission(game, 'duckpond', 1, false);
+  setMission(game, 'duckpond', 3, true);
+  setMission(game, 'balloonpop', 10, true);
+  setMission(game, 'strength', 8, true);
+  setMission(game, 'whackamole', 3, false);
+  setMission(game, 'carousel', 2, false);
   game.bank.targets[0].down = true;
   game.bank.targets[0].fall = 1;
   game.bank.targets[1].down = true;
   game.bank.targets[1].fall = 1;
-  game.table.rollovers[0].lit = true;
+  game.table.rollovers.forEach((r) => { r.lit = true; });
   game.poppers[2].flash = 8;
   game.stars[0].lit = true; // the left TICKET STAR is lit, the right one still dark
-  game.scoring.popups.push({ x: 480, y: 330, text: '+250', life: 0.8, maxLife: 1.1 });
-  game.tour.booths[0].lit = true; // POPCORN lit, the tour just starting
+  game.scoring.popups.push({ x: 480, y: 330, text: 'POPPER 250 × 3 = 750', life: 0.8, maxLife: 1.1 });
+  game.tour.booths[0].lit = true; // POPCORN + RING TOSS + DUCK POND lit, tour 3/5
+  game.tour.booths[1].lit = true;
+  game.tour.booths[2].lit = true;
+  game.grandCrown.jewels = 1; // the first jewel banked — the ladder starts here
+  game.bankTimer.leftS = 49; // the hot pot: bank in 49s or it cools to x1
+  game.bankTimer.hot = true;
+  game.bankTimer.lastTickets = 2;
+  game.shotLog = [
+    { name: 'FERRIS WHEEL', value: 15000 },
+    { name: 'COASTER', value: 15000 },
+    { name: 'POPPER', value: 750 },
+    { name: 'RING TOSS', value: 3000 },
+  ];
+  game.crowdExtra = 0;
   game.flippers.left.snap();
   game.flippers.left.angle = game.flippers.left.upAngle;
   game.flippers.left.angularVel = 0;
@@ -132,7 +156,9 @@ export function stageCover(game) {
 
 // Shot 2 — CONTROL / AIM. Ball cradled on the right flipper, plunger held
 // compressed at 68% in the MEDIUM skill tier, faint aim guide to the lit
-// BALLOON DARTS booth, right sling still flashing from the last kick.
+// BALLOON DARTS booth, right sling still flashing from the last kick. The
+// ladder has climbed past the cover: 4 of 6 missions done, the second CROWN
+// JEWEL banked (2/3), the hot pot at 37s, one more face in the crowd.
 export function stageAim(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -145,8 +171,11 @@ export function stageAim(game) {
   game.modes.ticketsEarned = 2;
   game.modes.jackpotLit = false;
   setMission(game, 'ringtoss', 6, true);
-  setMission(game, 'duckpond', 2, false);
-  setMission(game, 'balloonpop', 7, false);
+  setMission(game, 'duckpond', 3, true);
+  setMission(game, 'balloonpop', 10, true);
+  setMission(game, 'strength', 8, true);
+  setMission(game, 'whackamole', 3, false);
+  setMission(game, 'carousel', 2, false);
   game.bank.targets[0].down = true;
   game.bank.targets[0].fall = 1;
   game.bank.targets[1].down = true;
@@ -156,17 +185,29 @@ export function stageAim(game) {
   game.bank.completions = 1; // the first bank of this ball is banked — the
   // HUD pill reads GRAND MIDWAY 1/2, and the three letters down are the
   // second bank already in progress.
-  game.table.rollovers[0].lit = true;
-  game.table.rollovers[1].lit = true;
-  game.tour.booths[0].lit = true; // POPCORN + RING TOSS lit, aiming for BALLOON DARTS
+  game.table.rollovers.forEach((r) => { r.lit = true; });
+  game.tour.booths[0].lit = true; // POPCORN + RING TOSS + DUCK POND lit, aiming for BALLOON DARTS
   game.tour.booths[1].lit = true;
+  game.tour.booths[2].lit = true;
+  game.grandCrown.jewels = 2; // the second jewel banked — one ride from the crown
+  game.bankTimer.leftS = 37; // the hot pot, ticking down from the last ticket
+  game.bankTimer.hot = true;
+  game.bankTimer.lastTickets = 2;
+  game.shotLog = [
+    { name: 'RING TOSS', value: 3000 },
+    { name: 'DUCK POND', value: 1500 },
+    { name: 'CAROUSEL', value: 300 },
+    { name: 'SOFT SKILL', value: 5000 },
+  ];
+  game.crowdExtra = 1;
   game.skill.earned = 5000; // ball 1 paid the SOFT tier
   game.plunger.charging = true;
   game.plunger.power = 0.68;
   game.table.slings[1].flash = 6;
   game.encoreText = 'ENCORE SAVE 3.2s';
-  // The popup rides above the booth row, clear of the BOOTH TOUR title.
-  game.scoring.popups.push({ x: 630, y: 660, text: 'SOFT SKILL +5,000', life: 0.9, maxLife: 1.1 });
+  // The popup rides on the open mid-table, clear of the coaster label and
+  // the BANK-or-RIDE board below it.
+  game.scoring.popups.push({ x: 280, y: 575, text: 'SOFT SKILL +5,000', life: 0.9, maxLife: 1.1 });
   game.flippers.right.snap();
   game.flippers.right.angle = game.flippers.right.upAngle;
   game.flippers.right.angularVel = 0;
@@ -184,6 +225,10 @@ export function stageAim(game) {
 }
 
 // Shot 3 — PROOF SCREEN. The ticket stub: 520,000 with the arithmetic on screen.
+// The ladder's third rung: all three CROWN JEWELS banked (3/3) and the jackpot
+// lit, 5 of 6 missions done. The proof ledger below must sum exactly —
+// 520,000 = 320,000 play + 125,000 missions + 30,000 tickets + 25,000 tour
+// + 20,000 skill.
 export function stageProof(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -196,17 +241,32 @@ export function stageProof(game) {
   game.modes.locks = 2;
   game.modes.ticketsEarned = 2;
   game.modes.jackpotsCollected = 0;
+  game.modes.jackpotLit = true; // 3/3 jewels — the jackpot is lit for the next ball
   setMission(game, 'ringtoss', 6, true);
   setMission(game, 'duckpond', 3, true);
   setMission(game, 'balloonpop', 10, true);
+  setMission(game, 'strength', 8, true);
+  setMission(game, 'whackamole', 6, true);
+  setMission(game, 'carousel', 2, false);
   // One booth tour completed (25,000) and two skill tiers paid
   // (SOFT 5,000 on ball 1, MEDIUM 15,000 on ball 2): the proof ledger below
-  // must sum exactly — 520,000 = 370,000 play + 75,000 missions + 30,000
+  // must sum exactly — 520,000 = 320,000 play + 125,000 missions + 30,000
   // tickets + 25,000 tour + 20,000 skill.
   game.tour.toursCompleted = 1;
   game.tour.tourBonusEarned = 25000;
   game.skill.earned = 20000;
   game.skill.tiersLit.med = true;
+  game.grandCrown.jewels = 3; // all three sockets lit — the climb that opens GRAND CROWN
+  game.bankTimer.leftS = 0; // the pot is spent; the proof carries the numbers now
+  game.bankTimer.hot = false;
+  game.bankTimer.lastTickets = 2;
+  game.shotLog = [
+    { name: 'MISSION PRIZE', value: 25000 },
+    { name: 'TOUR BONUS', value: 25000 },
+    { name: 'SKILL PRIZES', value: 20000 },
+    { name: 'TICKET LADDER', value: 15000 },
+  ];
+  game.crowdExtra = 2;
   game.stats.longestBallS = 42.3;
   game.stats.ballsSaved = 2;
   game.stats.bestCombo = 7;
@@ -270,6 +330,16 @@ export function stageGrandPrize(game) {
   game.grandCrown.earned = 500000; // the first grand rung
   game.grandCrown.jewels = 3; // all three sockets lit — the climb that opened it
   game.grandCrown.laneArmed = true;
+  game.bankTimer.leftS = 0; // the tickets were spent on the crown — no pot left to cool
+  game.bankTimer.hot = false;
+  game.bankTimer.lastTickets = 3;
+  game.shotLog = [
+    { name: 'CROWN JEWEL', value: 750000 },
+    { name: 'CHAMPION', value: 400000 },
+    { name: 'GRAND CROWN', value: 500000 },
+    { name: 'JACKPOT LANE', value: 100000 },
+  ];
+  game.crowdExtra = 2; // the fullest crowd — the midway is watching the crown
   game.table.rollovers.forEach((r) => { r.lit = true; });
   game.stars.forEach((s) => { s.lit = true; }); // both TICKET STARS lit in the late game
   // Second tour in progress: POPCORN, RING TOSS and DUCK POND lit — the

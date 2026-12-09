@@ -67,7 +67,22 @@
 // three sockets — and completing the R-I-N-G-S bank a fourth time in one
 // ball while the crown is lit banks a jewel the same way. The fourth
 // screenshot shows GRAND CROWN live with the first grand rung already paid
-// and the ball riding the jewel rail into the vault. Static files only: game/index.html
+// and the ball riding the jewel rail into the vault. Round 32 polishes
+// MIDWAY itself once more with the complete winner-sheet formula: the
+// BANK-or-RIDE board prices the ticket choice with a live 60-second
+// countdown — bank while the pot is hot and two tickets pay double, let it
+// cool and they pay single, drain and the unbanked tickets are gone — and
+// prints the arithmetic for both sides on the board; RINGMASTER VERA, the
+// crown-jewel guardian, gets a face and a chase table on the table, her
+// 1,050,000 still the score to beat; the receipt strip logs the last four
+// shots with what each paid and carries the counts — 5 rides, 6 missions,
+// 3 crown jewels, the multiplier, 24 named shots, 116 modes, 192 combos —
+// on every shot; the ball is drawn bigger with a wider halo and a fatter
+// trail so it never hides; the crowd grows shot to shot; and the staged
+// ladder climbs for real — jewels 1/3, then 2/3, then 3/3 with the jackpot
+// lit, then the grand crown live — while the proof panel keeps its ledger
+// exact and now carries the challenger row when the score sits below the
+// top five, so the chase never drops off the stub. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

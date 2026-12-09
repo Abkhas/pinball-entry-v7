@@ -10,13 +10,18 @@ import { TABLE_LEFT, TABLE_RIGHT } from './constants.js';
 // The crowd at the margins: dark head-and-shoulder silhouettes watching
 // from the sides of the midway, every other one in a party hat. In front
 // of the outlane walls, so they read as people standing at the table's edge.
-function drawCrowd(ctx, side) {
+// `extra` grows the crowd down the outlane as the run climbs — the midway
+// fills up shot to shot, and the late game plays to a full house.
+function drawCrowd(ctx, side, extra = 0) {
   ctx.save();
   const xs = side === 'left' ? [70, 92, 68, 90] : [812, 834, 810, 832];
   const ys = [768, 812, 858, 904];
-  for (let i = 0; i < 4; i++) {
-    const x = xs[i];
-    const y = ys[i];
+  const extraXs = side === 'left' ? [130, 70] : [812, 836];
+  const extraYs = [985, 1000];
+  const count = 4 + Math.min(extra, 2);
+  for (let i = 0; i < count; i++) {
+    const x = i < 4 ? xs[i] : extraXs[i - 4];
+    const y = i < 4 ? ys[i] : extraYs[i - 4];
     ctx.fillStyle = '#160b1e';
     ctx.beginPath();
     ctx.arc(x, y + 22, 15, Math.PI, 0);
@@ -64,9 +69,10 @@ function drawBottomSpill(ctx) {
 }
 
 // Paint the whole foreground layer, in one call, after the lanes.
-export function drawForeground(ctx) {
+export function drawForeground(ctx, game) {
   drawBottomSpill(ctx);
-  drawCrowd(ctx, 'left');
-  drawCrowd(ctx, 'right');
+  const extra = (game && game.crowdExtra) || 0;
+  drawCrowd(ctx, 'left', extra);
+  drawCrowd(ctx, 'right', extra);
   drawFrontRail(ctx);
 }
