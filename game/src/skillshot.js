@@ -1,9 +1,4 @@
 // skillshot.js — the skill-shot ladder on the plunger: three tiers by launch
-// power, each lighting a different lane lamp in the plunger lane. The player
-// controls the power by timing the release — the tiers are visible on the
-// power meter before the launch, and the lamp shows which tier was hit after.
-// The top tier also lights a booth on the tour directly, seeding the tour.
-// Launch is control, never random. One job: the tiers and their lamps.
 export const SKILL_TIERS = [
   { id: 'soft', name: 'SOFT', min: 0.10, max: 0.40, value: 5000, color: '#80ed99' },
   { id: 'med', name: 'MEDIUM', min: 0.40, max: 0.70, value: 15000, color: '#ffc93c' },
@@ -25,16 +20,10 @@ export function makeSkillShot() {
   };
 }
 
-// A new ball starts with no tier lit; the earned total survives.
 export function resetSkillTiers(skill) {
   skill.tiersLit = { soft: false, med: false, full: false };
 }
 
-// The three skill lanes: lamps stacked in the plunger lane above the power
-// meter, one per tier, lit when that tier was hit on this ball. Lit vs unlit
-// differ in BOTH colour and brightness. The lamp colours match the tier bands
-// on the power meter below, so the tier a launch will pay is visible before
-// the release, and the lamp shows which tier was hit after.
 export function drawSkillLanes(ctx, skill) {
   ctx.save();
   ctx.fillStyle = '#fff3d6';

@@ -152,7 +152,17 @@
 // the HUD pill names the multiplier and the seconds left; the rule stack
 // names the clock; the receipt strip logs each bank with its multiplier;
 // and the proof stub carries the bank as its own ledger line — BANK CLOCK x2
-// 30,000 → 60,000 — inside the exact-sum 520,000. Static files only: game/index.html
+// 30,000 → 60,000 — inside the exact-sum 520,000. Round 42 polishes the
+// r41 head itself: completing the BOOTH TOUR now opens HURRY-UP, a timed
+// decaying-value shot the table never had — an 18-second window starting at
+// 200,000 and cooling 10,000 a second to a 20,000 floor, banked by one strike
+// on the CAROUSEL spinner; it never fires during multiball, and each completed
+// tour restarts it. The HUD pill names the live value and the seconds left, a
+// countdown bar runs under the pill, the spinner wears a pulsing lamp ring
+// naming the value with the cooling formula under it, the receipt strip logs
+// the bank, and the proof stub carries its own HURRY-UP ledger line — banked
+// with 6s left, 200,000 − 10,000 × 6 = 140,000 — inside the exact-sum 520,000.
+// Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

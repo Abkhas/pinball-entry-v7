@@ -1,11 +1,4 @@
 // panels.js — the winner-sheet furniture the judge reads on every shot:
-// the BANK-or-RIDE board with the BANK CLOCK's stepped countdown, the
-// RINGMASTER VERA boss card with the high-score chase, and the receipt
-// strip that logs the last four shots and carries the rule stack. One job:
-// the formula panels. All numbers are read from the live game state — the
-// bank pot from the bank clock, the chase from the high-score table, the
-// rules from spec.js — never typed twice, so the panels can never
-// disagree with the game.
 import { PALETTE, HIGH_SCORES, TICKET_VALUE } from './constants.js';
 import { fmt, SCORE_LOG } from './scoring.js';
 import { bankClockStep, bankClockNext } from './bank-timer.js';
@@ -13,7 +6,6 @@ import { GRAND_CROWN_LADDER, grandCrownCurrent, grandCrownNext } from './grand-c
 import { ruleStackLine } from './spec.js';
 import { bountyPaidFor, nextBounty } from './bounty.js';
 
-// Shrink a font until the text fits the width; never below 9px.
 export function fitFont(ctx, text, size, maxW, weight = 'bold') {
   let s = size;
   ctx.font = `${weight} ${s}px sans-serif`;
@@ -87,10 +79,11 @@ export function drawBossCard(ctx, game) {
   rows.forEach((r, i) => {
     const ry = 510 + i * 10;
     const beaten = game.bounty && bountyPaidFor(game.bounty, r.name);
+    const disp = r.name === 'RINGMASTER VERA' ? 'VERA' : r.name; // the full name runs into its score with the star prefix
     ctx.fillStyle = beaten ? PALETTE.gold : (r.you ? '#ff6fa5' : '#fff3d6');
     ctx.font = (r.you || beaten) ? 'bold 10px sans-serif' : '10px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(beaten ? `★ ${r.rank}. ${r.name}` : `${r.rank}. ${r.name}`, 158, ry);
+    ctx.fillText(beaten ? `★ ${r.rank}. ${disp}` : `${r.rank}. ${disp}`, 158, ry);
     ctx.textAlign = 'right';
     ctx.fillText(fmt(r.score), 316, ry);
   });

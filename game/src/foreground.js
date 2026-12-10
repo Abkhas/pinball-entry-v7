@@ -1,43 +1,18 @@
 // foreground.js — the front layer of the table: the crowd watching from the
-// margins, the dark wood front rail along the bottom, and the warm light
-// spill where the midway lamps hit the lowest sawdust. One job: depth in
-// front. This paints AFTER the features and the lanes, so the crowd and the
-// rail sit clearly IN FRONT of the lowest playfield elements — the third
-// depth layer after the skyline behind and the booth facades in the middle.
-// Nothing here ever covers a target, a lane label or a flipper. The crowd
-// is also the table's FULL HOUSE ENCORE: the headcount climbs 12 to 48 as
-// the run climbs, and a full house pays a flat 25,000 the moment it fills
-// (see startGrandCrown) — the meter line names the payoff on every shot,
-// so the encore reads before it fires and after.
 import { TABLE_LEFT, TABLE_RIGHT, FULL_HOUSE_ENCORE_VALUE } from './constants.js';
 import { fmt } from './scoring.js';
 
-// The crowd rank, 0..2: how far the room has filled toward a full house.
-// The rank follows the jewels banked toward the crown — each jewel past the
-// first fills the room a rank — so live play climbs the same ranks the staged
-// shots show; the staged crowdExtra and the jewel count always agree, and
-// the higher of the two wins.
 export function crowdRank(game) {
   const staged = (game && game.crowdExtra) || 0;
   const jewels = game && game.grandCrown ? game.grandCrown.jewels : 0;
   return Math.max(staged, Math.min(Math.max(jewels - 1, 0), 2));
 }
 
-// The headcount: 12 to start, +12 per crowd rank, +12 while GRAND CROWN
-// is live — 48/48, a full house, exactly when the third jewel opens the
-// super-wizard window.
 export function crowdCount(game) {
   const crown = game && game.grandCrown && game.grandCrown.active;
   return 12 + crowdRank(game) * 12 + (crown ? 12 : 0);
 }
 
-// The crowd at the margins: dark head-and-shoulder silhouettes watching
-// from the sides of the midway, every other one in a party hat. In front
-// of the outlane walls, so they read as people standing at the table's edge.
-// `extra` grows the crowd down the outlane as the run climbs — the midway
-// fills up shot to shot, and the late game plays to a full house. At a full
-// house the room erupts: every figure wears a hat and gold confetti hangs
-// over the crowd, so the 48/48 state reads as a change, not just a number.
 function drawCrowd(ctx, side, extra = 0, full = false) {
   ctx.save();
   const xs = side === 'left' ? [70, 92, 68, 90] : [812, 834, 810, 832];
@@ -67,7 +42,6 @@ function drawCrowd(ctx, side, extra = 0, full = false) {
     }
   }
   if (full) {
-    // Confetti over the crowd: gold and pink flecks, the room celebrating.
     const dots = side === 'left'
       ? [[58, 740, '#ffc93c'], [104, 752, '#ff6fa5'], [82, 730, '#ffd166'], [122, 790, '#ffc93c']]
       : [[800, 736, '#ff6fa5'], [846, 748, '#ffc93c'], [824, 726, '#ffd166'], [858, 786, '#ff6fa5']];
@@ -79,8 +53,6 @@ function drawCrowd(ctx, side, extra = 0, full = false) {
   ctx.restore();
 }
 
-// The front rail: a dark wood edge along the bottom of the playfield with a
-// gold top line, so the table ends in something solid instead of fading out.
 function drawFrontRail(ctx) {
   ctx.save();
   ctx.fillStyle = '#3d2712';
@@ -92,8 +64,6 @@ function drawFrontRail(ctx) {
   ctx.restore();
 }
 
-// Warm light spill across the lowest sawdust, under the flippers — the
-// midway lamps hitting the floor where the crowd stands.
 function drawBottomSpill(ctx) {
   ctx.save();
   const g = ctx.createRadialGradient(480, 1120, 20, 480, 1120, 420);
@@ -104,15 +74,6 @@ function drawBottomSpill(ctx) {
   ctx.restore();
 }
 
-// The crowd meter on the apron, under the drain: the headcount grows as
-// the run climbs — 12 on the cover, 48 under the crown, a full house when
-// GRAND CROWN is live — with the room's mood beside it and a bar filling
-// to the full house. The count is read from the run itself (the crowd
-// figures plus the crown), never typed per shot. The line always names the
-// FULL HOUSE ENCORE and its price, so the payoff reads before the house
-// fills; at 48/48 the line says the encore paid, the bar is full and
-// glowing, and the crowd wears its hats — the room's peak reads without
-// covering the drain label above it.
 function drawCrowdMeter(ctx, game) {
   const n = crowdCount(game);
   const mood = n >= 48 ? 'ON THEIR FEET!' : n >= 36 ? 'ROARING' : n >= 24 ? 'CHEERING' : 'GATHERING';

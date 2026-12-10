@@ -1,24 +1,8 @@
 // dunk.js — the DUNK TANK's target and its escalating prize ladder. The
-// tank sits low on the left mid-table, under the VERA card and above the
-// coaster crossing: a glass water tank with a clown on a hinged seat and a
-// red target button on its front. Each ball entry into the target zone is
-// one hit on the button — three hits dunk the clown, and the dunk pays the
-// next rung of the ladder: 25,000, then 50,000, then 100,000, then the
-// 250,000 top prize — and the ladder restarts. Prizes pay FLAT, never
-// multiplied — like the bounties and the cart, the tank is a prize, not a
-// farm — but a hit counts as an aimed hit, so the combo ladder still
-// credits the shot. The pill under the tank always names the NEXT dunk
-// prize, and three lamps on the tank's base show the hits toward it, so
-// the gamble reads from the table: one more hit for the small prize, or
-// the clown is already wobbling toward the big one. One job: the ladder,
-// the hit, the payout.
 import { fmt, logScore, addPopup, registerAimedHit } from './scoring.js';
 import { showBanner } from './modes.js';
 import { sfx } from './audio.js';
 
-// The tank's footprint on the table: the body spans x 160-246, y 592-654,
-// clear of the VERA card above it, the popcorn cart to its left, the
-// coaster trestle to its right and the booth row below it.
 export const DUNK_X = 203;
 export const DUNK_Y = 623;
 export const DUNK_R = 34;
@@ -43,17 +27,11 @@ export function makeDunkTank() {
   };
 }
 
-// The prize the pill names: the ladder restarts after the top rung.
 export function nextDunkPrize(tank) {
   if (!tank) return DUNK_PRIZES[0];
   return DUNK_PRIZES[tank.index % DUNK_PRIZES.length];
 }
 
-// A ball in the target zone: one hit on the button, once per entry. The
-// third hit dunks the clown and returns the prize to pay; earlier hits
-// return a hit marker. A ball parked in the zone hits once, then the
-// button re-arms only after every ball leaves it — the same arming rule
-// as the cart lane and the jackpot lane.
 export function hitDunkTank(b, tank) {
   if (!tank || !tank.armed) return null;
   const dx = b.x - DUNK_X;
@@ -70,8 +48,6 @@ export function hitDunkTank(b, tank) {
   return { dunk: false, hits: tank.hits };
 }
 
-// Pay for a hit that is not yet a dunk: the combo ladder credits the
-// aimed shot, and the button thunk sounds.
 export function collectDunkHit(game, res) {
   const tank = game.dunk;
   if (!tank || !res || res.dunk) return null;

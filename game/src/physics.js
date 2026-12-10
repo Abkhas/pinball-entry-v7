@@ -1,5 +1,4 @@
 // physics.js — ball physics: fixed-timestep, sub-stepped, circles vs segments,
-// circles vs circles, and swept rotating flipper capsules. A ball with real weight.
 import { GRAVITY, RESTITUTION, BALL_RADIUS, SUBSTEPS, FIXED_DT, MAX_BALL_SPEED, AIR_DRAG } from './constants.js';
 
 export const GRAVITY_PX = GRAVITY;
@@ -7,7 +6,6 @@ export const RESTITUTION_COEF = RESTITUTION;
 export const SUBSTEP_COUNT = SUBSTEPS;
 export const FIXED_TIMESTEP = FIXED_DT;
 
-// A ball: position, velocity, radius, trail history, and which rail (ramp) it rides.
 export function makeBall(x, y) {
   return {
     x, y, vx: 0, vy: 0, r: BALL_RADIUS,
@@ -28,8 +26,6 @@ export function clampSpeed(b) {
   }
 }
 
-// Circle vs line segment. Pushes the ball out and reflects velocity with restitution.
-// Returns true when a collision happened.
 export function collideSegment(b, ax, ay, bx, by, rest = RESTITUTION) {
   const dx = bx - ax;
   const dy = by - ay;
@@ -54,7 +50,6 @@ export function collideSegment(b, ax, ay, bx, by, rest = RESTITUTION) {
   return true;
 }
 
-// Circle vs circle (posts, bumper cores, rollover buttons).
 export function collideCircle(b, cx, cy, cr, rest = RESTITUTION) {
   let nx = b.x - cx;
   let ny = b.y - cy;
@@ -73,9 +68,6 @@ export function collideCircle(b, cx, cy, cr, rest = RESTITUTION) {
   return true;
 }
 
-// Flipper capsule: a rotating segment with a radius. The tip moves fast, so the
-// ball is pushed by the capsule's angular velocity — the flipper PUSHES the ball,
-// it never teleports it. `fl` has pivot (px,py), length, angle, angularVel.
 export function collideFlipper(b, fl) {
   const tipX = fl.px + Math.cos(fl.angle) * fl.length;
   const tipY = fl.py + Math.sin(fl.angle) * fl.length;
@@ -95,7 +87,6 @@ export function collideFlipper(b, fl) {
   ny /= dist;
   b.x = cx + nx * min;
   b.y = cy + ny * min;
-  // Surface velocity of the capsule at the contact point (rotation only).
   const rx = cx - fl.px;
   const ry = cy - fl.py;
   const svx = -fl.angularVel * ry;
@@ -106,14 +97,12 @@ export function collideFlipper(b, fl) {
   if (vn < 0) {
     b.vx -= (1 + RESTITUTION) * vn * nx;
     b.vy -= (1 + RESTITUTION) * vn * ny;
-    // Add a share of the flipper's own motion so a snap really launches the ball.
     b.vx += svx * 0.35;
     b.vy += svy * 0.35;
   }
   return true;
 }
 
-// One fixed physics step, sub-stepped so a fast ball never tunnels a flipper.
 export function stepBall(b, dt, collide) {
   if (b.rail) return; // rails move the ball themselves
   const sub = dt / SUBSTEPS;
@@ -129,7 +118,6 @@ export function stepBall(b, dt, collide) {
   }
 }
 
-// Record a trail point each frame; the renderer fades the last three.
 export function pushTrail(b) {
   b.trail.unshift({ x: b.x, y: b.y });
   if (b.trail.length > 9) b.trail.pop();

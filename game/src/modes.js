@@ -1,7 +1,4 @@
 // modes.js — the six carnival-game missions, the ticket locks and GRAND PRIZE
-// multiball. Systems feed each other: ramp completions earn tickets, tickets
-// light prizes, prizes raise the multiplier, the multiplier raises bumper pay,
-// bumper hits feed the ticket meter, tickets lock GRAND PRIZE.
 import { MISSIONS, TICKETS_NEEDED, GRAND_PRIZE, MULTIBALL_BALLS } from './constants.js';
 import { makeBall } from './physics.js';
 import { PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -33,7 +30,6 @@ export function missionsDoneCount(modes) {
   return modes.missions.filter((m) => m.done).length;
 }
 
-// Advance a mission by n; completing it earns a ticket toward the lock.
 export function progressMission(modes, id, n, onTicket) {
   const m = missionById(modes, id);
   if (!m || m.done) return false;

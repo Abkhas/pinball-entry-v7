@@ -1,9 +1,4 @@
 // main.js — the conductor. Boot, the fixed-timestep loop, and the wiring:
-// every tick it asks each single-job module to do its job, in order, and
-// every frame it asks the draw modules to paint. It does no collisions, no
-// rails, no drains, no missions, no multiball, no bonus and no game over
-// itself — those live in collisions.js, rails.js, drain.js, modes.js,
-// bonus.js and gameflow.js. The game is MIDWAY — The Carnival Table.
 import { GAME_W, GAME_H, FIXED_DT } from './constants.js';
 import { makeGame, applyStagedState } from './state.js';
 import { tickCollisionFx } from './collisions.js';
@@ -26,6 +21,7 @@ import { drawBall } from './ball.js';
 import { drawFlippers, drawPopups, drawAimGuide } from './pieces.js';
 import { drawHud, drawBanner, drawWobble, drawProofScreen, drawGameOver, drawBonusLine, drawAttract } from './hud.js';
 import { tickBankTimer } from './bank-timer.js';
+import { tickHurryUp, drawHurryUp } from './hurryup.js';
 import { checkBounties } from './bounty.js';
 import { drawPanels } from './panels.js';
 import { sfx } from './audio.js';
@@ -41,7 +37,6 @@ window.__scoreLog = SCORE_LOG;
 const input = makeInput();
 bindInput(input, canvas);
 
-// ---- shot staging: ?shot=cover|aim|proof|grandprize&seed=1 -----------------
 const params = new URLSearchParams(location.search);
 const shotName = params.get('shot');
 if (shotName) {
@@ -92,6 +87,7 @@ function update(dt) {
 
   // The bank pot only cools while a ball is live.
   tickBankTimer(g, dt);
+  tickHurryUp(g, dt); // the HURRY-UP window cools while a ball is live
   maybeSpawnMultiball(g);
   maybeSpawnGrandMidway(g);
   for (const b of [...g.balls]) {
@@ -112,6 +108,7 @@ function render() {
   game.balls.forEach((b, i) => drawBall(ctx, b, i));
   drawPopups(ctx, game.scoring.popups);
   drawHud(ctx, game);
+  drawHurryUp(ctx, game); // the countdown bar and the lit spinner lamp
   drawBanner(ctx, game);
   drawWobble(ctx, game);
   drawBonusLine(ctx, game);

@@ -1,27 +1,11 @@
 // crown.js — the fourth rung above CHAMPION: MIDWAY CROWN.
-// Completing the CHAMPION ladder — all three wizard jackpots, 150,000 +
-// 250,000 + 400,000 — crowns the player: a 20-second window where the
-// table itself changes. The R-I-N-G-S bank re-stands in gold, the FERRIS
-// WHEEL ramp pays a single CROWN JACKPOT of 750,000, and every POPCORN
-// POPPER pays 5x until the window closes. The crown belongs to the GAME,
-// not the ball: a drain cannot take it. When the last ball drains the
-// window PAUSES with its seconds left, and it resumes on the next ball's
-// serve — the player keeps the crown they earned instead of losing the
-// whole endgame to one bad bounce. It only ends when the 20 seconds run
-// out in play, or when a new game starts. One job: the CROWN state, its
-// start, its jackpot, its countdown, and its survival across the drain.
-// The ladder completion itself lives in champion.js; the ramp payout in
-// rails.js; the popper payout in collisions.js; the gold bank and the HUD
-// pill in features.js and hud.js.
 import { showBanner } from './modes.js';
 import { fmt } from './scoring.js';
 import { clearGrandCrown } from './grand-crown.js';
 import { sfx } from './audio.js';
 
-// The single crown jackpot, paid once per crown by the FERRIS WHEEL ramp.
 export const CROWN_JACKPOT = 750000;
 export const CROWN_DURATION_S = 20;
-// Poppers pay this many times their base value while the crown is live.
 export const CROWN_POPPER_MULT = 5;
 
 export function makeCrown() {
@@ -37,10 +21,6 @@ export function makeCrown() {
   };
 }
 
-// Open MIDWAY CROWN: the window starts, the bank re-stands in gold, and
-// the table calls it out. The banner names the crown stakes in one breath
-// — the ramp jackpot, the popper multiplier and the drain survival — so
-// the player reads them without opening the proof.
 export function startCrown(game) {
   const crown = game.crown;
   if (crown.active) return;
@@ -53,10 +33,6 @@ export function startCrown(game) {
   sfx.crown();
 }
 
-// Collect the crown jackpot: the FERRIS WHEEL ramp pays 750,000 once per
-// crown. Returns the value paid, or 0 when the mode is not live or the
-// jackpot is already spent — the window itself stays open, so the poppers
-// keep paying 5x until it closes.
 export function collectCrownJackpot(game) {
   const crown = game.crown;
   if (!crown.active || crown.paused || crown.jackpotPaid) return 0;

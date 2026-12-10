@@ -1,11 +1,10 @@
 // booths.js — the BOOTH TOUR: five booths in a row, each an aimed shot.
-// Lighting all five in one ball pays a growing tour bonus plus one GRAND
-// PRIZE ticket. One job: the tour state, the hit test, the payout, the draw.
 import { fmt, logScore, addPopup } from './scoring.js';
 import { earnTicket, showBanner } from './modes.js';
 import { lightFor } from './palette.js';
 import { drawFlash } from './effects.js';
 import { sfx } from './audio.js';
+import { startHurryUp } from './hurryup.js';
 
 export const BOOTH_HIT_VALUE = 1000;
 export const TOUR_BONUS_BASE = 25000;
@@ -13,8 +12,6 @@ export const BOOTH_W = 76;
 export const BOOTH_H = 60;
 export const BOOTH_HIT_R = 20;
 
-// The five booths, left to right along the midway row, just above the
-// RING TOSS bank. Facades are 76 wide so every name fits at 9px bold.
 export const BOOTH_DEFS = [
   { id: 'popcorn', name: 'POPCORN', color: '#e63946', x: 162, y: 713 },
   { id: 'ringtoss', name: 'RING TOSS', color: '#ff9f1c', x: 292, y: 713 },
@@ -43,8 +40,6 @@ export function boothById(tour, id) {
   return tour.booths.find((b) => b.id === id);
 }
 
-// A tour completes the moment the fifth booth lights. The bonus grows with
-// each tour: 25,000 the first time, 50,000 the second, and so on.
 export function completeTour(game, bonus) {
   const tour = game.tour;
   tour.toursCompleted += 1;
@@ -54,6 +49,7 @@ export function completeTour(game, bonus) {
   addPopup(game.scoring, 480, 690, `BOOTH TOUR +${fmt(bonus)}`);
   showBanner(game.modes, 'BOOTH TOUR COMPLETE!', 'All five booths lit — a GRAND PRIZE ticket earned!');
   earnTicket(game.modes);
+  startHurryUp(game); // the tour opens HURRY-UP: 18s, 200,000 cooling 10,000/s, banked on the spinner
   sfx.jackpot();
 }
 

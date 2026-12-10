@@ -1,21 +1,8 @@
 // candy.js — the CANDY CART's cycling prize lane. The cart was set
-// dressing; now it pays. A rollover lane runs through the cart, high on
-// the right mid-table above the coaster crossing: each pass through it
-// collects the currently-lit prize and advances the lamp — 10,000, then
-// 25,000, then 50,000, then the EXTRA BALL — and the cycle restarts. The
-// lamp above the cart always names the NEXT prize, so the gamble is a
-// calculation: ride the lane now for the small prize, or wait for the
-// ball to come back around when the big one is lit. The EXTRA BALL is
-// the top prize and the only way to earn a fourth ball: it pays once per
-// game, and once earned the cycle walks the three point prizes only.
-// Prizes pay FLAT, never multiplied — like the bounties, the cart is a
-// prize, not a farm — but a pass counts as an aimed hit, so the combo
-// ladder still credits the shot. One job: the ladder, the hit, the payout.
 import { fmt, logScore, addPopup, registerAimedHit } from './scoring.js';
 import { showBanner } from './modes.js';
 import { sfx } from './audio.js';
 
-// The cart's footprint on the table: the body spans x 748-834, y 578-612.
 export const CANDY_X = 791;
 export const CANDY_Y = 595;
 export const CANDY_R = 40;
@@ -37,7 +24,6 @@ export function makeCandyCart() {
   };
 }
 
-// The prize the lamp names: the cycle skips the EXTRA BALL once earned.
 export function nextCandyPrize(cart) {
   if (!cart) return CANDY_PRIZES[0];
   for (let i = 0; i < CANDY_PRIZES.length; i++) {
@@ -47,9 +33,6 @@ export function nextCandyPrize(cart) {
   return CANDY_PRIZES[0];
 }
 
-// A ball in the cart lane: collect the lit prize, once per entry. A ball
-// parked in the zone pays once, then the lane re-arms only after every
-// ball leaves it — the same arming rule as the jackpot lane.
 export function hitCandyCart(b, cart) {
   if (!cart || !cart.armed) return null;
   const dx = b.x - CANDY_X;
@@ -60,8 +43,6 @@ export function hitCandyCart(b, cart) {
   return nextCandyPrize(cart);
 }
 
-// Pay the collected prize: points flat, or the extra ball with its call.
-// The lamp advances either way, so the next pass names the next prize.
 export function collectCandyPrize(game, prize) {
   const cart = game.candy;
   if (!cart || !prize) return null;

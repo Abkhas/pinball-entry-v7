@@ -1,5 +1,4 @@
 // input.js — keyboard and mouse. Both must work: Z / Left flipper, / or Right
-// flipper, SPACE hold-and-release plunger, N nudge, P ticket-stub proof screen.
 export const KEY_LEFT = 'KeyZ';
 export const KEY_LEFT_ALT = 'ArrowLeft';
 export const KEY_RIGHT = 'Slash';
@@ -58,7 +57,6 @@ export function bindInput(input, canvas) {
     const p = toGame(e);
     input.mouseX = p.x;
     input.mouseY = p.y;
-    // Left half of the table = left flipper, right half = right flipper.
     if (p.y > 900) {
       if (p.x < 480) input.leftDown = true;
       else input.rightDown = true;

@@ -1,5 +1,4 @@
 // hud.js — the scoreboard, the lit inserts, the banners and the ticket-stub
-// proof screen. Big numbers, summed on screen, always agreeing with the table.
 import { GAME_W, GAME_H, HUD_H, PALETTE, HIGH_SCORES } from './constants.js';
 import { fmt } from './scoring.js';
 import { missionsDoneCount } from './modes.js';
@@ -11,13 +10,11 @@ import { ruleStackLine } from './spec.js';
 import { TOUR_BONUS_BASE } from './booths.js';
 import { fitFont } from './panels.js';
 import { bankClockStep } from './bank-timer.js';
+import { hurryUpPill } from './hurryup.js';
 import { SNAP_TIME } from './flippers.js';
 import { nextBounty, bountyPaidFor } from './bounty.js';
 
-// Three light levels everywhere: off / armed-ready / locked-complete, plus the
-// jackpot in a class of its own. Lit vs unlit differ in BOTH colour and brightness.
 function insertLamp(ctx, x, y, r, state, label) {
-  // state: 0 off, 1 armed, 2 locked
   ctx.save();
   if (state === 2) {
     ctx.fillStyle = '#fff3d6';
@@ -50,13 +47,11 @@ function insertLamp(ctx, x, y, r, state, label) {
 
 export function drawHud(ctx, game) {
   const { scoring, modes, ballSave, ballNumber } = game;
-  // Top band: maroon with gold trim.
   ctx.save();
   ctx.fillStyle = PALETTE.maroon;
   ctx.fillRect(0, 0, GAME_W, HUD_H);
   ctx.fillStyle = PALETTE.gold;
   ctx.fillRect(0, HUD_H - 4, GAME_W, 4);
-  // Title.
   ctx.fillStyle = PALETTE.gold;
   ctx.font = 'bold 26px sans-serif';
   ctx.textAlign = 'left';
@@ -65,7 +60,6 @@ export function drawHud(ctx, game) {
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText('THE CARNIVAL TABLE', 16, 50);
-  // Score, big and readable.
   ctx.fillStyle = '#fff3d6';
   ctx.font = 'bold 40px sans-serif';
   ctx.textAlign = 'center';
@@ -73,8 +67,6 @@ export function drawHud(ctx, game) {
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText('SCORE', 480, 64);
-  // Ball count. An EXTRA BALL banked from the CANDY CART extends the
-  // game: the total counts it, and the star names why there is a fourth.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#fff3d6';
   ctx.font = 'bold 20px sans-serif';
@@ -108,7 +100,6 @@ export function drawHud(ctx, game) {
     `TOUR ${game.tour.booths.filter((b) => b.lit).length}/5${game.tour.toursCompleted > 0 ? ` • DONE ${game.tour.toursCompleted}` : ''}`,
     640, 60,
   );
-  // Combo streak, under the multiplier.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 11px sans-serif';
@@ -128,6 +119,8 @@ export function drawHud(ctx, game) {
   const gc = game.grandCrown;
   const gcActive = gc && gc.active;
   const pillSegs = [];
+  const huPill = hurryUpPill(game.hurryup); // HURRY-UP outranks the bank clock: a live window is the live stake
+  if (huPill) pillSegs.push(huPill);
   if (gcActive) {
     const next = grandCrownNext(gc);
     pillSegs.push(next !== null
@@ -288,8 +281,9 @@ export function drawProofScreen(ctx, game) {
   ctx.font = 'bold 14px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`SCORE  •  BALL ${ballNumber}/${3 + (game.extraBalls || 0)}  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
-  // The breakdown: every line sums to the total. Thirteen lines now ride
-  // at 20px leading, so the ledger keeps the same height it had at twelve.
+  // The breakdown: every line sums to the total. Fourteen lines ride at
+  // 18px leading, so the ledger ends above the height it had at thirteen
+  // and the last chase row never meets the Press-P line.
   const lines = breakdownLines(game);
   ctx.textAlign = 'left';
   ctx.font = 'bold 20px sans-serif';
@@ -304,7 +298,7 @@ export function drawProofScreen(ctx, game) {
     ctx.textAlign = 'right';
     ctx.fillText(fmt(value), x + w - 40, ly);
     ctx.textAlign = 'left';
-    ly += 20;
+    ly += 18;
   }
   // Total line.
   ly += 6;
@@ -445,8 +439,9 @@ export function breakdownLines(game) {
   const skill = game.skill.earned;
   const candy = game.candy ? game.candy.earned : 0;
   const dunk = game.dunk ? game.dunk.earned : 0;
+  const hurry = game.hurryup ? game.hurryup.earned : 0;
   const bounty = game.bounty ? game.bounty.earned : 0;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -455,6 +450,7 @@ export function breakdownLines(game) {
     ['Skill-shot prizes', skill],
     ['Candy cart prizes', candy],
     ['Dunk tank prizes', dunk],
+    [game.hurryup && game.hurryup.banked ? `HURRY-UP — banked with ${game.hurryup.banked.secondsLeft}s left` : 'HURRY-UP prizes', hurry],
     ['Champion bounties', bounty],
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],
@@ -515,8 +511,9 @@ export function drawAttract(ctx, game) {
   ctx.fillText('Complete R-I-N-G-S a third time — CHAMPION wizard mode, jackpots up to 400,000.', 480, 662);
   ctx.fillText('Complete CHAMPION — MIDWAY CROWN: the FERRIS WHEEL pays 750,000 and poppers pay 5×.', 480, 686);
   ctx.fillText('Bank three CROWN JEWELS while the crown is lit — GRAND CROWN: jackpots up to 1,000,000.', 480, 710);
+  ctx.fillText('Complete the BOOTH TOUR — HURRY-UP: 18s, 200,000 cooling 10,000/s, bank it on the CAROUSEL spinner.', 480, 734);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 744);
+  ctx.fillText('Press ENTER or click to play', 480, 768);
   ctx.restore();
 }

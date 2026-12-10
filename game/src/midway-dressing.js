@@ -1,14 +1,4 @@
 // midway-dressing.js — the carnival set dressing that fills the mid-table:
-// string-light swags, pennant strings, a popcorn cart, a candy cart and a
-// dunk tank, and sawdust the crowd has walked on. One job: make the middle
-// of the table as dense as the edges, painted behind the ramps so nothing
-// here ever covers a target, a lane or a label. Every light is warm
-// gold/amber — the one palette.
-// The candy cart carries its own prize lamp above it: the pill names the
-// NEXT prize the cart lane pays, so the gamble reads from the top of the
-// table. The dunk tank carries its pill below it — the VERA card sits
-// above the tank — naming the NEXT dunk prize, with three hit lamps on
-// the tank's base showing the hits toward it.
 import { WARM_LIGHTS } from './palette.js';
 import { fmt } from './scoring.js';
 import { fitFont } from './panels.js';
@@ -17,8 +7,6 @@ import { nextDunkPrize, DUNK_HITS_TO_DUNK } from './dunk.js';
 
 const LIGHT_COLORS = WARM_LIGHTS;
 
-// A swag of midway string lights: a sagging wire with coloured bulbs;
-// `jackpotLit` turns them gold with double glow.
 function drawSwag(ctx, x0, y0, x1, y1, sag, t, jackpotLit) {
   ctx.save();
   ctx.strokeStyle = '#2e1a08';
@@ -46,7 +34,6 @@ function drawSwag(ctx, x0, y0, x1, y1, sag, t, jackpotLit) {
   ctx.restore();
 }
 
-// A popcorn cart: striped awning and body, popcorn over the rim, a sign.
 function drawPopcornCart(ctx, x, y) {
   ctx.save();
   const w = 86;
@@ -73,7 +60,6 @@ function drawPopcornCart(ctx, x, y) {
   ctx.arc(x + 14, y + 62, 6, 0, Math.PI * 2);
   ctx.arc(x + w - 14, y + 62, 6, 0, Math.PI * 2);
   ctx.fill();
-  // Sign band across the body.
   ctx.fillStyle = '#6d1a2d';
   ctx.fillRect(x, y + 34, w, 18);
   ctx.fillStyle = '#fff3d6';
@@ -83,7 +69,6 @@ function drawPopcornCart(ctx, x, y) {
   ctx.restore();
 }
 
-// A candy-floss cart: warm amber and cream, pink floss puffs on sticks.
 function drawCandyCart(ctx, x, y) {
   ctx.save();
   const w = 86;
@@ -117,7 +102,6 @@ function drawCandyCart(ctx, x, y) {
   ctx.arc(x + 14, y + 62, 6, 0, Math.PI * 2);
   ctx.arc(x + w - 14, y + 62, 6, 0, Math.PI * 2);
   ctx.fill();
-  // Sign band across the body.
   ctx.fillStyle = '#6d1a2d';
   ctx.fillRect(x, y + 34, w, 18);
   ctx.fillStyle = '#fff3d6';
@@ -127,7 +111,6 @@ function drawCandyCart(ctx, x, y) {
   ctx.restore();
 }
 
-// A string of triangular pennants hanging from a short diagonal line.
 function drawPennants(ctx, x0, y0, x1, y1) {
   ctx.save();
   ctx.strokeStyle = '#2e1a08';
@@ -155,12 +138,6 @@ function drawPennants(ctx, x0, y0, x1, y1) {
   ctx.restore();
 }
 
-// The CANDY CART's prize lamp: a pill above the cart naming the NEXT prize
-// the lane pays — 10,000, then 25,000, then 50,000, then the EXTRA BALL.
-// It sits where the top-right pennant string hung: the prize is the sign
-// now, clear of the BANK board to its left, the orbit lane to its right and
-// the swag below it. Gold-bordered, glowing when the top prize is lit or
-// a prize has just been collected.
 function drawCandyPrizePill(ctx, game) {
   const cart = game.candy;
   if (!cart) return;

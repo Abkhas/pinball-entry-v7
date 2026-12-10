@@ -1,12 +1,9 @@
 // lanes.js — the bottom of the table: the outlane dividers and inlane return
-// guides as wooden rails, the lane labels, the drain, and the plunger lane
-// with its power meter and skill-shot tiers. One job: the lanes and the drain.
 import { PALETTE, TABLE_RIGHT, LANE_DIVIDER_X } from './constants.js';
 import { SKILL_TIERS, tierForPower } from './skillshot.js';
 import { JACKPOT_LANE } from './grandmidway.js';
 import { drawFlash } from './effects.js';
 
-// Wooden rails with a gold pinstripe: outlane dividers and inlane guides.
 function drawRails(ctx) {
   ctx.save();
   ctx.strokeStyle = PALETTE.wood;
@@ -38,7 +35,6 @@ function drawRails(ctx) {
   ctx.restore();
 }
 
-// Outlane / inlane labels and the drain: the dark gap between the flippers.
 function drawDrain(ctx) {
   ctx.save();
   ctx.fillStyle = '#fff3d6';
@@ -62,11 +58,6 @@ function drawDrain(ctx) {
   ctx.restore();
 }
 
-// Plunger lane: dark lane with a gold frame, the skill-shot band at the top,
-// the spring, and the power meter while charging. The three coloured bands
-// on the meter are the skill-shot tiers (SOFT green, MEDIUM gold, FULL pink):
-// release inside a band and that tier pays. The spring follows the held
-// power, so a staged frame can show it compressed.
 function drawPlungerLane(ctx, game) {
   ctx.save();
   ctx.fillStyle = '#3a1c07';
@@ -95,7 +86,6 @@ function drawPlungerLane(ctx, game) {
   if (pl.charging) {
     ctx.fillStyle = '#2e1a08';
     ctx.fillRect(856, 1000, 48, 130);
-    // Tier bands on the meter: the power window each tier pays in.
     for (const t of SKILL_TIERS) {
       ctx.fillStyle = t.color;
       ctx.globalAlpha = 0.45;
@@ -118,12 +108,6 @@ function drawPlungerLane(ctx, game) {
   ctx.restore();
 }
 
-// GRAND MIDWAY JACKPOT lane: a lit insert in the left inlane, on the
-// ball's path down the guide toward the left flipper. Unlit it is a dim
-// gold ring with a dark star — the lane is there to be read even when it
-// is not paying. Lit it is near-white gold with a halo and a JACKPOT band,
-// so any screenshot shows whether the lane is live. While CHAMPION is
-// live the same ring pays the wizard ladder, so its band reads CHAMPION.
 function drawJackpotLane(ctx, game) {
   const gm = game.grandMidway;
   const championLive = game.champion && game.champion.active;
@@ -144,7 +128,6 @@ function drawJackpotLane(ctx, game) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('★', x, y + 1);
-  // Name band under the ring, clear of the ball's path along the guide.
   ctx.fillStyle = lit ? '#6d1a2d' : '#2e1a08';
   ctx.fillRect(x - 34, y + 24, 68, 14);
   ctx.strokeStyle = lit ? '#ffc93c' : '#8a6a3a';
@@ -157,7 +140,6 @@ function drawJackpotLane(ctx, game) {
   drawFlash(ctx, x, y, 18, gm.flash, '#ffd166');
 }
 
-// Paint the rails, the drain and the plunger lane, in that order.
 export function drawLanes(ctx, game) {
   drawRails(ctx);
   drawDrain(ctx);

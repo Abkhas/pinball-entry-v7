@@ -1,5 +1,4 @@
 // bumpers.js — the three POPCORN POPPERS. A hit flashes the ring, pops a score
-// popup, and kicks the ball away hard. Bumpers are seasoning, never the top scorer.
 import { POP_BUMPER_VALUE, POP_BUMPER_HITS } from './constants.js';
 
 export const POPPER_VALUE = POP_BUMPER_VALUE;
@@ -14,8 +13,6 @@ export function makePoppers() {
   ];
 }
 
-// Test a ball against a popper. On hit: kick, flash, count, score.
-// Returns the popper hit, or null.
 export function hitPopper(b, poppers, onHit) {
   for (const p of poppers) {
     const dx = b.x - p.x;
@@ -27,7 +24,6 @@ export function hitPopper(b, poppers, onHit) {
       const ny = dy / dist;
       b.x = p.x + nx * min;
       b.y = p.y + ny * min;
-      // Kick away from the popper centre, keeping some of the incoming speed.
       const vn = b.vx * nx + b.vy * ny;
       const kick = Math.max(POPPER_KICK, -vn * 1.4);
       b.vx = nx * kick + b.vx * 0.25;
@@ -45,7 +41,6 @@ export function tickPoppers(poppers) {
   for (const p of poppers) if (p.flash > 0) p.flash--;
 }
 
-// How many popper hits the game has seen (BALLOON POP mission reads this).
 export function totalPopperHits(poppers) {
   return poppers.reduce((s, p) => s + p.hits, 0);
 }

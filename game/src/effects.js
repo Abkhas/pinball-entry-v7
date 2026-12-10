@@ -1,15 +1,8 @@
 // effects.js — the feel layer: ball shadow, motion trail and hit flashes.
-// One job: the transient visual feedback that makes a still frame read as
-// motion. Table art lives in table-art.js, the pieces in pieces.js.
 import { PALETTE } from './constants.js';
 
 export const TRAIL_SEGMENTS = 5;
 
-// The motion trail: five warm ghosts fading along the ball's curved path,
-// newest first, bright enough to read as speed in a still frame — wider
-// gaps between them mean a faster ball. A hero ball trails fatter ghosts.
-// `variant` 0 trails filled gold ghosts; any other variant trails gold
-// rings, so two balls in multiball never merge into one smear.
 export function drawTrail(ctx, ball, variant = 0) {
   if (ball.trail.length < 2) return;
   const count = Math.min(TRAIL_SEGMENTS, ball.trail.length - 1);
@@ -38,8 +31,6 @@ export function drawTrail(ctx, ball, variant = 0) {
   }
 }
 
-// A flash ring expanding off a bumper or target that was just hit. `life`
-// counts down from 8; nothing draws once it reaches 0.
 export function drawFlash(ctx, x, y, r, life, color) {
   if (life <= 0) return;
   ctx.save();

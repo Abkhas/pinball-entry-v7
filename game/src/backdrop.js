@@ -1,15 +1,10 @@
 // backdrop.js — the world the table sits in: night sky, sawdust playfield,
-// speckles, the vignette that deepens toward the bottom, warm pools of light
-// where the midway lamps spill, striped awnings over the top corners, and the
-// string lights around the dome. One job: the background. The ramps, the
-// features, the lanes and the set dressing paint over it.
 import { GAME_W, GAME_H, HUD_H, PALETTE, TABLE_LEFT, TABLE_RIGHT } from './constants.js';
 import { WARM_LIGHTS } from './palette.js';
 import { drawSkyline } from './skyline.js';
 
 const LIGHT_COLORS = WARM_LIGHTS;
 
-// Deterministic speckle field for the sawdust (same every run).
 function seededSpeckles(n, seed) {
   let s = seed;
   const out = [];
@@ -21,7 +16,6 @@ function seededSpeckles(n, seed) {
 }
 const SPECKLES = seededSpeckles(260, 1234567);
 
-// Warm pools of light spilling onto the sawdust where the midway lamps hang.
 function drawLightPools(ctx) {
   ctx.save();
   const pools = [
@@ -51,7 +45,6 @@ function drawAwning(ctx, x, y, w, h, c1, c2) {
   ctx.restore();
 }
 
-// String lights along the top dome, alternating colours, gently pulsing.
 function drawStringLights(ctx, t) {
   for (let i = 0; i <= 24; i++) {
     const a = Math.PI + (Math.PI * i) / 24;
@@ -71,15 +64,11 @@ function drawStringLights(ctx, t) {
   }
 }
 
-// Paint the whole background: sky, sawdust, speckles, vignette, light pools,
-// corner awnings and dome lights. Everything else paints over this.
 export function drawBackdrop(ctx, t) {
   ctx.fillStyle = PALETTE.sky;
   ctx.fillRect(0, 0, GAME_W, GAME_H);
   ctx.fillStyle = PALETTE.sawdust;
   ctx.fillRect(TABLE_LEFT, 100, TABLE_RIGHT - TABLE_LEFT, 1080);
-  // The midway skyline behind everything: tent peaks, a distant wheel,
-  // bokeh and corner light spill — the depth layer.
   drawSkyline(ctx, t);
   ctx.fillStyle = 'rgba(90, 50, 10, 0.25)';
   for (const s of SPECKLES) {
@@ -87,7 +76,6 @@ export function drawBackdrop(ctx, t) {
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Darker sawdust vignette toward the bottom.
   const vg = ctx.createLinearGradient(0, 100, 0, 1180);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
   vg.addColorStop(1, 'rgba(60,20,0,0.28)');

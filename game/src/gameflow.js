@@ -1,7 +1,4 @@
 // gameflow.js — the life of a ball: serve it, start the game, end the ball
-// with its bonus countdown, and move to the next ball or game over. One job:
-// the ball lifecycle. The conductor calls these at the right moments; the
-// drain module reports the drain, the bonus module counts the bonus down.
 import { BALLS_PER_GAME, LANE_DIVIDER_X, TICKET_VALUE } from './constants.js';
 import { makeBall, stepBall, pushTrail } from './physics.js';
 import { collideBall } from './collisions.js';
@@ -19,6 +16,7 @@ import { clearCrown, resumeCrown } from './crown.js';
 import { resetGrandCrown } from './grand-crown.js';
 import { makeCandyCart } from './candy.js';
 import { makeDunkTank } from './dunk.js';
+import { makeHurryUp } from './hurryup.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -32,8 +30,6 @@ export const SEARCH_KICK_Y = 260;
 export const WEDGE_KICK_X = 320;
 export const WEDGE_KICK_Y = -420;
 
-// Put a fresh ball on the plunger and arm the ENCORE save. A crown kept
-// across the drain resumes here, with the seconds it had left.
 export function serveBall(game, announce) {
   const b = makeBall(PLUNGER_X, PLUNGER_REST_Y);
   game.balls = [b];
@@ -56,6 +52,7 @@ export function startGame(game, announce) {
   resetBooths(game.tour);
   game.candy = makeCandyCart(); // a new game restarts the prize lamp at 10,000
   game.dunk = makeDunkTank(); // a new game seats the clown dry, the ladder at 25,000
+  game.hurryup = makeHurryUp(); // a new game closes any HURRY-UP window
   game.extraBalls = 0;
   game.skill.earned = 0;
   resetSkillTiers(game.skill);

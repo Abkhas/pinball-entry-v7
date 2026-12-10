@@ -1,7 +1,4 @@
 // ramps.js — the two named ramps and the ferris wheel that anchors the dome.
-// The FERRIS WHEEL orbit coils around the top dome with lit chevrons; the
-// ROLLER COASTER track dives across the mid-table on trestles. One job: the
-// ramps and the wheel. The rail physics lives in rails.js.
 import { FERRIS_WHEEL_CX, FERRIS_WHEEL_CY, FERRIS_WHEEL_R } from './table.js';
 import { WARM_LIGHTS } from './palette.js';
 import { championCurrent, championNext } from './champion.js';
@@ -11,8 +8,6 @@ import { fmt } from './scoring.js';
 
 const LIGHT_COLORS = WARM_LIGHTS;
 
-// The ferris wheel: night-sky disc, glowing rim, turning spokes and cabins,
-// and the jackpot light in the hub. Gold when the jackpot is lit, red when not.
 function drawFerrisWheel(ctx, t, jackpotLit) {
   const cx = FERRIS_WHEEL_CX;
   const cy = FERRIS_WHEEL_CY;
@@ -33,7 +28,6 @@ function drawFerrisWheel(ctx, t, jackpotLit) {
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.stroke();
   ctx.shadowBlur = 0;
-  // Spokes and cabins: the wheel turns as you score.
   const cabins = 8;
   for (let i = 0; i < cabins; i++) {
     const a = (t * 0.12) + (i * Math.PI * 2) / cabins;
@@ -53,7 +47,6 @@ function drawFerrisWheel(ctx, t, jackpotLit) {
     ctx.fill();
     ctx.shadowBlur = 0;
   }
-  // Hub: the jackpot light.
   ctx.fillStyle = jackpotLit ? '#fff3d6' : '#6d1a2d';
   ctx.strokeStyle = '#ffd166';
   ctx.lineWidth = 3;
@@ -71,14 +64,10 @@ function drawFerrisWheel(ctx, t, jackpotLit) {
   ctx.restore();
 }
 
-// Paint the wheel and both ramps, with their lit labels and values.
 export function drawRamps(ctx, game, t) {
   const { table, modes } = game;
-  // The hub lights for a lit jackpot — the GRAND PRIZE one, or the
-  // CHAMPION ladder while the wizard window is live.
   drawFerrisWheel(ctx, t, modes.jackpotLit || (game.champion && game.champion.active));
 
-  // Orbit lane: the FERRIS WHEEL ramp, a lit rail with chevrons.
   ctx.save();
   ctx.strokeStyle = modes.jackpotLit ? '#ffd166' : '#ffb703';
   ctx.lineWidth = 5;
@@ -114,9 +103,6 @@ export function drawRamps(ctx, game, t) {
   ctx.fillText('FERRIS WHEEL', 480, 122);
   ctx.font = 'bold 12px sans-serif';
   ctx.fillStyle = modes.jackpotLit ? '#ffd166' : '#ffdf8a';
-  // While GRAND CROWN is live the ramp pays the grand ladder, so its label
-  // names the current rung and the next one — the ladder on the table. While
-  // CHAMPION is live it pays the wizard ladder instead.
   const gc = game.grandCrown;
   const gcLabel = gc && gc.active
     ? (grandCrownNext(gc) !== null

@@ -1,8 +1,4 @@
 // controls.js — what the player's hands do. Keyboard and pointer input,
-// translated into game actions: start, flipper keys are read live by the
-// conductor, but the discrete actions live here — start the game, toggle the
-// ticket-stub proof screen, nudge the table, charge and release the plunger,
-// click to start. One job: input events in, game actions out.
 import { HUD_H } from './constants.js';
 import { startGame, freshGameInto } from './gameflow.js';
 import { nudge, clearTilt } from './ballsave.js';
@@ -12,9 +8,6 @@ import { startCharge, releasePlunger } from './plunger.js';
 import { KEY_PLUNGER, KEY_NUDGE, KEY_PROOF, KEY_START } from './input.js';
 import { sfx, unlockAudio } from './audio.js';
 
-// Wire the input object's callbacks to the game. `announce` writes the
-// screen-reader status line. The conductor keeps reading the held flipper
-// keys itself every tick.
 export function bindControls(game, input, announce) {
   input.onKey = (code, down) => {
     unlockAudio();
@@ -56,7 +49,6 @@ export function bindControls(game, input, announce) {
     unlockAudio();
     if (game.phase === 'attract') { startGame(game, announce); return; }
     if (game.phase === 'gameover') { startGame(game, announce); return; }
-    // Ticket-stub button: top-right of the HUD.
     if (x > 860 && y < HUD_H) { game.showProof = !game.showProof; }
   };
 }

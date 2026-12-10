@@ -1,8 +1,4 @@
 // features.js — the things the ball hits: duck rollovers, popcorn poppers,
-// the R-I-N-G-S ring-toss bank and the CAROUSEL spinner. One job: draw the
-// playfield features and their lit states. The hit tests live in
-// collisions.js, targets.js, bumpers.js and spinner.js; the slingshots live
-// in slingshots.js, the booth tour in booths.js.
 import { PALETTE } from './constants.js';
 import { lightFor } from './palette.js';
 import { drawFlash } from './effects.js';
@@ -19,13 +15,6 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// Duck rollovers: lit ducks glow near-white with a gold halo; unlit ducks
-// are dark desaturated wood with a dim letter. Lit vs unlit differ in BOTH
-// colour and brightness, and the step is big enough to read at thumbnail.
-// The payoff pill hung under the lamps, between the two lower poppers,
-// names the pond, lights each letter in turn and prints the price of all
-// three — so the D lamp beside the VERA card reads as a progression with
-// a payoff, not a lone lamp: D·U·C all lit pays the pond 5,000.
 function drawRollovers(ctx, rollovers) {
   for (const r of rollovers) {
     const level = lightFor(r.lit ? 2 : 0);
@@ -60,7 +49,6 @@ function drawDuckPondPill(ctx, rollovers) {
   ctx.roundRect(x, y, w, h, 9);
   ctx.fill();
   ctx.stroke();
-  // Name, the three letters each in its own lit state, then the payoff.
   const segs = [
     { text: 'DUCK POND ', color: '#fff3d6' },
     ...rollovers.map((r, i) => ({

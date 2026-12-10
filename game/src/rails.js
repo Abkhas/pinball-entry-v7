@@ -1,9 +1,4 @@
 // rails.js — the two ramps as rails. A fast ball at a ramp entry is captured
-// onto the ramp's path, rides it to the exit, and leaves with the tangent's
-// speed. One job: ramp capture, the ride, and the payout at the end. The
-// FERRIS WHEEL ramp is where the jackpot lives; the ROLLER COASTER raises
-// the multiplier. The lane-exit kick at the top of the plunger lane also
-// lives here: it is the lane's geometry, not a collision.
 import { LANE_DIVIDER_X } from './constants.js';
 import { pathPointAt, pathTangentAt, ORBIT_ENTRY_SPEED, COASTER_ENTRY_SPEED } from './table.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore, raiseMultiplier } from './scoring.js';
@@ -18,13 +13,6 @@ export const FERRIS_EXIT_SPEED = 950;
 export const COASTER_EXIT_SPEED = 850;
 export const RAIL_LIFT_PX = 14;
 
-// A fast ball at a ramp mouth is captured onto the path. The orbit takes a
-// low-left ball moving up fast; the coaster takes a left-entry ball moving
-// right and up. The jewel rail takes a low-left ball moving up AND to the
-// right fast — the rightward speed is what tells it apart from a ball
-// hugging the left wall up into the FERRIS WHEEL orbit — so it is checked
-// first: an aimed up-right shot rides the jewel rail, a straight wall shot
-// rides the orbit.
 export function tryCaptureRail(game, b) {
   if (b.rail) return;
   if (b.x > JEWEL_ENTRY.x0 && b.x < JEWEL_ENTRY.x1 && b.y > JEWEL_ENTRY.y0 && b.y < JEWEL_ENTRY.y1
@@ -51,10 +39,6 @@ function pathLength(path) {
   return len;
 }
 
-// Advance a ball along its captured rail. At the end it leaves with the
-// tangent's speed plus a downward kick, and the ramp pays out. The jewel
-// rail ends at the vault instead: the ball drops out of the vault's chute
-// back onto the table.
 export function updateRail(game, b, dt) {
   const rail = b.rail;
   const len = pathLength(rail.path);
@@ -85,10 +69,6 @@ export function updateRail(game, b, dt) {
   b.shadowLift = RAIL_LIFT_PX;
 }
 
-// The payout at the end of a ramp. The ferris ramp pays 5,000 and the
-// coaster ramp pays its climbing value; both feed the carousel mission and
-// the ticket meter. The ferris ramp also pays a lit jackpot;
-// the coaster ramp also raises the multiplier.
 export function onRampComplete(game, which, b) {
   const sc = game.scoring;
   game.stats.rampHits += 1;
@@ -96,13 +76,6 @@ export function onRampComplete(game, which, b) {
     game.stats.ferrisHits += 1;
     award(sc, b.x, b.y, 5000, 'FERRIS WHEEL');
     progressMission(game.modes, 'carousel', 1);
-    // The jackpot lives on the FERRIS WHEEL ramp: a lit jackpot pays 5x here.
-    // While GRAND CROWN is live the ramp pays the grand ladder instead — the
-    // biggest window on the table pays first. While MIDWAY CROWN is live the
-    // ramp pays the crown jackpot instead: 750,000, once per crown, and the
-    // window stays open after it is paid. While CHAMPION is live the ramp
-    // pays the wizard ladder instead — the GRAND PRIZE jackpot stays lit
-    // underneath for after the window closes.
     if (game.grandCrown.active) {
       const jp = collectGrandCrownJackpot(game);
       if (jp > 0) {

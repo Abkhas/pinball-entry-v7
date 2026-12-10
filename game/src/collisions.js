@@ -1,8 +1,4 @@
 // collisions.js — every hit test for one ball, in one place. Walls, posts,
-// flippers, the carousel spinner, popcorn poppers, the ring-toss bank, duck
-// rollovers and the slingshots. One job: decide what the ball touched and
-// pay out for it. The conductor calls collideBall once per physics sub-step
-// (via stepBall); the ramp rails live in rails.js, the drain in drain.js.
 import { collideSegment, collideCircle, collideFlipper } from './physics.js';
 import { hitPopper, tickPoppers, totalPopperHits } from './bumpers.js';
 import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount, resetRollovers, BANK_BONUS } from './targets.js';
@@ -16,6 +12,7 @@ import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { hitCandyCart, collectCandyPrize, tickCandyCart } from './candy.js';
 import { hitDunkTank, collectDunkHit, collectDunkPrize, tickDunkTank } from './dunk.js';
 import { collideSpinner } from './spinner.js';
+import { tryBankHurryUp } from './hurryup.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
 import { progressMission, earnTicket } from './modes.js';
 import { sfx } from './audio.js';
@@ -24,19 +21,14 @@ export const SLING_KICK_X = 620;
 export const SLING_KICK_Y = 420;
 export const SLING_COOLDOWN_S = 0.3;
 
-// One ball against everything on the table. The callbacks inside pay out
-// score, advance missions and play sounds — a hit is cause and effect in the
-// same frame, never a silent bounce.
 export function collideBall(game, b) {
   const g = game;
   for (const w of g.table.walls) collideSegment(b, w[0], w[1], w[2], w[3]);
   for (const p of g.table.posts) collideCircle(b, p.x, p.y, p.r);
   collideFlipper(b, g.flippers.left);
   collideFlipper(b, g.flippers.right);
-  collideSpinner(b, g.spinner);
+  if (collideSpinner(b, g.spinner)) tryBankHurryUp(g); // a spinner strike banks a live HURRY-UP at its decaying value
 
-  // Popcorn poppers: a hit flashes the ring and feeds the balloon mission.
-  // While MIDWAY CROWN is live every popper pays 5x its base value.
   hitPopper(b, g.poppers, (p, value) => {
     const crowned = g.crown.active;
     award(g.scoring, p.x, p.y - 40, crowned ? value * CROWN_POPPER_MULT : value, crowned ? 'CROWN ×5' : '');
@@ -45,8 +37,6 @@ export function collideBall(game, b) {
     sfx.bumper();
   });
 
-  // Drop targets: a hit drops the letter and feeds the ring-toss mission.
-  // All six down lights the bank and pays the bank bonus.
   hitDropTarget(b, g.bank, (t, value) => {
     award(g.scoring, t.x + 31, t.y - 10, value, t.letter);
     progressMission(g.modes, 'ringtoss', 1);
@@ -56,10 +46,6 @@ export function collideBall(game, b) {
       g.bank.completions += 1;
       g.scoring.score += BANK_BONUS;
       logScore('BANK_BONUS', BANK_BONUS, g.scoring.score);
-      // The first completion teaches the second rung: once more in this
-      // ball starts GRAND MIDWAY. The popup is the teaching, the banner
-      // is the payoff when the second completion lands. A third completion
-      // in the same ball lights CHAMPION, the wizard mode above it.
       addPopup(g.scoring, 480, 760, g.bank.completions === 1
         ? `BANK BONUS +${fmt(BANK_BONUS)} — ONCE MORE FOR GRAND MIDWAY!`
         : g.bank.completions === 3

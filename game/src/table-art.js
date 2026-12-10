@@ -1,7 +1,4 @@
 // table-art.js — the table picture, assembled. The backdrop paints first,
-// then the midway dressing, the ramps and wheel, the features, and the lanes
-// — each in its own file, named for the job it does. One job here: compose
-// the picture in paint order, and own the ticket booth on the apron.
 import { PALETTE } from './constants.js';
 import { drawBackdrop } from './backdrop.js';
 import { drawMidwayDressing } from './midway-dressing.js';
@@ -21,7 +18,6 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// Ticket booth on the apron + the controls printed on the frame.
 function drawTicketBooth(ctx) {
   ctx.save();
   ctx.fillStyle = PALETTE.maroon;
@@ -52,11 +48,7 @@ export function drawTable(ctx, game, t) {
   drawRamps(ctx, game, t);
   drawFeatures(ctx, game);
   drawLanes(ctx, game);
-  // The skill lanes live inside the plunger lane, so they paint after the
-  // lane itself — otherwise the lane's dark fill covers the lamps.
   drawSkillLanes(ctx, game.skill);
-  // The foreground paints last: crowd, bottom light spill and front rail
-  // sit in front of the lowest playfield elements, the third depth layer.
   drawForeground(ctx, game);
   drawTicketBooth(ctx);
 }

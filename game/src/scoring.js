@@ -1,17 +1,10 @@
 // scoring.js — score, multiplier ladder, combo chain, ticket meter and the
-// floating score popups. Every award is earned by an aimed shot: the value is
-// printed where the shot happened, and the multiplier is a streak you can lose.
-// The multiplier ladder climbs on consecutive aimed hits (x2 -> x3 at 3 hits,
-// x4 at 6, x5 at 10) and steps DOWN on a whiff — a ball that reaches the
-// flippers without hitting anything — or on a drain. It never decays on a
-// timer the player cannot see.
 import { MULTIPLIER_MAX } from './constants.js';
 
 export const COMBO_WINDOW_S = 4;
 export const POPUP_LIFE_S = 1.1;
 export const COMBO_STEP_HITS = [3, 6, 10]; // combo hits that raise x3, x4, x5
 
-// Every score event, for the playtest log: {cause, value, total}.
 export const SCORE_LOG = [];
 export function logScore(cause, value, total) {
   SCORE_LOG.push({ cause, value, total });
@@ -34,8 +27,6 @@ export function fmt(n) {
   return Math.floor(n).toLocaleString('en-US');
 }
 
-// One aimed hit lands: the streak grows, and the multiplier steps up at
-// the ladder rungs. Never steps DOWN here — only a whiff or a drain does.
 export function registerAimedHit(sc) {
   sc.combo += 1;
   sc.comboTimer = COMBO_WINDOW_S;
@@ -46,9 +37,6 @@ export function registerAimedHit(sc) {
   sc.multiplier = Math.max(sc.multiplier, rung);
 }
 
-// Award points: value times the multiplier, plus a combo bonus for quick chains.
-// The combo bonus is capped: a ball bouncing on one feature must never be able
-// to farm the ladder.
 export function award(sc, x, y, base, label) {
   const comboBonus = Math.min(2500, sc.combo > 1 ? (sc.combo - 1) * 250 : 0);
   const value = base * sc.multiplier + comboBonus;

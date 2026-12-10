@@ -1,15 +1,8 @@
 // skyline.js — the background depth layer: the midway skyline behind the
-// playfield art. A row of tent peaks and a distant ferris-wheel silhouette
-// along the top of the table, warm string-light bokeh drifting over the
-// sawdust, and light spilling in from the top corners. One job: depth.
-// Everything here paints behind the dressing, the ramps and the features,
-// so no silhouette ever covers a target, a lane or a label. Bokeh stays
-// inside the one warm palette — gold and amber only, never a competing hue.
 import { WARM_LIGHTS } from './palette.js';
 
 const BOKEH_COLORS = WARM_LIGHTS;
 
-// Deterministic bokeh field (same every run): soft glowing dots over the table.
 function seededBokeh(n, seed) {
   let s = seed;
   const out = [];
@@ -27,9 +20,6 @@ function seededBokeh(n, seed) {
 }
 const BOKEH = seededBokeh(26, 987654);
 
-// Tent peaks: dark midway tents in a row along the top of the table,
-// their striped flags catching the light. Painted faint, behind the dome —
-// deep teal silhouettes, the dark ground showing through.
 function drawTentPeaks(ctx) {
   ctx.save();
   ctx.fillStyle = 'rgba(13, 27, 42, 0.75)';
@@ -44,7 +34,6 @@ function drawTentPeaks(ctx) {
     ctx.lineTo(x + w / 2, y);
     ctx.closePath();
     ctx.fill();
-    // Flag on the peak.
     ctx.fillStyle = '#ffc93c';
     ctx.fillRect(x - 1, y - 74, 2, 16);
     ctx.beginPath();
@@ -58,9 +47,6 @@ function drawTentPeaks(ctx) {
   ctx.restore();
 }
 
-// A distant ferris wheel silhouette in the top-right corner of the sky,
-// smaller and dimmer than the table's own wheel — the midway goes on past
-// this table.
 function drawDistantWheel(ctx, t) {
   ctx.save();
   const cx = 836;
@@ -85,8 +71,6 @@ function drawDistantWheel(ctx, t) {
   ctx.restore();
 }
 
-// Warm light spilling in from the top corners, over the skyline and under
-// everything else — the midway lamps outside the frame.
 function drawLightSpill(ctx) {
   ctx.save();
   for (const [x0, x1] of [[48, 260], [912, 700]]) {
@@ -105,8 +89,6 @@ function drawLightSpill(ctx) {
   ctx.restore();
 }
 
-// Paint the whole background depth layer: tents, the distant wheel, the
-// bokeh over the sawdust, and the corner light spill.
 export function drawSkyline(ctx, t) {
   drawTentPeaks(ctx);
   drawDistantWheel(ctx, t);

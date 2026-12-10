@@ -1,6 +1,4 @@
 // spinner.js — the CAROUSEL spinner: a spinning carousel horse on a pivot.
-// A ball strike spins it up and gains a kick; each full turn pays. The spin is
-// physical: the bar is a rotating segment the ball collides with.
 import { SPINNER_VALUE } from './constants.js';
 import { addPopup, fmt, logScore } from './scoring.js';
 import { progressMission } from './modes.js';
@@ -21,7 +19,6 @@ export function makeSpinner() {
   };
 }
 
-// Rotating-segment collision: push the ball out and add the bar's surface speed.
 export function collideSpinner(b, sp) {
   const tipX = sp.x + Math.cos(sp.angle) * SPINNER_HALF_LEN;
   const tipY = sp.y + Math.sin(sp.angle) * SPINNER_HALF_LEN;
@@ -50,7 +47,6 @@ export function collideSpinner(b, sp) {
     b.vx -= 1.5 * vn * nx;
     b.vy -= 1.5 * vn * ny;
   }
-  // The strike spins the carousel up, in the direction of the hit.
   const tangential = (b.vx * -ry + b.vy * rx) / Math.max(Math.hypot(rx, ry), 1);
   sp.spin += Math.max(-9, Math.min(9, tangential * 0.02));
   sp.flash = 6;
@@ -71,9 +67,6 @@ export function tickSpinner(sp, dt, onTurn) {
   if (sp.flash > 0) sp.flash--;
 }
 
-// One tick of the carousel with its payout: each full turn pays 100 times
-// the multiplier, feeds the strength mission, and pops the score where the
-// carousel sits. The conductor calls this once per tick.
 export function tickSpinnerPaid(game, dt) {
   tickSpinner(game.spinner, dt, (turns) => {
     const value = turns * 100 * game.scoring.multiplier;

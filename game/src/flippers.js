@@ -1,5 +1,4 @@
 // flippers.js — the two main flippers. A snap is a fast up-stroke with a slower
-// return, and the ball is struck by a swept capsule, never teleported.
 import { BALL_RADIUS } from './constants.js';
 
 export const FLIPPER_LENGTH = 96;
@@ -13,7 +12,6 @@ const D2R = Math.PI / 180;
 
 export class Flipper {
   constructor(side) {
-    // side: 'left' pivot on the left, tip pointing right; 'right' mirrored.
     this.side = side;
     this.px = side === 'left' ? 336 : 624;
     this.py = 1128;
@@ -34,7 +32,6 @@ export class Flipper {
     };
   }
 
-  // snap(): start the fast up-stroke. Called on key/click down.
   snap() {
     this.held = true;
     this.snapFlash = 6;
@@ -58,7 +55,6 @@ export class Flipper {
     if (this.snapFlash > 0) this.snapFlash--;
   }
 
-  // Is the ball cradled on this flipper (resting near the base, slow)?
   cradles(ball) {
     if (!this.held) return false;
     const d = Math.hypot(ball.x - this.px, ball.y - this.py);
