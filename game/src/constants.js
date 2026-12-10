@@ -37,6 +37,7 @@ export const SPINNER_VALUE = 100;
 export const SLING_VALUE = 100;
 export const SKILL_SHOT_VALUE = 25000;
 export const TICKET_VALUE = 15000; // what one banked ticket is worth on the stub
+export const FULL_HOUSE_ENCORE_VALUE = 25000; // what the room pays when the crowd fills to 48/48
 export const MULTIPLIER_MAX = 5;
 export const BALLS_PER_GAME = 3;
 export const MULTIBALL_BALLS = 3;

@@ -289,15 +289,17 @@ export function stageProof(game) {
 // in gold, FERRIS WHEEL pays the 750,000 crown jackpot, poppers pay 5×.
 // The crown was earned on ball 2 and KEPT ACROSS THE DRAIN into ball 3, so
 // the HUD pill and the banner both name the drain survival. Three CROWN
-// JEWELS banked under the crown opened GRAND CROWN: the first grand rung
-// (500,000) is paid, the next pays 750,000, and the first ball rides the
+// JEWELS banked under the crown opened GRAND CROWN: the full house paid
+// its 25,000 encore as the window opened, the first grand rung (500,000)
+// is paid, the next pays 750,000, and the first ball rides the
 // CROWN JEWEL rail into the vault with all three sockets lit. Score is
-// 2,280,000 — 980,000 of play + 800,000 CHAMPION + 500,000 GRAND CROWN rung 1.
+// 2,305,000 — 980,000 of play + 25,000 FULL HOUSE ENCORE + 800,000
+// CHAMPION + 500,000 GRAND CROWN rung 1.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
   game.frozenT = 4.4;
-  game.scoring.score = 2280000; // 980,000 of play + 800,000 CHAMPION + 500,000 GRAND CROWN rung 1
+  game.scoring.score = 2305000; // 980,000 play + 25,000 FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 rung 1
   game.ballNumber = 3;
   game.scoring.multiplier = 5;
   game.scoring.combo = 6;
@@ -343,8 +345,8 @@ export function stageGrandPrize(game) {
   game.shotLog = [
     { name: 'CROWN JEWEL', value: 750000 },
     { name: 'CHAMPION', value: 400000 },
+    { name: 'FULL HOUSE ENCORE', value: 25000 },
     { name: 'GRAND CROWN', value: 500000 },
-    { name: 'JACKPOT LANE', value: 100000 },
   ];
   game.crowdExtra = 2; // the fullest crowd — the midway is watching the crown
   game.table.rollovers.forEach((r) => { r.lit = true; });

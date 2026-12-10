@@ -1,19 +1,14 @@
 // midway-dressing.js — the carnival set dressing that fills the mid-table:
-// string-light swags draped across the middle, pennant strings flanking the
-// coaster hump, a popcorn cart and a candy cart against the walls, and
+// string-light swags, pennant strings, a popcorn cart and a candy cart, and
 // sawdust the crowd has walked on. One job: make the middle of the table as
-// dense as the edges. Painted behind the ramps and targets, so nothing here
-// ever covers a target, a lane or a label. Every light is warm gold/amber —
-// the one palette. The crowd lives in foreground.js, in front of the lowest
-// playfield elements; the carts sit clear of the coaster ramp so no sign
-// ever reads clipped.
+// dense as the edges, painted behind the ramps so nothing here ever covers
+// a target, a lane or a label. Every light is warm gold/amber — the one palette.
 import { WARM_LIGHTS } from './palette.js';
 
 const LIGHT_COLORS = WARM_LIGHTS;
 
-// A swag of midway string lights: a sagging wire with coloured bulbs.
-// `jackpotLit` turns the bulbs gold and doubles their glow — the lights
-// change with the game, so cover and multiball read differently.
+// A swag of midway string lights: a sagging wire with coloured bulbs;
+// `jackpotLit` turns them gold with double glow.
 function drawSwag(ctx, x0, y0, x1, y1, sag, t, jackpotLit) {
   ctx.save();
   ctx.strokeStyle = '#2e1a08';
@@ -41,8 +36,7 @@ function drawSwag(ctx, x0, y0, x1, y1, sag, t, jackpotLit) {
   ctx.restore();
 }
 
-// A popcorn cart tucked against the wall: striped awning, striped body,
-// popcorn spilling over the rim, and a sign.
+// A popcorn cart: striped awning and body, popcorn over the rim, a sign.
 function drawPopcornCart(ctx, x, y) {
   ctx.save();
   const w = 86;
@@ -58,7 +52,6 @@ function drawPopcornCart(ctx, x, y) {
     ctx.fillRect(x - 4 + i * ((w + 8) / 5), y, (w + 8) / 5, 16);
   }
   ctx.strokeRect(x - 4, y, w + 8, 16);
-  // Popcorn mounds over the rim.
   ctx.fillStyle = '#fff3d6';
   for (let i = 0; i < 5; i++) {
     ctx.beginPath();
@@ -70,7 +63,7 @@ function drawPopcornCart(ctx, x, y) {
   ctx.arc(x + 14, y + 62, 6, 0, Math.PI * 2);
   ctx.arc(x + w - 14, y + 62, 6, 0, Math.PI * 2);
   ctx.fill();
-  // Sign band: dark maroon across the body so the name reads on the stripes.
+  // Sign band across the body.
   ctx.fillStyle = '#6d1a2d';
   ctx.fillRect(x, y + 34, w, 18);
   ctx.fillStyle = '#fff3d6';
@@ -96,7 +89,6 @@ function drawCandyCart(ctx, x, y) {
     ctx.fillRect(x - 4 + i * ((w + 8) / 5), y, (w + 8) / 5, 16);
   }
   ctx.strokeRect(x - 4, y, w + 8, 16);
-  // Pink floss puffs on sticks above the rim.
   for (let i = 0; i < 3; i++) {
     const px = x + 16 + i * 27;
     ctx.strokeStyle = '#7a4a22';
@@ -115,7 +107,7 @@ function drawCandyCart(ctx, x, y) {
   ctx.arc(x + 14, y + 62, 6, 0, Math.PI * 2);
   ctx.arc(x + w - 14, y + 62, 6, 0, Math.PI * 2);
   ctx.fill();
-  // Sign band: dark maroon across the body so the name reads on the stripes.
+  // Sign band across the body.
   ctx.fillStyle = '#6d1a2d';
   ctx.fillRect(x, y + 34, w, 18);
   ctx.fillStyle = '#fff3d6';
@@ -155,12 +147,9 @@ function drawPennants(ctx, x0, y0, x1, y1) {
 
 // Paint all the mid-table dressing, in one call, behind the ramps. The
 // candy cart sits at y 556, above the coaster ramp's crossing, so its CANDY
-// sign reads whole; the right swag and pennants ride above it too. The
-// middle swag rides at 688, clear of the BOOTH TOUR title at 704. Round 16
-// fills the lower mid-table too: a swag and a pennant string flank the
-// CAROUSEL on each side, so no stretch beside the spinner sits dark —
-// every swag stops short of the TICKET STARS, so no bulb ever covers a
-// star or its TICKET band.
+// sign reads whole; the middle swag rides at 688, clear of the BOOTH TOUR
+// title at 704; every swag stops short of the TICKET STARS, so no bulb
+// ever covers a star or its TICKET band.
 export function drawMidwayDressing(ctx, game, t) {
   const jackpotLit = game.modes.jackpotLit;
   drawSwag(ctx, 120, 600, 300, 640, 34, t, jackpotLit);
@@ -174,10 +163,9 @@ export function drawMidwayDressing(ctx, game, t) {
   drawPennants(ctx, 720, 760, 840, 700);
   drawPennants(ctx, 300, 862, 420, 880);
   drawPennants(ctx, 540, 880, 660, 862);
-  // Round 17: the right inlane gets the same low dressing the left inlane
-  // got from its JACKPOT insert — a pennant string low in the channel, so
-  // the mirror side of the slingshot triangle is not bare sawdust. No lamp,
-  // no label here: the JACKPOT lane is the left lane only.
+  // The right inlane gets the same low dressing the left inlane got from
+  // its JACKPOT insert — a pennant string low in the channel. No lamp, no
+  // label: the JACKPOT lane is the left lane only.
   drawPennants(ctx, 700, 1000, 800, 955);
   drawSawdustClumps(ctx);
   drawLightBeams(ctx, t);

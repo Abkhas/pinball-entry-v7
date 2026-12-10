@@ -108,7 +108,11 @@
 // raises it 5,000, to a 50,000 cap, resetting on a drain — and the table
 // prints the climb under the arch, the next ride's pay beside the one
 // after it, so the ramp reads 10,000, then 15,000, then 20,000 across the
-// shots. Static files only: game/index.html
+// shots. Round 37 polishes the r36 head itself: a FULL HOUSE is now a
+// payoff, not just a label — the crowd meter names the FULL HOUSE ENCORE
+// and its 25,000 on every shot, and the third CROWN JEWEL filling the
+// house to 48/48 pays it flat as GRAND CROWN opens, the crowd all in
+// party hats under confetti, the receipt strip logging it. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

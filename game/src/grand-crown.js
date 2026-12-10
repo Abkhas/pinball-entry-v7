@@ -13,7 +13,8 @@
 // the lane hit in collisions.js; the HUD pill in hud.js.
 import { showBanner } from './modes.js';
 import { JACKPOT_LANE } from './grandmidway.js';
-import { fmt } from './scoring.js';
+import { fmt, logScore } from './scoring.js';
+import { FULL_HOUSE_ENCORE_VALUE } from './constants.js';
 import { sfx } from './audio.js';
 
 // The escalating ladder: first, second and final grand jackpots.
@@ -53,6 +54,11 @@ export function grandCrownNext(gc) {
 // Open GRAND CROWN: the window starts, the ladder resets to its first
 // rung, and the table calls it out. A second start while the mode is live
 // does nothing — the jewels keep counting, the window does not restart.
+// The opening also pays the FULL HOUSE ENCORE once: the third jewel fills
+// the house (crowd rank 2 from the jewels plus the live crown is 48/48),
+// so the room erupts for a flat 25,000 — no multiplier, no combo, the same
+// flat-pay shape as the DUCK POND payoff — printed on the crowd meter line
+// and logged on the receipt strip. A later re-opening pays it again.
 export function startGrandCrown(game) {
   const gc = game.grandCrown;
   if (gc.active) return;
@@ -63,6 +69,8 @@ export function startGrandCrown(game) {
   gc.flash = 8;
   showBanner(game.modes, 'GRAND CROWN — SUPER-WIZARD MODE!', 'Three grand jackpots: 500,000 → 750,000 → 1,000,000 — jewel rail, FERRIS WHEEL and JACKPOT lane pay!');
   sfx.grandCrown();
+  game.scoring.score += FULL_HOUSE_ENCORE_VALUE;
+  logScore('FULL_HOUSE_ENCORE', FULL_HOUSE_ENCORE_VALUE, game.scoring.score);
 }
 
 // Collect one ladder rung: pay the current value and climb to the next
