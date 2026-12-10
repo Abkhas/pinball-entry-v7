@@ -85,8 +85,9 @@ export function updateRail(game, b, dt) {
   b.shadowLift = RAIL_LIFT_PX;
 }
 
-// The payout at the end of a ramp. Both ramps pay 5,000, feed the carousel
-// mission and the ticket meter. The ferris ramp also pays a lit jackpot;
+// The payout at the end of a ramp. The ferris ramp pays 5,000 and the
+// coaster ramp pays its climbing value; both feed the carousel mission and
+// the ticket meter. The ferris ramp also pays a lit jackpot;
 // the coaster ramp also raises the multiplier.
 export function onRampComplete(game, which, b) {
   const sc = game.scoring;
@@ -164,7 +165,12 @@ export function onRampComplete(game, which, b) {
     sfx.ramp();
   } else {
     game.stats.coasterHits += 1;
-    award(sc, b.x, b.y, 5000, 'ROLLER COASTER');
+    // The coaster is the table's climbing ramp: each ride pays the ramp's
+    // current value and raises it 5,000, to a 50,000 cap — a ride that pays
+    // late pays more than one that pays early, and a drain resets the climb.
+    const ramp = game.coasterRamp || 5000;
+    award(sc, b.x, b.y, ramp, 'ROLLER COASTER');
+    game.coasterRamp = Math.min(ramp + 5000, 50000);
     progressMission(game.modes, 'carousel', 1);
     if (raiseMultiplier(sc)) {
       addPopup(sc, b.x, b.y - 30, `MULTIPLIER x${sc.multiplier}!`);

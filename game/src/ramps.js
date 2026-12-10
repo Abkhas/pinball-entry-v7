@@ -73,7 +73,7 @@ function drawFerrisWheel(ctx, t, jackpotLit) {
 
 // Paint the wheel and both ramps, with their lit labels and values.
 export function drawRamps(ctx, game, t) {
-  const { table, modes, scoring } = game;
+  const { table, modes } = game;
   // The hub lights for a lit jackpot — the GRAND PRIZE one, or the
   // CHAMPION ladder while the wizard window is live.
   drawFerrisWheel(ctx, t, modes.jackpotLit || (game.champion && game.champion.active));
@@ -158,14 +158,24 @@ export function drawRamps(ctx, game, t) {
     ctx.stroke();
   }
   // The ramp's name and value ride one line under the arch, clear of the
-  // BANK board above and the booth-tour tracker below it. A mode banner
+  // BANK board above and the booth-tour tracker below it. The coaster is
+  // the table's climbing ramp: the line prints the next ride's pay beside
+  // the one after it, so the value reads as a climb shot to shot, and at
+  // the 50,000 cap it names the cap instead of a next step. A mode banner
   // covers this line while it is up, so the label hides rather than
   // peeking out from behind the banner's edges.
   if (!game.modes.banner) {
     ctx.fillStyle = '#fff3d6';
     ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`ROLLER COASTER — RAMP 5,000  •  MULTIPLIER x${scoring.multiplier}`, 480, 684);
+    const cur = game.coasterRamp || 5000;
+    const nxt = Math.min(cur + 5000, 50000);
+    ctx.fillText(
+      cur >= 50000
+        ? 'ROLLER COASTER — JACKPOT RAMP 50,000 • MAX'
+        : `ROLLER COASTER — JACKPOT RAMP ${fmt(cur)} → NEXT ${fmt(nxt)}`,
+      480, 684,
+    );
   }
   ctx.restore();
 }

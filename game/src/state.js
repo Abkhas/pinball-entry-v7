@@ -64,6 +64,7 @@ export function makeGame() {
     tour: makeBoothTour(),
     skill: makeSkillShot(),
     bankTimer: makeBankTimer(), // the priced clock on BANK-or-RIDE
+    coasterRamp: 5000, // next coaster ride's base pay; +5,000 a ride, reset on drain
     shotLog: [], // the last shots with what each paid, for the receipt strip
     crowdExtra: 0, // extra crowd figures this shot — the crowd grows
     aimGuide: null, // staged shot only: {x0, y0, x1, y1} faint aim line
@@ -134,6 +135,7 @@ export function stageCover(game) {
   game.bankTimer.leftS = 49; // the hot pot: bank in 49s or it cools to x1
   game.bankTimer.hot = true;
   game.bankTimer.lastTickets = 2;
+  game.coasterRamp = 10000; // the last ride paid at 5,000 — the ramp has climbed
   game.shotLog = [
     { name: 'FERRIS WHEEL', value: 15000 },
     { name: 'COASTER', value: 15000 },
@@ -194,6 +196,7 @@ export function stageAim(game) {
   game.bankTimer.leftS = 37; // the hot pot, ticking down from the last ticket
   game.bankTimer.hot = true;
   game.bankTimer.lastTickets = 2;
+  game.coasterRamp = 15000; // a ride paid at 10,000 since the cover — the ramp climbs on
   game.shotLog = [
     { name: 'RING TOSS', value: 3000 },
     { name: 'DUCK POND', value: 1500 },
@@ -265,6 +268,7 @@ export function stageProof(game) {
   game.bankTimer.leftS = 0; // the pot is spent; the proof carries the numbers now
   game.bankTimer.hot = false;
   game.bankTimer.lastTickets = 2;
+  game.coasterRamp = 20000; // a ride paid at 15,000 since the aim shot
   game.shotLog = [
     { name: 'MISSION PRIZE', value: 25000 },
     { name: 'TOUR BONUS', value: 25000 },
@@ -335,6 +339,7 @@ export function stageGrandPrize(game) {
   game.bankTimer.leftS = 0; // the tickets were spent on the crown — no pot left to cool
   game.bankTimer.hot = false;
   game.bankTimer.lastTickets = 3;
+  game.coasterRamp = 25000; // a ride paid at 20,000 on the way to the crown
   game.shotLog = [
     { name: 'CROWN JEWEL', value: 750000 },
     { name: 'CHAMPION', value: 400000 },

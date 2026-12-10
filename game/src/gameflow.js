@@ -87,6 +87,7 @@ export function nextBallOrGameOver(game, announce) {
   resetStars(game.stars);
   resetBooths(game.tour);
   resetSkillTiers(game.skill);
+  game.coasterRamp = 5000; // a new ball starts the ramp climb at the bottom
   serveBall(game, announce);
 }
 

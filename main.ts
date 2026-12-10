@@ -102,7 +102,13 @@
 // payoff pill under the lamps — D·U·C each lit in turn, all three lit
 // paying 5,000 — so the D lamp beside the VERA card reads as a progression
 // with a price; and a full house (CROWD 48/48) names FULL HOUSE on the
-// meter line itself, bar full and glowing, while GRAND CROWN is live. Static files only: game/index.html
+// meter line itself, bar full and glowing, while GRAND CROWN is live.
+// Round 36 polishes the r35 head itself: the ROLLER COASTER ramp stops
+// paying a flat 5,000 — every ride pays the ramp's climbing value and
+// raises it 5,000, to a 50,000 cap, resetting on a drain — and the table
+// prints the climb under the arch, the next ride's pay beside the one
+// after it, so the ramp reads 10,000, then 15,000, then 20,000 across the
+// shots. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,
