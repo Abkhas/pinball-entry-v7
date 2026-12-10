@@ -279,7 +279,8 @@ export function drawProofScreen(ctx, game) {
   ctx.font = 'bold 14px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`SCORE  •  BALL ${ballNumber}/${3 + (game.extraBalls || 0)}  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
-  // The breakdown: every line sums to the total.
+  // The breakdown: every line sums to the total. Thirteen lines now ride
+  // at 20px leading, so the ledger keeps the same height it had at twelve.
   const lines = breakdownLines(game);
   ctx.textAlign = 'left';
   ctx.font = 'bold 20px sans-serif';
@@ -294,7 +295,7 @@ export function drawProofScreen(ctx, game) {
     ctx.textAlign = 'right';
     ctx.fillText(fmt(value), x + w - 40, ly);
     ctx.textAlign = 'left';
-    ly += 22;
+    ly += 20;
   }
   // Total line.
   ly += 6;
@@ -431,8 +432,9 @@ export function breakdownLines(game) {
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
   const candy = game.candy ? game.candy.earned : 0;
+  const dunk = game.dunk ? game.dunk.earned : 0;
   const bounty = game.bounty ? game.bounty.earned : 0;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -440,6 +442,7 @@ export function breakdownLines(game) {
     ['Booth tour bonuses', tour],
     ['Skill-shot prizes', skill],
     ['Candy cart prizes', candy],
+    ['Dunk tank prizes', dunk],
     ['Champion bounties', bounty],
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],

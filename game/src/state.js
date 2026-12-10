@@ -23,6 +23,7 @@ import { makeSkillShot } from './skillshot.js';
 import { makeBankTimer } from './bank-timer.js';
 import { makeBounty } from './bounty.js';
 import { makeCandyCart } from './candy.js';
+import { makeDunkTank } from './dunk.js';
 
 export function makeStats() {
   return {
@@ -68,6 +69,7 @@ export function makeGame() {
     bankTimer: makeBankTimer(), // the priced clock on BANK-or-RIDE
     bounty: makeBounty(), // VERA'S BOUNTY: beating a high-score row pays, once per row
     candy: makeCandyCart(), // CANDY CART: the cycling prize lane, 10,000 -> 25,000 -> 50,000 -> EXTRA BALL
+    dunk: makeDunkTank(), // DUNK TANK: three hits dunk the clown, 25,000 -> 50,000 -> 100,000 -> 250,000
     extraBalls: 0, // extra balls banked from the cart, played after ball 3
     coasterRamp: 5000, // next coaster ride's base pay; +5,000 a ride, reset on drain
     shotLog: [], // the last shots with what each paid, for the receipt strip
@@ -145,6 +147,7 @@ export function stageCover(game) {
   game.coasterRamp = 10000; // the last ride paid at 5,000 — the ramp has climbed
   game.candy.index = 1; // the cart paid 10,000 — the lamp names 25,000 next
   game.candy.earned = 10000;
+  game.dunk.hits = 1; // one hit on the dunk button — the clown wobbles, two hits from the first dunk
   game.shotLog = [
     { name: 'FERRIS WHEEL', value: 15000 },
     { name: 'COASTER', value: 15000 },
@@ -208,6 +211,7 @@ export function stageAim(game) {
   game.coasterRamp = 15000; // a ride paid at 10,000 since the cover — the ramp climbs on
   game.candy.index = 2; // the cart paid 10,000, then 25,000 — the lamp names 50,000 next
   game.candy.earned = 35000;
+  game.dunk.hits = 2; // two hits on the dunk button — one more dunks the clown for 25,000
   game.shotLog = [
     { name: 'RING TOSS', value: 3000 },
     { name: 'DUCK POND', value: 1500 },
@@ -243,8 +247,8 @@ export function stageAim(game) {
 // Shot 3 — PROOF SCREEN. The ticket stub: 520,000 with the arithmetic on screen.
 // The ladder's third rung: all three CROWN JEWELS banked (3/3) and the jackpot
 // lit, 5 of 6 missions done. The proof ledger below must sum exactly —
-// 520,000 = 285,000 play + 125,000 missions + 30,000 tickets + 25,000 tour
-// + 20,000 skill + 35,000 candy cart.
+// 520,000 = 260,000 play + 125,000 missions + 30,000 tickets + 25,000 tour
+// + 20,000 skill + 35,000 candy cart + 25,000 dunk tank.
 export function stageProof(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -266,8 +270,8 @@ export function stageProof(game) {
   setMission(game, 'carousel', 2, false);
   // One booth tour completed (25,000), the second already 3/5 lit, and two
   // skill tiers paid (SOFT 5,000, MEDIUM 15,000): the proof ledger below
-  // must sum exactly — 520,000 = 285,000 play + 125,000 missions + 30,000
-  // tickets + 25,000 tour + 20,000 skill + 35,000 candy cart.
+  // must sum exactly — 520,000 = 260,000 play + 125,000 missions + 30,000
+  // tickets + 25,000 tour + 20,000 skill + 35,000 candy cart + 25,000 dunk tank.
   game.tour.toursCompleted = 1;
   game.tour.tourBonusEarned = 25000;
   // The second tour is 3/5 lit, so the dimmed background behind the stub
@@ -282,11 +286,14 @@ export function stageProof(game) {
   game.coasterRamp = 20000; // a ride paid at 15,000 since the aim shot
   game.candy.index = 2; // the cart paid 10,000, then 25,000 — the proof carries its line
   game.candy.earned = 35000;
+  game.dunk.dunks = 1; // the first dunk paid 25,000 — the pill names 50,000 next, the seat reset
+  game.dunk.earned = 25000;
+  game.dunk.index = 1;
   game.shotLog = [
     { name: 'MISSION PRIZE', value: 25000 },
     { name: 'TOUR BONUS', value: 25000 },
     { name: 'SKILL PRIZES', value: 20000 },
-    { name: 'TICKET LADDER', value: 15000 },
+    { name: 'DUNK TANK', value: 25000 },
   ];
   game.crowdExtra = 2;
   game.stats.longestBallS = 42.3;
@@ -311,14 +318,14 @@ export function stageProof(game) {
 // The CANDY CART paid all three point prizes (85,000) and the EXTRA BALL
 // is banked — the HUD reads BALL 3/3 ★EXTRA and the lamp names 10,000,
 // the cycle restarted.
-// Score is 2,390,000 — 480,000 of play + 500,000 bounties + 25,000
+// Score is 2,390,000 — 405,000 of play + 500,000 bounties + 25,000
 // FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 GRAND CROWN + 85,000
-// CANDY CART.
+// CANDY CART + 75,000 DUNK TANK.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
   game.frozenT = 4.4;
-  game.scoring.score = 2390000; // 480,000 play + 500,000 bounties + 25,000 FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 GRAND CROWN + 85,000 CANDY CART
+  game.scoring.score = 2390000; // 405,000 play + 500,000 bounties + 25,000 FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 GRAND CROWN + 85,000 CANDY CART + 75,000 DUNK TANK
   game.ballNumber = 3;
   game.scoring.multiplier = 5;
   game.scoring.combo = 6;
@@ -364,12 +371,16 @@ export function stageGrandPrize(game) {
   game.candy.index = 0; // the cart paid 10,000, 25,000 and 50,000, then the EXTRA BALL — the cycle restarted
   game.candy.earned = 85000;
   game.candy.extraBallEarned = true;
+  game.dunk.dunks = 2; // two dunks paid 25,000 + 50,000 — one hit toward the 100,000 rung
+  game.dunk.earned = 75000;
+  game.dunk.index = 2;
+  game.dunk.hits = 1;
   game.extraBalls = 1; // the top prize is banked — a fourth ball waits after ball 3
   game.bounty.paid = [true, true, true, true, true]; // the whole card beaten — ADA, PIP, MAX, ZOE, VERA
   game.bounty.earned = 500000; // every bounty paid: 25,000 + 50,000 + 75,000 + 100,000 + 250,000
   game.shotLog = [
     { name: 'CHAMPION', value: 400000 },
-    { name: 'CANDY CART', value: 50000 },
+    { name: 'DUNK TANK', value: 50000 },
     { name: 'VERA BEATEN', value: 250000 },
     { name: 'GRAND CROWN', value: 500000 },
   ];

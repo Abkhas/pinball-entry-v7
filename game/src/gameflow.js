@@ -17,6 +17,7 @@ import { resetBooths, lightNextBooth, completeTour } from './booths.js';
 import { clearCrown, resumeCrown } from './crown.js';
 import { resetGrandCrown } from './grand-crown.js';
 import { makeCandyCart } from './candy.js';
+import { makeDunkTank } from './dunk.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -53,6 +54,7 @@ export function startGame(game, announce) {
   game.tour.tourBonusEarned = 0;
   resetBooths(game.tour);
   game.candy = makeCandyCart(); // a new game restarts the prize lamp at 10,000
+  game.dunk = makeDunkTank(); // a new game seats the clown dry, the ladder at 25,000
   game.extraBalls = 0;
   game.skill.earned = 0;
   resetSkillTiers(game.skill);

@@ -6,7 +6,7 @@
 // CROWN call and a crown jackpot fanfare, a CROWN JEWEL chime, a GRAND CROWN
 // call and a grand jackpot fanfare, an ENCORE save chime, a nudge thud, a
 // tilt buzz, a jackpot fanfare and a GRAND MIDWAY jackpot fanfare, a candy
-// cart chime and an extra-ball fanfare.
+// cart chime and an extra-ball fanfare, a dunk-button thunk and a dunk fanfare.
 // Nothing on the table scores in silence.
 export const AUDIO_ENABLED = true;
 
@@ -106,6 +106,15 @@ export const sfx = {
   // The CANDY CART pays the EXTRA BALL: a four-note rising fanfare, a
   // step above the cart's own chime — the top prize sounds like the top.
   candyExtra() { arp([1046, 1318, 1568, 2093], 70, 0.18, 'triangle', 0.14); },
+  // A DUNK TANK button hit: a dull wooden thunk, lower than a target
+  // tick — the seat wobbles, the clown does not fall yet.
+  dunkHit() { tone(160, 0.09, 'square', 0.12, 90); },
+  // The clown takes the plunge: a falling slide into the water, then a
+  // bright three-note fanfare — the dunk pays, and it sounds like a prize.
+  dunk() {
+    tone(600, 0.3, 'sine', 0.12, 120);
+    setTimeout(() => arp([880, 1175, 1568], 70, 0.16, 'triangle', 0.13), 220);
+  },
   jackpot() {
     arp([523, 659, 784, 1046], 90, 0.22, 'triangle', 0.14);
   },

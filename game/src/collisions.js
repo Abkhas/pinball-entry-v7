@@ -14,6 +14,7 @@ import { bankJewel } from './crown-jewel.js';
 import { CROWN_POPPER_MULT } from './crown.js';
 import { hitBooth, completeTour, tickBooths } from './booths.js';
 import { hitCandyCart, collectCandyPrize, tickCandyCart } from './candy.js';
+import { hitDunkTank, collectDunkHit, collectDunkPrize, tickDunkTank } from './dunk.js';
 import { collideSpinner } from './spinner.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
 import { progressMission, earnTicket } from './modes.js';
@@ -126,6 +127,16 @@ export function collideBall(game, b) {
   const candyPrize = hitCandyCart(b, g.candy);
   if (candyPrize) collectCandyPrize(g, candyPrize);
 
+  // DUNK TANK: a hit on the button wobbles the clown's seat — three hits
+  // dunk the clown and pay the next ladder rung: 25,000, then 50,000,
+  // then 100,000, then 250,000, then the ladder restarts. The pill under
+  // the tank always names the next dunk prize.
+  const dunkRes = hitDunkTank(b, g.dunk);
+  if (dunkRes) {
+    if (dunkRes.dunk) collectDunkPrize(g, dunkRes.prize);
+    else collectDunkHit(g, dunkRes);
+  }
+
   // GRAND MIDWAY JACKPOT lane: a ball rolling through the lit left inlane
   // pays the jackpot and ends the mode — the balls already live keep
   // playing. The lane only pays while it is lit, so a dead lane is just
@@ -196,6 +207,7 @@ export function tickCollisionFx(game, dt) {
   tickPoppers(game.poppers);
   tickBooths(game.tour);
   tickCandyCart(game);
+  tickDunkTank(game);
   for (const s of game.table.slings) {
     if (s.flash > 0) s.flash--;
     if (s.cooldown > 0) s.cooldown -= dt;

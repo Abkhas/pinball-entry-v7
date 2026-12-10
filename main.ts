@@ -131,7 +131,17 @@
 // the next prize, the proof stub carries its own candy-cart line, the rule
 // stack names the cart's top prize, and the HUD counts the banked extra
 // ball — BALL 3/4 ★EXTRA on the grand-prize shot, where the cart has paid
-// all three point prizes (85,000) and the extra ball waits. Static files only: game/index.html
+// all three point prizes (85,000) and the extra ball waits. Round 40
+// polishes the r39 head itself: the DUNK TANK stops being dressing and pays —
+// a glass water tank low on the left mid-table, under the VERA card, with a
+// clown on a hinged seat and a red target button on its front — and three hits
+// on the button dunk the clown and pay the next rung of the ladder: 25,000,
+// then 50,000, then 100,000, then the 250,000 top prize, then the ladder
+// restarts; the pill below the tank always names the next dunk prize, three
+// lamps on the tank's base show the hits toward it, and the clown leans
+// further toward the water with every hit; the proof stub carries its own
+// dunk-tank line, the rule stack names the three-hit ladder, and the receipt
+// strip logs the dunk. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,
