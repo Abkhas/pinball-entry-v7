@@ -95,7 +95,14 @@
 // the receipt strip and the proof; the staged balls draw hero-big with a
 // gold ring, unmissable on every shot; the proof's background tour reads
 // 3/5 with one done, matching the stub; and the apron crowd meter counts
-// the room from 12 to 48 as the run climbs. Static files only: game/index.html
+// the room from 12 to 48 as the run climbs. Round 35 polishes the r34
+// head itself: the proof stub carries its own booth-tour band — BOOTH TOUR
+// 3/5, the next tour paying 50,000, one tour done — the same state the
+// dimmed table behind the stub shows; the DUCK POND rollovers gain their
+// payoff pill under the lamps — D·U·C each lit in turn, all three lit
+// paying 5,000 — so the D lamp beside the VERA card reads as a progression
+// with a price; and a full house (CROWD 48/48) names FULL HOUSE on the
+// meter line itself, bar full and glowing, while GRAND CROWN is live. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

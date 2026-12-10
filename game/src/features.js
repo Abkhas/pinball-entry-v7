@@ -22,6 +22,10 @@ function roundRect(ctx, x, y, w, h, r) {
 // Duck rollovers: lit ducks glow near-white with a gold halo; unlit ducks
 // are dark desaturated wood with a dim letter. Lit vs unlit differ in BOTH
 // colour and brightness, and the step is big enough to read at thumbnail.
+// The payoff pill hung under the lamps, between the two lower poppers,
+// names the pond, lights each letter in turn and prints the price of all
+// three — so the D lamp beside the VERA card reads as a progression with
+// a payoff, not a lone lamp: D·U·C all lit pays the pond 5,000.
 function drawRollovers(ctx, rollovers) {
   for (const r of rollovers) {
     const level = lightFor(r.lit ? 2 : 0);
@@ -43,6 +47,45 @@ function drawRollovers(ctx, rollovers) {
     ctx.restore();
     drawFlash(ctx, r.x, r.y, r.r, r.flash, '#ffd166');
   }
+  drawDuckPondPill(ctx, rollovers);
+}
+
+function drawDuckPondPill(ctx, rollovers) {
+  const x = 410, y = 486, w = 160, h = 18;
+  ctx.save();
+  ctx.fillStyle = '#6d1a2d';
+  ctx.strokeStyle = PALETTE.gold;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 9);
+  ctx.fill();
+  ctx.stroke();
+  // Name, the three letters each in its own lit state, then the payoff.
+  const segs = [
+    { text: 'DUCK POND ', color: '#fff3d6' },
+    ...rollovers.map((r, i) => ({
+      text: r.letter + (i < 2 ? '·' : ' '),
+      color: r.lit ? '#ffd166' : '#8a7a8a',
+    })),
+    { text: '= +5,000', color: '#ffd166' },
+  ];
+  let size = 12;
+  ctx.font = `bold ${size}px sans-serif`;
+  let total = segs.reduce((s, g) => s + ctx.measureText(g.text).width, 0);
+  while (size > 10 && total > w - 8) {
+    size -= 1;
+    ctx.font = `bold ${size}px sans-serif`;
+    total = segs.reduce((s, g) => s + ctx.measureText(g.text).width, 0);
+  }
+  let cx = 480 - total / 2;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (const g of segs) {
+    ctx.fillStyle = g.color;
+    ctx.fillText(g.text, cx, y + h / 2 + 1);
+    cx += ctx.measureText(g.text).width;
+  }
+  ctx.restore();
 }
 
 // POPCORN POPPERS: fat bumpers with lit rims. A fresh hit flashes pink.

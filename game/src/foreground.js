@@ -72,19 +72,24 @@ function drawBottomSpill(ctx) {
 // the run climbs — 12 on the cover, 48 under the crown, a full house when
 // GRAND CROWN is live — with the room's mood beside it and a bar filling
 // to the full house. The count is read from the run itself (the crowd
-// figures plus the crown), never typed per shot.
+// figures plus the crown), never typed per shot. A full house is a named
+// payoff state on the meter line itself — FULL HOUSE beside the 48/48,
+// with the bar full and glowing — so the room's peak reads without
+// covering the drain label above it.
 function drawCrowdMeter(ctx, game) {
   const extra = (game && game.crowdExtra) || 0;
   const crown = game && game.grandCrown && game.grandCrown.active;
   const n = 12 + extra * 12 + (crown ? 12 : 0);
   const mood = n >= 48 ? 'ON THEIR FEET!' : n >= 36 ? 'ROARING' : n >= 24 ? 'CHEERING' : 'GATHERING';
+  const full = n >= 48;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText(`CROWD ${n}/48 — ${mood}`, 480, 1252);
+  ctx.fillText(full ? `CROWD ${n}/48 — ${mood} ★ FULL HOUSE ★` : `CROWD ${n}/48 — ${mood}`, 480, 1252);
   ctx.fillStyle = 'rgba(255, 201, 60, 0.25)';
   ctx.fillRect(380, 1258, 200, 5);
+  if (full) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10; }
   ctx.fillStyle = '#ffc93c';
   ctx.fillRect(380, 1258, (200 * n) / 48, 5);
   ctx.restore();

@@ -8,6 +8,7 @@ import { championCurrent, championNext } from './champion.js';
 import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { CROWN_JACKPOT } from './crown.js';
 import { ruleStackLine } from './spec.js';
+import { TOUR_BONUS_BASE } from './booths.js';
 import { fitFont } from './panels.js';
 import { SNAP_TIME } from './flippers.js';
 
@@ -307,8 +308,25 @@ export function drawProofScreen(ctx, game) {
   ctx.textAlign = 'right';
   ctx.fillText(fmt(scoring.score), x + w - 40, ly);
   ctx.textAlign = 'center';
+  // The booth tour, on the stub itself: the lit count, the next tour's
+  // bonus and the tours done — the same state the dimmed table behind the
+  // stub shows, so the proof never leaves the tour to the background.
+  ly += 30;
+  const tourLit = game.tour.booths.filter((b) => b.lit).length;
+  const tourNext = TOUR_BONUS_BASE * (game.tour.toursCompleted + 1);
+  const tourLine = `BOOTH TOUR ${tourLit}/5 — NEXT +${fmt(tourNext)} • ${game.tour.toursCompleted} TOUR${game.tour.toursCompleted === 1 ? '' : 'S'} DONE`;
+  ctx.fillStyle = '#6d1a2d';
+  ctx.strokeStyle = PALETTE.gold;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x + 40, ly - 17, w - 80, 24, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffd166';
+  fitFont(ctx, tourLine, 15, w - 100);
+  ctx.fillText(tourLine, 480, ly);
   // Multiplier ladder x2 -> x5, current marked.
-  ly += 34;
+  ly += 30;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText('MULTIPLIER LADDER', 480, ly);
@@ -325,7 +343,7 @@ export function drawProofScreen(ctx, game) {
     ctx.fillText(`x${m}`, bx, ly + 6);
   }
   // Missions with names.
-  ly += 48;
+  ly += 40;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`MISSIONS ${missionsDoneCount(modes)}/6`, 480, ly);
@@ -346,7 +364,7 @@ export function drawProofScreen(ctx, game) {
     `LONGEST BALL ${stats.longestBallS.toFixed(1)}s   •   BALLS SAVED ${stats.ballsSaved}   •   BEST COMBO x${stats.bestCombo}${game.crown && game.crown.keptAcrossDrain > 0 ? `   •   CROWN KEPT ×${game.crown.keptAcrossDrain}` : ''}`,
     480, ly,
   );
-  ly += 24;
+  ly += 20;
   ctx.font = 'bold 13px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(
@@ -354,13 +372,13 @@ export function drawProofScreen(ctx, game) {
     480, ly,
   );
   // The rule stack, repeated on the proof: each rung's trigger and payoff.
-  ly += 24;
+  ly += 20;
   ctx.fillStyle = '#6d1a2d';
   fitFont(ctx, ruleStackLine(), 12, 620);
   ctx.fillText(ruleStackLine(), 480, ly);
   // High-score table: the whole top six, no rank skipped — the chase
   // reads complete even when the score sits below the top five.
-  ly += 30;
+  ly += 26;
   const full = [...HIGH_SCORES, { name: 'YOU', score: scoring.score, you: true }]
     .sort((a, b) => b.score - a.score);
   const rank = full.findIndex((r) => r.you) + 1;
@@ -381,7 +399,7 @@ export function drawProofScreen(ctx, game) {
     ctx.fillText(`${trueRank}. ${row.name}`, 300, ly);
     ctx.textAlign = 'right';
     ctx.fillText(fmt(row.score), 660, ly);
-    ly += 24;
+    ly += 22;
   });
   ctx.textAlign = 'center';
   ctx.font = '13px sans-serif';
