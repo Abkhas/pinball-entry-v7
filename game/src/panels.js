@@ -10,6 +10,7 @@ import { fmt, SCORE_LOG } from './scoring.js';
 import { bankPotMult } from './bank-timer.js';
 import { GRAND_CROWN_LADDER, grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { ruleStackLine } from './spec.js';
+import { bountyPaidFor, nextBounty } from './bounty.js';
 
 // Shrink a font until the text fits the width; never below 9px.
 export function fitFont(ctx, text, size, maxW, weight = 'bold') {
@@ -46,9 +47,11 @@ function chaseRows(game) {
 // RINGMASTER VERA — the crown-jewel guardian — with a face, and the chase
 // table under her name. She holds #1 at 1,050,000. The card sits on the
 // left mid-table, clear of the jewel rail, the rollovers and the poppers,
-// so no booth, ramp or sign hides behind it.
+// so no booth, ramp or sign hides behind it. A beaten row earns its star:
+// passing a name on the card pays its bounty once, and the footer names
+// the next bounty still to take — the chase is a scoring dimension now.
 export function drawBossCard(ctx, game) {
-  const x = 150, y = 464, w = 174, h = 106;
+  const x = 150, y = 464, w = 174, h = 120;
   board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
   ctx.save();
   // Her face: cream round face, top hat, eyes and a moustache.
@@ -77,17 +80,29 @@ export function drawBossCard(ctx, game) {
   ctx.fillStyle = '#ffb3c1';
   ctx.font = '8px sans-serif';
   ctx.fillText('GUARDS THE JEWEL RAIL', 180, 499);
-  // The chase rows: six rows, ranks 1-6, no gap.
+  // The chase rows: six rows, ranks 1-6, no gap. A beaten row wears its
+  // gold star — the bounty for that name is already paid.
   const rows = chaseRows(game);
   rows.forEach((r, i) => {
     const ry = 510 + i * 10;
-    ctx.fillStyle = r.you ? '#ff6fa5' : '#fff3d6';
-    ctx.font = r.you ? 'bold 10px sans-serif' : '10px sans-serif';
+    const beaten = game.bounty && bountyPaidFor(game.bounty, r.name);
+    ctx.fillStyle = beaten ? PALETTE.gold : (r.you ? '#ff6fa5' : '#fff3d6');
+    ctx.font = (r.you || beaten) ? 'bold 10px sans-serif' : '10px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`${r.rank}. ${r.name}`, 158, ry);
+    ctx.fillText(beaten ? `★ ${r.rank}. ${r.name}` : `${r.rank}. ${r.name}`, 158, ry);
     ctx.textAlign = 'right';
     ctx.fillText(fmt(r.score), 316, ry);
   });
+  // Footer: the next bounty still to take, or the full card paid.
+  const nb = game.bounty ? nextBounty(game.bounty) : null;
+  const short = (n) => (n === 'RINGMASTER VERA' ? 'VERA' : n);
+  const footer = nb
+    ? `NEXT BOUNTY: ${short(nb.name)} +${fmt(nb.value)}`
+    : `★ ALL BOUNTIES PAID +${fmt(game.bounty.earned)}`;
+  ctx.fillStyle = PALETTE.gold;
+  fitFont(ctx, footer, 10, w - 16);
+  ctx.textAlign = 'left';
+  ctx.fillText(footer, 158, 580);
   ctx.restore();
 }
 

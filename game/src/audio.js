@@ -93,6 +93,9 @@ export const sfx = {
   tilt() { tone(220, 0.5, 'sawtooth', 0.1, 55); },
   // A TICKET STAR lights: a bright ping, one octave above a rollover.
   star() { tone(1318, 0.12, 'sine', 0.12, 1760); },
+  // A champion bounty pays: a bright three-note call, higher than a ticket,
+  // shorter than a jackpot — beating a name on the card gets its own voice.
+  bounty() { arp([880, 1175, 1568], 70, 0.16, 'triangle', 0.13); },
   jackpot() {
     arp([523, 659, 784, 1046], 90, 0.22, 'triangle', 0.14);
   },

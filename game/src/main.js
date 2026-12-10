@@ -26,6 +26,7 @@ import { drawBall } from './ball.js';
 import { drawFlippers, drawPopups, drawAimGuide } from './pieces.js';
 import { drawHud, drawBanner, drawWobble, drawProofScreen, drawGameOver, drawBonusLine, drawAttract } from './hud.js';
 import { tickBankTimer } from './bank-timer.js';
+import { checkBounties } from './bounty.js';
 import { drawPanels } from './panels.js';
 import { sfx } from './audio.js';
 
@@ -70,6 +71,7 @@ function update(dt) {
   tickPlunger(g.plunger, dt);
   tickModes(g.modes, dt);
   tickScoring(g.scoring, dt);
+  checkBounties(g); // VERA'S BOUNTY: a crossed high-score row pays once, on play score only
   tickCollisionFx(g, dt);
   tickBank(g.bank);
   tickStars(g.stars);

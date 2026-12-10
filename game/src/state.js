@@ -21,6 +21,7 @@ import { makeBonus } from './bonus.js';
 import { makeBoothTour } from './booths.js';
 import { makeSkillShot } from './skillshot.js';
 import { makeBankTimer } from './bank-timer.js';
+import { makeBounty } from './bounty.js';
 
 export function makeStats() {
   return {
@@ -64,6 +65,7 @@ export function makeGame() {
     tour: makeBoothTour(),
     skill: makeSkillShot(),
     bankTimer: makeBankTimer(), // the priced clock on BANK-or-RIDE
+    bounty: makeBounty(), // VERA'S BOUNTY: beating a high-score row pays, once per row
     coasterRamp: 5000, // next coaster ride's base pay; +5,000 a ride, reset on drain
     shotLog: [], // the last shots with what each paid, for the receipt strip
     crowdExtra: 0, // extra crowd figures this shot — the crowd grows
@@ -292,14 +294,16 @@ export function stageProof(game) {
 // JEWELS banked under the crown opened GRAND CROWN: the full house paid
 // its 25,000 encore as the window opened, the first grand rung (500,000)
 // is paid, the next pays 750,000, and the first ball rides the
-// CROWN JEWEL rail into the vault with all three sockets lit. Score is
-// 2,305,000 — 980,000 of play + 25,000 FULL HOUSE ENCORE + 800,000
-// CHAMPION + 500,000 GRAND CROWN rung 1.
+// CROWN JEWEL rail into the vault with all three sockets lit. The whole
+// high-score card is beaten — every bounty paid, 500,000 for the card —
+// so the VERA card stars all five rows and the shot log names the beating.
+// Score is 2,305,000 — 480,000 of play + 500,000 bounties + 25,000
+// FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 GRAND CROWN.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
   game.frozenT = 4.4;
-  game.scoring.score = 2305000; // 980,000 play + 25,000 FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 rung 1
+  game.scoring.score = 2305000; // 480,000 play + 500,000 bounties + 25,000 FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 rung 1
   game.ballNumber = 3;
   game.scoring.multiplier = 5;
   game.scoring.combo = 6;
@@ -342,10 +346,12 @@ export function stageGrandPrize(game) {
   game.bankTimer.hot = false;
   game.bankTimer.lastTickets = 3;
   game.coasterRamp = 25000; // a ride paid at 20,000 on the way to the crown
+  game.bounty.paid = [true, true, true, true, true]; // the whole card beaten — ADA, PIP, MAX, ZOE, VERA
+  game.bounty.earned = 500000; // every bounty paid: 25,000 + 50,000 + 75,000 + 100,000 + 250,000
   game.shotLog = [
-    { name: 'CROWN JEWEL', value: 750000 },
     { name: 'CHAMPION', value: 400000 },
     { name: 'FULL HOUSE ENCORE', value: 25000 },
+    { name: 'VERA BEATEN', value: 250000 },
     { name: 'GRAND CROWN', value: 500000 },
   ];
   game.crowdExtra = 2; // the fullest crowd — the midway is watching the crown

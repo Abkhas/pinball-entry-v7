@@ -156,6 +156,11 @@ function drawBooth(ctx, booth) {
 // Paint the whole booth row, in table order with the other features.
 // The tour tracker above the row: the lit count, one pip per booth in
 // its colour, and the next tour's bonus — the climb reads at a glance.
+// The whole line rides a dark backing pill: the middle string-light swag
+// sags across this band, and its wire and bulbs used to cross the tail —
+// the last digit of NEXT +25,000 read half-hidden. The pill sits behind
+// the text and the pips, clear of the coaster label above it and the
+// booth tops below it, so the tail reads whole on every shot.
 export function drawBooths(ctx, tour) {
   const lit = boothsLitCount(tour);
   const label = `BOOTH TOUR ${lit}/5`;
@@ -164,6 +169,15 @@ export function drawBooths(ctx, tour) {
   ctx.font = 'bold 13px sans-serif';
   const labelW = ctx.measureText(label).width;
   const total = labelW + 14 + 80 + 14 + ctx.measureText(tail).width;
+  // Backing pill, drawn first so the swag wire and bulbs behind it never
+  // touch a glyph: dark maroon with a gold rim, the table's pill language.
+  ctx.fillStyle = '#6d1a2d';
+  ctx.strokeStyle = '#ffc93c';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(480 - total / 2 - 10, 688, total + 20, 20, 10);
+  ctx.fill();
+  ctx.stroke();
   let cx = 480 - total / 2;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff3d6';

@@ -112,7 +112,17 @@
 // payoff, not just a label — the crowd meter names the FULL HOUSE ENCORE
 // and its 25,000 on every shot, and the third CROWN JEWEL filling the
 // house to 48/48 pays it flat as GRAND CROWN opens, the crowd all in
-// party hats under confetti, the receipt strip logging it. Static files only: game/index.html
+// party hats under confetti, the receipt strip logging it. Round 38
+// polishes the r37 head itself: beating a name on the high-score table
+// now pays a bounty — ADA 25,000, PIP 50,000, MAX 75,000, ZOE 100,000,
+// RINGMASTER VERA 250,000, 500,000 for the full card — so the chase is a
+// scoring dimension, not a display: the VERA card stars each beaten row
+// and names the next bounty, the proof stub carries its own bounty line
+// and the chase call, and the receipt strip logs the beating; bounties pay
+// only on score earned by play, so a bounty can never trigger the next
+// one. The booth-tour tracker line gains a dark backing pill, so the
+// middle string-light swag no longer crosses its tail — the last digit of
+// NEXT +25,000 reads whole on every shot. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

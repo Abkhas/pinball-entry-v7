@@ -11,6 +11,7 @@ import { ruleStackLine } from './spec.js';
 import { TOUR_BONUS_BASE } from './booths.js';
 import { fitFont } from './panels.js';
 import { SNAP_TIME } from './flippers.js';
+import { nextBounty, bountyPaidFor } from './bounty.js';
 
 // Three light levels everywhere: off / armed-ready / locked-complete, plus the
 // jackpot in a class of its own. Lit vs unlit differ in BOTH colour and brightness.
@@ -377,26 +378,32 @@ export function drawProofScreen(ctx, game) {
   fitFont(ctx, ruleStackLine(), 12, 620);
   ctx.fillText(ruleStackLine(), 480, ly);
   // High-score table: the whole top six, no rank skipped — the chase
-  // reads complete even when the score sits below the top five.
+  // reads complete even when the score sits below the top five. The header
+  // names the bounty on the next row to beat: the chase is a payoff, not
+  // just a table — beat ADA for +25,000, beat VERA for +250,000.
   ly += 26;
   const full = [...HIGH_SCORES, { name: 'YOU', score: scoring.score, you: true }]
     .sort((a, b) => b.score - a.score);
   const rank = full.findIndex((r) => r.you) + 1;
   const rows = full.slice(0, 6);
+  const nb = game.bounty ? nextBounty(game.bounty) : null;
+  const short = (n) => (n === 'RINGMASTER VERA' ? 'VERA' : n);
+  const chaseLine = nb
+    ? `HIGH SCORES — YOU ARE #${rank}, CHASING #${Math.max(1, rank - 1)} — BEAT ${short(nb.name)} FOR +${fmt(nb.value)}`
+    : `HIGH SCORES — YOU ARE #${rank} — ALL BOUNTIES PAID +${fmt(game.bounty.earned)}`;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
-  ctx.fillText(
-    `HIGH SCORES — YOU ARE #${rank}, CHASING #${Math.max(1, rank - 1)}`,
-    480, ly,
-  );
+  fitFont(ctx, chaseLine, 16, 660);
+  ctx.fillText(chaseLine, 480, ly);
   ly += 26;
   ctx.font = '18px sans-serif';
   rows.forEach((row) => {
     const trueRank = full.indexOf(row) + 1;
+    const beaten = game.bounty && bountyPaidFor(game.bounty, row.name);
     ctx.textAlign = 'left';
-    ctx.fillStyle = row.you ? '#e63946' : '#3a1c07';
-    ctx.font = row.you ? 'bold 18px sans-serif' : '18px sans-serif';
-    ctx.fillText(`${trueRank}. ${row.name}`, 300, ly);
+    ctx.fillStyle = beaten ? '#b8860b' : (row.you ? '#e63946' : '#3a1c07');
+    ctx.font = (row.you || beaten) ? 'bold 18px sans-serif' : '18px sans-serif';
+    ctx.fillText(beaten ? `★ ${trueRank}. ${row.name}` : `${trueRank}. ${row.name}`, 300, ly);
     ctx.textAlign = 'right';
     ctx.fillText(fmt(row.score), 660, ly);
     ly += 22;
@@ -422,13 +429,15 @@ export function breakdownLines(game) {
   const tickets = modes.ticketsEarned * 15000;
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill);
+  const bounty = game.bounty ? game.bounty.earned : 0;
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
     ['Ticket ladder', tickets],
     ['Booth tour bonuses', tour],
     ['Skill-shot prizes', skill],
+    ['Champion bounties', bounty],
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],
     ['CHAMPION jackpots', champion],
