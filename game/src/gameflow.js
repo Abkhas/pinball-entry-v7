@@ -2,7 +2,7 @@
 // with its bonus countdown, and move to the next ball or game over. One job:
 // the ball lifecycle. The conductor calls these at the right moments; the
 // drain module reports the drain, the bonus module counts the bonus down.
-import { BALLS_PER_GAME, LANE_DIVIDER_X } from './constants.js';
+import { BALLS_PER_GAME, LANE_DIVIDER_X, TICKET_VALUE } from './constants.js';
 import { makeBall, stepBall, pushTrail } from './physics.js';
 import { collideBall } from './collisions.js';
 import { tryCaptureRail, updateRail, tryLaneExit } from './rails.js';
@@ -11,7 +11,8 @@ import { trySkillShot } from './plunger.js';
 import { makeGame } from './state.js';
 import { armBallSave } from './ballsave.js';
 import { resetMultiplier, registerAimedHit, registerWhiff, fmt, logScore, addPopup } from './scoring.js';
-import { computeBonus, startBonusCount, rankOnTable } from './bonus.js';
+import { computeBonus, startBonusCount, rankOnTable, BONUS_PER_TICKET } from './bonus.js';
+import { bankClockMult } from './bank-timer.js';
 import { resetBank, resetRollovers, resetStars } from './targets.js';
 import { resetBooths, lightNextBooth, completeTour } from './booths.js';
 import { clearCrown, resumeCrown } from './crown.js';
@@ -65,12 +66,24 @@ export function startGame(game, announce) {
 
 // The ball is gone: reset the multiplier, count the bonus down on screen,
 // and let the bonus module hand back to the next ball when it finishes.
+// The drain banks the unbanked tickets at the BANK CLOCK's live rate: the
+// clock prices the ticket leg of the bonus, the bank rides on the timer
+// for the receipt strip and the proof ledger, and the bank's share of the
+// bonus logs as its own receipt event, with its multiplier in the name.
 export function endBall(game) {
   resetMultiplier(game.scoring);
-  const bonus = computeBonus(game.scoring, game.modes);
+  const bt = game.bankTimer;
+  const n = game.modes.ticketsEarned;
+  const mult = n > 0 ? bankClockMult(bt) : 1;
+  if (n > 0) {
+    bt.banked = { base: n * TICKET_VALUE, mult, paid: n * TICKET_VALUE * mult };
+    bt.leftS = 0; // the pot is spent — it holds at the floor until a new ticket re-arms it
+  }
+  const bonus = computeBonus(game.scoring, game.modes, mult);
   game.phase = 'bonus';
   startBonusCount(game.bonus, bonus.total);
   game.scoring.score += bonus.total;
+  if (n > 0) logScore(`BANK CLOCK x${mult}`, bonus.tickets * game.scoring.multiplier, game.scoring.score);
   logScore('bonus', bonus.total, game.scoring.score);
   game.bonus.pendingNext = true;
 }

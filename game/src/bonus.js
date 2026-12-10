@@ -20,9 +20,11 @@ export function makeBonus() {
 }
 
 // Work out the bonus for this ball: tickets and missions pay out, times the
-// multiplier. Shown counting down on screen, never as a silent lump.
-export function computeBonus(sc, modes) {
-  const tickets = modes.ticketsEarned * BONUS_PER_TICKET;
+// multiplier. The ticket leg is priced by the BANK CLOCK: banked hot, the
+// tickets pay double; banked cold, they pay half. Shown counting down on
+// screen, never as a silent lump.
+export function computeBonus(sc, modes, clockMult = 1) {
+  const tickets = modes.ticketsEarned * BONUS_PER_TICKET * clockMult;
   const missions = modes.missions.filter((m) => m.done).length * BONUS_PER_MISSION;
   const base = tickets + missions;
   return { base, total: base * sc.multiplier, tickets, missions };

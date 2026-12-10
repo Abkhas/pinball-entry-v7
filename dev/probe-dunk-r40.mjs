@@ -81,8 +81,8 @@ check(
   JSON.stringify(proof && proof.lines),
 );
 check(
-  'proof ledger play line is 260,000',
-  proof && proof.lines.some(([label, v]) => label === 'Bumpers, targets & lanes (play)' && v === 260000),
+  'proof ledger play line is 230,000',
+  proof && proof.lines.some(([label, v]) => label === 'Bumpers, targets & lanes (play)' && v === 230000),
   JSON.stringify(proof && proof.lines),
 );
 check(

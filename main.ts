@@ -141,7 +141,18 @@
 // lamps on the tank's base show the hits toward it, and the clown leans
 // further toward the water with every hit; the proof stub carries its own
 // dunk-tank line, the rule stack names the three-hit ladder, and the receipt
-// strip logs the dunk. Static files only: game/index.html
+// strip logs the dunk. Round 41 polishes the r40 head itself: the BANK-or-RIDE
+// choice gains the BANK CLOCK — a visible 49-second countdown on the
+// TICKET BOOTH decision, the pot cooling in printed steps as seconds tick:
+// 49–35s x2, 34–20s x1.5, 19–8s x1, 7–0s x0.5, holding at x0.5 at 0s, a new
+// ticket re-arming it to 49s — and the drain banks the tickets at the clock's
+// live rate, so the ticket leg of the end-of-ball bonus pays double hot and
+// half cold. The board prints the live arithmetic, the next step and the
+// second it starts, with a lamp in the step's colour cooling gold to red;
+// the HUD pill names the multiplier and the seconds left; the rule stack
+// names the clock; the receipt strip logs each bank with its multiplier;
+// and the proof stub carries the bank as its own ledger line — BANK CLOCK x2
+// 30,000 → 60,000 — inside the exact-sum 520,000. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

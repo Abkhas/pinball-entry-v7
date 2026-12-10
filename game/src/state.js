@@ -66,7 +66,7 @@ export function makeGame() {
     bonus: makeBonus(),
     tour: makeBoothTour(),
     skill: makeSkillShot(),
-    bankTimer: makeBankTimer(), // the priced clock on BANK-or-RIDE
+    bankTimer: makeBankTimer(), // the BANK CLOCK on BANK-or-RIDE
     bounty: makeBounty(), // VERA'S BOUNTY: beating a high-score row pays, once per row
     candy: makeCandyCart(), // CANDY CART: the cycling prize lane, 10,000 -> 25,000 -> 50,000 -> EXTRA BALL
     dunk: makeDunkTank(), // DUNK TANK: three hits dunk the clown, 25,000 -> 50,000 -> 100,000 -> 250,000
@@ -109,8 +109,9 @@ function setMission(game, id, progress, done) {
 // left flipper snapped up, right flipper at rest, a bumper flashing with the
 // popper's arithmetic. Mid-run and climbing: 175,000, multiplier x3, 3 of 6
 // missions done, tour 3/5, tickets 2/3, the first CROWN JEWEL banked (1/3)
-// and the hot pot counting down from 49s on the BANK-or-RIDE board. The
-// CANDY CART has paid its first prize (10,000) and the lamp names the next:
+// and the BANK CLOCK mid-countdown at 41s, x2 — the board printing BANK NOW
+// 30,000 × 2 = 60,000 with 41s left before it cools to x1.5. The CANDY
+// CART has paid its first prize (10,000) and the lamp names the next:
 // 25,000.
 export function stageCover(game) {
   game.phase = 'playing';
@@ -141,8 +142,7 @@ export function stageCover(game) {
   game.tour.booths[1].lit = true;
   game.tour.booths[2].lit = true;
   game.grandCrown.jewels = 1; // the first jewel banked — the ladder starts here
-  game.bankTimer.leftS = 49; // the hot pot: bank in 49s or it cools to x1
-  game.bankTimer.hot = true;
+  game.bankTimer.leftS = 41; // the BANK CLOCK, mid-countdown at x2: 41s left, cooling to x1.5 at 34s
   game.bankTimer.lastTickets = 2;
   game.coasterRamp = 10000; // the last ride paid at 5,000 — the ramp has climbed
   game.candy.index = 1; // the cart paid 10,000 — the lamp names 25,000 next
@@ -173,7 +173,7 @@ export function stageCover(game) {
 // compressed at 68% in the MEDIUM skill tier, faint aim guide to the lit
 // BALLOON DARTS booth, right sling still flashing from the last kick. The
 // ladder has climbed past the cover: 4 of 6 missions done, the second CROWN
-// JEWEL banked (2/3), the hot pot at 37s, one more face in the crowd.
+// JEWEL banked (2/3), the BANK CLOCK at 37s, still x2, one more face in the crowd.
 export function stageAim(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -205,8 +205,7 @@ export function stageAim(game) {
   game.tour.booths[1].lit = true;
   game.tour.booths[2].lit = true;
   game.grandCrown.jewels = 2; // the second jewel banked — one ride from the crown
-  game.bankTimer.leftS = 37; // the hot pot, ticking down from the last ticket
-  game.bankTimer.hot = true;
+  game.bankTimer.leftS = 37; // the BANK CLOCK, ticking down from the last ticket, still x2
   game.bankTimer.lastTickets = 2;
   game.coasterRamp = 15000; // a ride paid at 10,000 since the cover — the ramp climbs on
   game.candy.index = 2; // the cart paid 10,000, then 25,000 — the lamp names 50,000 next
@@ -247,8 +246,9 @@ export function stageAim(game) {
 // Shot 3 — PROOF SCREEN. The ticket stub: 520,000 with the arithmetic on screen.
 // The ladder's third rung: all three CROWN JEWELS banked (3/3) and the jackpot
 // lit, 5 of 6 missions done. The proof ledger below must sum exactly —
-// 520,000 = 260,000 play + 125,000 missions + 30,000 tickets + 25,000 tour
-// + 20,000 skill + 35,000 candy cart + 25,000 dunk tank.
+// 520,000 = 230,000 play + 125,000 missions + 60,000 BANK CLOCK x2 + 25,000 tour
+// + 20,000 skill + 35,000 candy cart + 25,000 dunk tank. The tickets were
+// banked while the clock showed x2: 2 × 15,000 × 2 = 60,000.
 export function stageProof(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -270,8 +270,8 @@ export function stageProof(game) {
   setMission(game, 'carousel', 2, false);
   // One booth tour completed (25,000), the second already 3/5 lit, and two
   // skill tiers paid (SOFT 5,000, MEDIUM 15,000): the proof ledger below
-  // must sum exactly — 520,000 = 260,000 play + 125,000 missions + 30,000
-  // tickets + 25,000 tour + 20,000 skill + 35,000 candy cart + 25,000 dunk tank.
+  // must sum exactly — 520,000 = 230,000 play + 125,000 missions + 60,000
+  // BANK CLOCK x2 + 25,000 tour + 20,000 skill + 35,000 candy cart + 25,000 dunk tank.
   game.tour.toursCompleted = 1;
   game.tour.tourBonusEarned = 25000;
   // The second tour is 3/5 lit, so the dimmed background behind the stub
@@ -280,8 +280,8 @@ export function stageProof(game) {
   game.skill.earned = 20000;
   game.skill.tiersLit.med = true;
   game.grandCrown.jewels = 3; // all three sockets lit — the climb that opens GRAND CROWN
-  game.bankTimer.leftS = 0; // the pot is spent; the proof carries the numbers now
-  game.bankTimer.hot = false;
+  game.bankTimer.leftS = 0; // the pot is spent — banked at x2 while the clock was hot
+  game.bankTimer.banked = { base: 30000, mult: 2, paid: 60000 }; // BANK CLOCK x2: 2 × 15,000 → 60,000
   game.bankTimer.lastTickets = 2;
   game.coasterRamp = 20000; // a ride paid at 15,000 since the aim shot
   game.candy.index = 2; // the cart paid 10,000, then 25,000 — the proof carries its line
@@ -365,7 +365,6 @@ export function stageGrandPrize(game) {
   game.grandCrown.jewels = 3; // all three sockets lit — the climb that opened it
   game.grandCrown.laneArmed = true;
   game.bankTimer.leftS = 0; // the tickets were spent on the crown — no pot left to cool
-  game.bankTimer.hot = false;
   game.bankTimer.lastTickets = 3;
   game.coasterRamp = 25000; // a ride paid at 20,000 on the way to the crown
   game.candy.index = 0; // the cart paid 10,000, 25,000 and 50,000, then the EXTRA BALL — the cycle restarted

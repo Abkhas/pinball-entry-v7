@@ -10,6 +10,7 @@ import { CROWN_JACKPOT } from './crown.js';
 import { ruleStackLine } from './spec.js';
 import { TOUR_BONUS_BASE } from './booths.js';
 import { fitFont } from './panels.js';
+import { bankClockStep } from './bank-timer.js';
 import { SNAP_TIME } from './flippers.js';
 import { nextBounty, bountyPaidFor } from './bounty.js';
 
@@ -150,6 +151,14 @@ export function drawHud(ctx, game) {
     pillSegs.push(next !== null
       ? `★ CHAMPION ${fmt(championCurrent(ch))} → ${fmt(next)} • ${Math.max(0, Math.ceil(ch.timeLeft))}s ★`
       : `★ CHAMPION ${fmt(championCurrent(ch))} — FINAL • ${Math.max(0, Math.ceil(ch.timeLeft))}s ★`);
+  }
+  // The BANK CLOCK pill: the live multiplier and the seconds left, while
+  // tickets sit unbanked — the same clock the BANK-or-RIDE board prints.
+  const bt = game.bankTimer;
+  if (!chActive && !crownActive && !gcActive && bt && modes.ticketsEarned > 0) {
+    pillSegs.push(bt.banked
+      ? '◷ BANK CLOCK — POT SPENT'
+      : `◷ BANK CLOCK x${bankClockStep(bt.leftS).mult} • ${Math.max(0, Math.ceil(bt.leftS))}s`);
   }
   const encoreSecs = game.encoreText
     ? (game.encoreText.match(/([\d.]+)s/) || [])[1]
@@ -428,7 +437,10 @@ export function breakdownLines(game) {
   const crown = game.crown ? game.crown.earned : 0;
   const grandCrown = game.grandCrown ? game.grandCrown.earned : 0;
   const missions = modes.missions.filter((m) => m.done).length * 25000;
-  const tickets = modes.ticketsEarned * 15000;
+  // The tickets ride the BANK CLOCK: a banked pot pays its recorded base
+  // times its multiplier; unbanked tickets read at the stub's flat value.
+  const banked = game.bankTimer && game.bankTimer.banked;
+  const tickets = banked ? banked.paid : modes.ticketsEarned * 15000;
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
   const candy = game.candy ? game.candy.earned : 0;
@@ -438,7 +450,7 @@ export function breakdownLines(game) {
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
-    ['Ticket ladder', tickets],
+    [banked ? `BANK CLOCK x${banked.mult} — ${fmt(banked.base)} → ${fmt(banked.paid)}` : 'Ticket ladder', tickets],
     ['Booth tour bonuses', tour],
     ['Skill-shot prizes', skill],
     ['Candy cart prizes', candy],
