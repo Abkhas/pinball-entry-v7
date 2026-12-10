@@ -145,6 +145,7 @@ export function stageCover(game) {
   game.flippers.left.angle = game.flippers.left.upAngle;
   game.flippers.left.angularVel = 0;
   const b = setBallAt(game, 430, 400, 260, -640, { bend: -6 });
+  b.hero = true; // the cover ball draws hero-big with a gold ring
   b.trail = [
     { x: 412, y: 448 }, { x: 396, y: 496 }, { x: 382, y: 544 },
     { x: 370, y: 592 }, { x: 360, y: 640 },
@@ -213,6 +214,7 @@ export function stageAim(game) {
   game.flippers.right.angularVel = 0;
   // Cradled on the right flipper: mid-flipper, resting on the capsule, still.
   const b = makeBall(592, 1085);
+  b.hero = true;
   b.vx = 0;
   b.vy = 0;
   b.trail = [];
@@ -248,12 +250,15 @@ export function stageProof(game) {
   setMission(game, 'strength', 8, true);
   setMission(game, 'whackamole', 6, true);
   setMission(game, 'carousel', 2, false);
-  // One booth tour completed (25,000) and two skill tiers paid
-  // (SOFT 5,000 on ball 1, MEDIUM 15,000 on ball 2): the proof ledger below
+  // One booth tour completed (25,000), the second already 3/5 lit, and two
+  // skill tiers paid (SOFT 5,000, MEDIUM 15,000): the proof ledger below
   // must sum exactly — 520,000 = 320,000 play + 125,000 missions + 30,000
   // tickets + 25,000 tour + 20,000 skill.
   game.tour.toursCompleted = 1;
   game.tour.tourBonusEarned = 25000;
+  // The second tour is 3/5 lit, so the dimmed background behind the stub
+  // reads TOUR 3/5 • DONE 1 — the same state the stub states.
+  game.tour.booths.slice(0, 3).forEach((b) => { b.lit = true; });
   game.skill.earned = 20000;
   game.skill.tiersLit.med = true;
   game.grandCrown.jewels = 3; // all three sockets lit — the climb that opens GRAND CROWN
@@ -275,18 +280,15 @@ export function stageProof(game) {
 // Shot 4 — STAKES / GRAND MIDWAY + CHAMPION + MIDWAY CROWN + GRAND CROWN.
 // Two balls live, jackpot at 5x, TICKET 3/3 complete, ENCORE counting down,
 // a ball at the drain. The bank completed three times this ball: the second
-// completion started GRAND MIDWAY, the third lit CHAMPION — and all three
-// wizard jackpots were collected, so MIDWAY CROWN is live: the R-I-N-G-S
-// letters stand again in gold, the FERRIS WHEEL pays the 750,000 crown
-// jackpot and the poppers pay 5×. The crown was earned on ball 2 and KEPT
-// ACROSS THE DRAIN into ball 3 — the window paused with its seconds left
-// instead of dying with the ball — so the HUD pill and the banner both name
-// the drain survival, and the proof ledger carries the kept count. Three
-// CROWN JEWELS were banked while the crown was lit, so GRAND CROWN is live
-// above it: the first grand rung (500,000) is already paid, the next pays
-// 750,000, and the first ball is riding the CROWN JEWEL rail into the vault
-// with all three jewel sockets lit. The score is 2,280,000 — 980,000 of
-// play + the 800,000 CHAMPION ladder + the 500,000 first GRAND CROWN rung.
+// started GRAND MIDWAY, the third lit CHAMPION, and all three wizard
+// jackpots were collected, so MIDWAY CROWN is live — R-I-N-G-S stands again
+// in gold, FERRIS WHEEL pays the 750,000 crown jackpot, poppers pay 5×.
+// The crown was earned on ball 2 and KEPT ACROSS THE DRAIN into ball 3, so
+// the HUD pill and the banner both name the drain survival. Three CROWN
+// JEWELS banked under the crown opened GRAND CROWN: the first grand rung
+// (500,000) is paid, the next pays 750,000, and the first ball rides the
+// CROWN JEWEL rail into the vault with all three sockets lit. Score is
+// 2,280,000 — 980,000 of play + 800,000 CHAMPION + 500,000 GRAND CROWN rung 1.
 export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
@@ -363,6 +365,7 @@ export function stageGrandPrize(game) {
   // with a trail along the rail behind it. Ball 2: at the drain.
   const jp = pathPointAt(game.table.jewelPath, 0.55);
   const b1 = makeBall(jp.x, jp.y);
+  b1.hero = true;
   b1.vx = 220;
   b1.vy = -560;
   b1.rail = { path: game.table.jewelPath, t: 0.55, speed: 620 };
@@ -376,6 +379,7 @@ export function stageGrandPrize(game) {
     pathPointAt(game.table.jewelPath, 0.04),
   ];
   const b2 = makeBall(478, 1152, 60, 240);
+  b2.hero = true;
   b2.trail = [
     { x: 470, y: 1110 }, { x: 462, y: 1072 }, { x: 456, y: 1040 },
     { x: 452, y: 1012 }, { x: 450, y: 988 },

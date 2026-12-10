@@ -90,7 +90,12 @@
 // it agrees with the jewel box; the booth row gains a tour tracker — the
 // lit count, one pip per booth and the next tour's bonus — and the mode
 // banner shrinks into the coaster arch, so no panel ever hides a ramp,
-// a booth or a sign. Static files only: game/index.html
+// a booth or a sign. Round 34 polishes the r33 head itself: the bare mode
+// counters become the named rule stack — each rung's trigger and payoff on
+// the receipt strip and the proof; the staged balls draw hero-big with a
+// gold ring, unmissable on every shot; the proof's background tour reads
+// 3/5 with one done, matching the stub; and the apron crowd meter counts
+// the room from 12 to 48 as the run climbs. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

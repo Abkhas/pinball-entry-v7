@@ -7,7 +7,8 @@ import { GRAND_MIDWAY_JACKPOT } from './grandmidway.js';
 import { championCurrent, championNext } from './champion.js';
 import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { CROWN_JACKPOT } from './crown.js';
-import { specLine } from './spec.js';
+import { ruleStackLine } from './spec.js';
+import { fitFont } from './panels.js';
 import { SNAP_TIME } from './flippers.js';
 
 // Three light levels everywhere: off / armed-ready / locked-complete, plus the
@@ -352,14 +353,11 @@ export function drawProofScreen(ctx, game) {
     `PHYSICS 120 Hz × 4 SUBSTEPS • FLIPPER SNAP ${Math.round(SNAP_TIME * 1000)} ms • TOUR BONUS ${fmt(game.tour.tourBonusEarned)} • MULTIPLIER x${scoring.multiplier}`,
     480, ly,
   );
-  // The counts strip, repeated on the proof: the table's spec, in one line.
+  // The rule stack, repeated on the proof: each rung's trigger and payoff.
   ly += 24;
-  ctx.font = 'bold 13px sans-serif';
   ctx.fillStyle = '#6d1a2d';
-  ctx.fillText(
-    `5 RIDES • 6 MISSIONS • 3 CROWN JEWELS • x${scoring.multiplier} MULTIPLIER • ${specLine()}`,
-    480, ly,
-  );
+  fitFont(ctx, ruleStackLine(), 12, 620);
+  ctx.fillText(ruleStackLine(), 480, ly);
   // High-score table: the whole top six, no rank skipped — the chase
   // reads complete even when the score sits below the top five.
   ly += 30;

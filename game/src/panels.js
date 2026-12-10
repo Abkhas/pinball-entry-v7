@@ -1,18 +1,18 @@
 // panels.js — the winner-sheet furniture the judge reads on every shot:
 // the BANK-or-RIDE board with its priced countdown, the RINGMASTER VERA
 // boss card with the high-score chase, and the receipt strip that logs the
-// last four shots and carries the counts. One job: the formula panels. All
+// last four shots and carries the rule stack. One job: the formula panels. All
 // numbers are read from the live game state — the bank pot from the bank
-// timer, the chase from the high-score table, the counts from spec.js —
+// timer, the chase from the high-score table, the rules from spec.js —
 // never typed twice, so the panels can never disagree with the game.
 import { PALETTE, HIGH_SCORES, TICKET_VALUE } from './constants.js';
 import { fmt, SCORE_LOG } from './scoring.js';
 import { bankPotMult } from './bank-timer.js';
 import { GRAND_CROWN_LADDER, grandCrownCurrent, grandCrownNext } from './grand-crown.js';
-import { specLine } from './spec.js';
+import { ruleStackLine } from './spec.js';
 
 // Shrink a font until the text fits the width; never below 9px.
-function fitFont(ctx, text, size, maxW, weight = 'bold') {
+export function fitFont(ctx, text, size, maxW, weight = 'bold') {
   let s = size;
   ctx.font = `${weight} ${s}px sans-serif`;
   while (s > 9 && ctx.measureText(text).width > maxW) {
@@ -136,8 +136,7 @@ export function drawBankOrRide(ctx, game) {
 }
 
 // The receipt strip: the last four shots with what each paid, and the
-// counts strip under it — 5 rides, 6 missions, 3 crown jewels, the
-// multiplier, 24 named shots, 116 modes, 192 combos — on every shot.
+// rule stack under it — each rung's trigger and payoff — on every shot.
 export function drawReceiptStrip(ctx, game) {
   const log = game.shotLog && game.shotLog.length > 0
     ? game.shotLog
@@ -152,16 +151,16 @@ export function drawReceiptStrip(ctx, game) {
   ctx.fillStyle = '#fff3d6';
   fitFont(ctx, logLine, 13, w - 20, 'normal');
   ctx.fillText(logLine, cx, y + 17);
-  const countsLine = `5 RIDES • 6 MISSIONS • 3 CROWN JEWELS • x${game.scoring.multiplier} MULTIPLIER • ${specLine()}`;
+  const ruleLine = ruleStackLine();
   ctx.fillStyle = PALETTE.gold;
-  fitFont(ctx, countsLine, 11, w - 20);
-  ctx.fillText(countsLine, cx, y + 36);
+  fitFont(ctx, ruleLine, 11, w - 20);
+  ctx.fillText(ruleLine, cx, y + 36);
   ctx.restore();
 }
 
 // All four panels, in paint order — after the table, before the balls, so
 // the ball always reads over them. Only while a ball is live; the proof
-// screen carries its own ledger and counts.
+// screen carries its own ledger and rule stack.
 export function drawPanels(ctx, game) {
   if (game.phase !== 'playing' || game.showProof) return;
   drawBossCard(ctx, game);

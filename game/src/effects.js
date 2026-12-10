@@ -7,9 +7,9 @@ export const TRAIL_SEGMENTS = 5;
 
 // The motion trail: five warm ghosts fading along the ball's curved path,
 // newest first, bright enough to read as speed in a still frame — wider
-// gaps between them mean a faster ball. `variant` 0 trails filled gold
-// ghosts; any other variant trails gold rings, so two balls in multiball
-// never merge into one smear.
+// gaps between them mean a faster ball. A hero ball trails fatter ghosts.
+// `variant` 0 trails filled gold ghosts; any other variant trails gold
+// rings, so two balls in multiball never merge into one smear.
 export function drawTrail(ctx, ball, variant = 0) {
   if (ball.trail.length < 2) return;
   const count = Math.min(TRAIL_SEGMENTS, ball.trail.length - 1);
@@ -18,7 +18,7 @@ export function drawTrail(ctx, ball, variant = 0) {
     const a = 0.6 - i * 0.1;
     ctx.save();
     ctx.globalAlpha = a;
-    const r = Math.max(4, 13 - i * 2);
+    const r = Math.max(4, 13 - i * 2) * (ball.hero ? 1.5 : 1);
     ctx.beginPath();
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     if (variant === 0) {
