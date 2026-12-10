@@ -122,7 +122,16 @@
 // only on score earned by play, so a bounty can never trigger the next
 // one. The booth-tour tracker line gains a dark backing pill, so the
 // middle string-light swag no longer crosses its tail — the last digit of
-// NEXT +25,000 reads whole on every shot. Static files only: game/index.html
+// NEXT +25,000 reads whole on every shot. Round 39 polishes the r38 head
+// itself: the CANDY CART stops being dressing and pays — a rollover lane
+// runs through the cart, high on the right mid-table above the coaster
+// crossing, and each pass collects the lit prize and advances the lamp:
+// 10,000, then 25,000, then 50,000, then the EXTRA BALL, the only way to
+// earn a fourth ball, once per game; the lamp above the cart always names
+// the next prize, the proof stub carries its own candy-cart line, the rule
+// stack names the cart's top prize, and the HUD counts the banked extra
+// ball — BALL 3/4 ★EXTRA on the grand-prize shot, where the cart has paid
+// all three point prizes (85,000) and the extra ball waits. Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to
 // /output and writes /output/dossier.json, the dossier for the entry,

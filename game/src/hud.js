@@ -72,11 +72,12 @@ export function drawHud(ctx, game) {
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText('SCORE', 480, 64);
-  // Ball count.
+  // Ball count. An EXTRA BALL banked from the CANDY CART extends the
+  // game: the total counts it, and the star names why there is a fourth.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#fff3d6';
   ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(`BALL ${ballNumber}/3`, 944, 30);
+  ctx.fillText(`BALL ${ballNumber}/${3 + (game.extraBalls || 0)}${game.extraBalls > 0 ? ' ★EXTRA' : ''}`, 944, 30);
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 12px sans-serif';
   ctx.fillText(`MULTIPLIER x${scoring.multiplier}`, 944, 52);
@@ -277,7 +278,7 @@ export function drawProofScreen(ctx, game) {
   ctx.fillText(fmt(scoring.score), 480, y + 170);
   ctx.font = 'bold 14px sans-serif';
   ctx.fillStyle = '#7a4a22';
-  ctx.fillText(`SCORE  •  BALL ${ballNumber}/3  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
+  ctx.fillText(`SCORE  •  BALL ${ballNumber}/${3 + (game.extraBalls || 0)}  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
   // The breakdown: every line sums to the total.
   const lines = breakdownLines(game);
   ctx.textAlign = 'left';
@@ -429,14 +430,16 @@ export function breakdownLines(game) {
   const tickets = modes.ticketsEarned * 15000;
   const tour = game.tour.tourBonusEarned;
   const skill = game.skill.earned;
+  const candy = game.candy ? game.candy.earned : 0;
   const bounty = game.bounty ? game.bounty.earned : 0;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
     ['Ticket ladder', tickets],
     ['Booth tour bonuses', tour],
     ['Skill-shot prizes', skill],
+    ['Candy cart prizes', candy],
     ['Champion bounties', bounty],
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],

@@ -3,7 +3,12 @@
 // sawdust the crowd has walked on. One job: make the middle of the table as
 // dense as the edges, painted behind the ramps so nothing here ever covers
 // a target, a lane or a label. Every light is warm gold/amber — the one palette.
+// The candy cart carries its own prize lamp above it: the pill names the
+// NEXT prize the cart lane pays, so the gamble reads from the top of the table.
 import { WARM_LIGHTS } from './palette.js';
+import { fmt } from './scoring.js';
+import { fitFont } from './panels.js';
+import { nextCandyPrize } from './candy.js';
 
 const LIGHT_COLORS = WARM_LIGHTS;
 
@@ -145,6 +150,39 @@ function drawPennants(ctx, x0, y0, x1, y1) {
   ctx.restore();
 }
 
+// The CANDY CART's prize lamp: a pill above the cart naming the NEXT prize
+// the lane pays — 10,000, then 25,000, then 50,000, then the EXTRA BALL.
+// It sits where the top-right pennant string hung: the prize is the sign
+// now, clear of the BANK board to its left, the orbit lane to its right and
+// the swag below it. Gold-bordered, glowing when the top prize is lit or
+// a prize has just been collected.
+function drawCandyPrizePill(ctx, game) {
+  const cart = game.candy;
+  if (!cart) return;
+  const prize = nextCandyPrize(cart);
+  const text = prize.extra ? 'CANDY • ★ EXTRA BALL' : `CANDY • ${fmt(prize.value)}`;
+  const x = 743, y = 492, w = 102, h = 22;
+  ctx.save();
+  ctx.fillStyle = '#6d1a2d';
+  ctx.strokeStyle = prize.extra ? '#fff3d6' : '#ffc93c';
+  ctx.lineWidth = 2;
+  if (cart.flash > 0 || prize.extra) {
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 18;
+  }
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 11);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = prize.extra ? '#fff3d6' : '#ffd166';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  fitFont(ctx, text, 12, w - 10);
+  ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+}
+
 // Paint all the mid-table dressing, in one call, behind the ramps. The
 // candy cart sits at y 556, above the coaster ramp's crossing, so its CANDY
 // sign reads whole; the middle swag rides at 688, clear of the BOOTH TOUR
@@ -158,7 +196,7 @@ export function drawMidwayDressing(ctx, game, t) {
   drawSwag(ctx, 120, 868, 258, 890, 24, t, jackpotLit);
   drawSwag(ctx, 702, 890, 840, 868, 24, t, jackpotLit);
   drawPennants(ctx, 185, 592, 268, 648);
-  drawPennants(ctx, 748, 512, 832, 490);
+  drawCandyPrizePill(ctx, game);
   drawPennants(ctx, 120, 700, 240, 760);
   drawPennants(ctx, 720, 760, 840, 700);
   drawPennants(ctx, 300, 862, 420, 880);

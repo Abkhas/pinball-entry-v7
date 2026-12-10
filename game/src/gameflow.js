@@ -16,6 +16,7 @@ import { resetBank, resetRollovers, resetStars } from './targets.js';
 import { resetBooths, lightNextBooth, completeTour } from './booths.js';
 import { clearCrown, resumeCrown } from './crown.js';
 import { resetGrandCrown } from './grand-crown.js';
+import { makeCandyCart } from './candy.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -51,6 +52,8 @@ export function startGame(game, announce) {
   game.tour.toursCompleted = 0;
   game.tour.tourBonusEarned = 0;
   resetBooths(game.tour);
+  game.candy = makeCandyCart(); // a new game restarts the prize lamp at 10,000
+  game.extraBalls = 0;
   game.skill.earned = 0;
   resetSkillTiers(game.skill);
   clearCrown(game.crown);
@@ -71,8 +74,10 @@ export function endBall(game) {
 }
 
 // After the bonus countdown: the next ball, or game over with a rank.
+// An EXTRA BALL banked from the CANDY CART plays after ball 3 — the game
+// ends only once the banked extra balls are spent.
 export function nextBallOrGameOver(game, announce) {
-  if (game.ballNumber >= BALL_COUNT) {
+  if (game.ballNumber >= BALL_COUNT + game.extraBalls) {
     game.phase = 'gameover';
     game.bonus.finalRank = rankOnTable(game.scoring.score);
     game.bonus.newHigh = game.bonus.finalRank > 0 && game.bonus.finalRank <= 3;

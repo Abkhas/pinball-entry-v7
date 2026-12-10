@@ -13,6 +13,7 @@ import { collectGrandCrownJackpot } from './grand-crown.js';
 import { bankJewel } from './crown-jewel.js';
 import { CROWN_POPPER_MULT } from './crown.js';
 import { hitBooth, completeTour, tickBooths } from './booths.js';
+import { hitCandyCart, collectCandyPrize, tickCandyCart } from './candy.js';
 import { collideSpinner } from './spinner.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
 import { progressMission, earnTicket } from './modes.js';
@@ -119,6 +120,12 @@ export function collideBall(game, b) {
     sfx.star();
   });
 
+  // CANDY CART: a pass through the cart lane collects the lit prize and
+  // advances the lamp — 10,000, then 25,000, then 50,000, then the EXTRA
+  // BALL, once per game. The lamp always names the next prize.
+  const candyPrize = hitCandyCart(b, g.candy);
+  if (candyPrize) collectCandyPrize(g, candyPrize);
+
   // GRAND MIDWAY JACKPOT lane: a ball rolling through the lit left inlane
   // pays the jackpot and ends the mode — the balls already live keep
   // playing. The lane only pays while it is lit, so a dead lane is just
@@ -188,6 +195,7 @@ export function collideBall(game, b) {
 export function tickCollisionFx(game, dt) {
   tickPoppers(game.poppers);
   tickBooths(game.tour);
+  tickCandyCart(game);
   for (const s of game.table.slings) {
     if (s.flash > 0) s.flash--;
     if (s.cooldown > 0) s.cooldown -= dt;

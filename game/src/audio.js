@@ -5,7 +5,8 @@
 // a multiball roar, a GRAND MIDWAY call, a CHAMPION wizard call, a MIDWAY
 // CROWN call and a crown jackpot fanfare, a CROWN JEWEL chime, a GRAND CROWN
 // call and a grand jackpot fanfare, an ENCORE save chime, a nudge thud, a
-// tilt buzz, a jackpot fanfare and a GRAND MIDWAY jackpot fanfare.
+// tilt buzz, a jackpot fanfare and a GRAND MIDWAY jackpot fanfare, a candy
+// cart chime and an extra-ball fanfare.
 // Nothing on the table scores in silence.
 export const AUDIO_ENABLED = true;
 
@@ -96,6 +97,15 @@ export const sfx = {
   // A champion bounty pays: a bright three-note call, higher than a ticket,
   // shorter than a jackpot — beating a name on the card gets its own voice.
   bounty() { arp([880, 1175, 1568], 70, 0.16, 'triangle', 0.13); },
+  // A CANDY CART prize pays: a sweet two-note chime, brighter than a
+  // rollover, shorter than a bounty — the lane's prize gets its own voice.
+  candy() {
+    tone(1046, 0.1, 'sine', 0.12);
+    setTimeout(() => tone(1568, 0.16, 'sine', 0.12), 90);
+  },
+  // The CANDY CART pays the EXTRA BALL: a four-note rising fanfare, a
+  // step above the cart's own chime — the top prize sounds like the top.
+  candyExtra() { arp([1046, 1318, 1568, 2093], 70, 0.18, 'triangle', 0.14); },
   jackpot() {
     arp([523, 659, 784, 1046], 90, 0.22, 'triangle', 0.14);
   },
