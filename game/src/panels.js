@@ -28,9 +28,8 @@ function board(ctx, x, y, w, h, fill) {
   ctx.restore();
 }
 
-// The chase rows: the whole top six, every shot — the five regulars
-// plus YOU, so the climb reads with no rank skipped. Each row carries
-// its true rank in the full table.
+// The chase rows: the whole top six, every shot — the five regulars plus YOU,
+// each row carrying its true rank in the full table.
 function chaseRows(game) {
   const full = [...HIGH_SCORES, { name: 'YOU', score: game.scoring.score, you: true }]
     .sort((a, b) => b.score - a.score);
@@ -39,10 +38,9 @@ function chaseRows(game) {
 
 // RINGMASTER VERA — the crown-jewel guardian — with a face, and the chase
 // table under her name. She holds #1 at 1,050,000. The card sits on the
-// left mid-table, clear of the jewel rail, the rollovers and the poppers,
-// so no booth, ramp or sign hides behind it. A beaten row earns its star:
-// passing a name on the card pays its bounty once, and the footer names
-// the next bounty still to take — the chase is a scoring dimension now.
+// left mid-table, clear of the jewel rail, the rollovers and the poppers.
+// A beaten row earns its star: passing a name pays its bounty once, and
+// the footer names the next bounty still to take.
 export function drawBossCard(ctx, game) {
   const x = 150, y = 464, w = 174, h = 120;
   board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
@@ -73,8 +71,7 @@ export function drawBossCard(ctx, game) {
   ctx.fillStyle = '#ffb3c1';
   ctx.font = '8px sans-serif';
   ctx.fillText('GUARDS THE JEWEL RAIL', 180, 499);
-  // The chase rows: six rows, ranks 1-6, no gap. A beaten row wears its
-  // gold star — the bounty for that name is already paid.
+  // The chase rows: six rows, ranks 1-6, no gap; a beaten row wears its gold star.
   const rows = chaseRows(game);
   rows.forEach((r, i) => {
     const ry = 510 + i * 10;
@@ -102,14 +99,11 @@ export function drawBossCard(ctx, game) {
 
 // BANK-or-RIDE: the priced choice, with the BANK CLOCK on it. Bank the
 // tickets while the clock is hot and they pay double; let it run and the
-// pot cools in printed steps — x2, x1.5, x1, x0.5 — and at 0s it holds at
-// x0.5; a new ticket re-arms it to 49s. The drain banks the tickets at the
-// clock's rate, so waiting is the gamble, not the drain. Both sides print
-// their arithmetic, so the gamble is a calculation. The board sits high on
-// the table, clear of the coaster arc below it, the poppers above it and
-// the booth-tour sign — the ramp reads whole. The ride side names the NEXT
-// jewel, not the banked count, so it agrees with the jewel box. The lamp
-// in the board's corner glows the step's colour: gold, amber, orange, red.
+// pot cools in printed steps — x2, x1.5, x1, x0.5, holding at x0.5 at 0s;
+// a new ticket re-arms it to 49s. The drain banks the tickets at the
+// clock's rate, so waiting is the gamble. Both sides print their
+// arithmetic. The ride side names the NEXT jewel, so it agrees with the
+// jewel box; the corner lamp glows the step's colour.
 export function drawBankOrRide(ctx, game) {
   const { modes, bankTimer } = game;
   if (modes.ticketsEarned <= 0 || modes.banner) return;
@@ -189,9 +183,8 @@ export function drawReceiptStrip(ctx, game) {
   ctx.restore();
 }
 
-// All four panels, in paint order — after the table, before the balls, so
-// the ball always reads over them. Only while a ball is live; the proof
-// screen carries its own ledger and rule stack.
+// All four panels, in paint order — after the table, before the balls, so the
+// ball always reads over them. Only while a ball is live.
 export function drawPanels(ctx, game) {
   if (game.phase !== 'playing' || game.showProof) return;
   drawBossCard(ctx, game);

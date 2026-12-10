@@ -16,10 +16,10 @@ export function makeGrandCrown() {
     active: false,
     rung: 0, // 0..2, the next ladder value to pay
     timeLeft: 0, // seconds left in the super-wizard window
-    collected: 0, // ladder jackpots paid this game, for the proof panel
-    earned: 0, // total value paid by the ladder, for the proof panel
+    collected: 0, // ladder jackpots paid this game
+    earned: 0, // total value paid by the ladder
     jewels: 0, // CROWN JEWELS banked toward the window, 0..3
-    laneArmed: true, // the lane pays one rung per pass through it
+    laneArmed: true, // the lane pays one rung per pass
     flash: 0,
   };
 }
@@ -67,9 +67,8 @@ export function collectGrandCrownJackpot(game) {
 // The super-wizard window counts down once per tick. At zero the mode ends
 // quietly — the ladder values not yet won are simply gone, and the jewels
 // reset so the climb starts again. The lane re-arms once every ball has
-// left it: a ball parked in the lane pays one rung per pass through, never
-// the whole ladder from one spot. The window needs its feeder: if the crown
-// is gone, the window closes with it.
+// left it: a ball parked in the lane pays one rung per pass, never the
+// whole ladder from one spot. If the crown is gone, the window closes.
 export function tickGrandCrown(game, dt) {
   const gc = game.grandCrown;
   if (gc.flash > 0) gc.flash--;
@@ -96,10 +95,8 @@ export function tickGrandCrown(game, dt) {
 }
 
 // The window ends with the ball: the last ball out clears it, so the next
-// ball starts dark and the ladder cannot pay on a ball that is gone. The
-// jewels reset with it — the climb starts again. A window that was never
-// live leaves the banked jewels alone: the crown's progress survives the
-// drain even when the window does not.
+// ball starts dark. The jewels reset with it — the climb starts again. A
+// window that was never live leaves the banked jewels alone.
 export function clearGrandCrown(game) {
   const gc = game.grandCrown;
   if (!gc.active) return;

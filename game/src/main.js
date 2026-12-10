@@ -22,6 +22,7 @@ import { drawFlippers, drawPopups, drawAimGuide } from './pieces.js';
 import { drawHud, drawBanner, drawWobble, drawProofScreen, drawGameOver, drawBonusLine, drawAttract } from './hud.js';
 import { tickBankTimer } from './bank-timer.js';
 import { tickHurryUp, drawHurryUp } from './hurryup.js';
+import { drawMystery } from './mystery.js';
 import { checkBounties } from './bounty.js';
 import { drawPanels } from './panels.js';
 import { sfx } from './audio.js';
@@ -109,6 +110,7 @@ function render() {
   drawPopups(ctx, game.scoring.popups);
   drawHud(ctx, game);
   drawHurryUp(ctx, game); // the countdown bar and the lit spinner lamp
+  drawMystery(ctx, game); // the prize pill, the lit ? target and its ladder pips
   drawBanner(ctx, game);
   drawWobble(ctx, game);
   drawBonusLine(ctx, game);

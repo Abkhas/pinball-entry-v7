@@ -21,6 +21,7 @@ import { makeBounty } from './bounty.js';
 import { makeCandyCart } from './candy.js';
 import { makeDunkTank } from './dunk.js';
 import { makeHurryUp } from './hurryup.js';
+import { makeMystery } from './mystery.js';
 
 export function makeStats() {
   return {
@@ -39,7 +40,7 @@ export function makeGame() {
   return {
     phase: 'attract', // attract | playing | bonus | gameover
     showProof: false,
-    frozen: false, // staged shot: render only, no physics
+    frozen: false, // staged shot: render only
     frozenT: 0,
     encoreText: null, // fixed ENCORE countdown text for staged shots
     bonusLine: null, // {value, mult} bonus countdown line for staged shots
@@ -64,15 +65,16 @@ export function makeGame() {
     tour: makeBoothTour(),
     skill: makeSkillShot(),
     bankTimer: makeBankTimer(), // the BANK CLOCK on BANK-or-RIDE
-    bounty: makeBounty(), // VERA'S BOUNTY: beating a high-score row pays, once per row
-    candy: makeCandyCart(), // CANDY CART: the cycling prize lane, 10,000 -> 25,000 -> 50,000 -> EXTRA BALL
-    dunk: makeDunkTank(), // DUNK TANK: three hits dunk the clown, 25,000 -> 50,000 -> 100,000 -> 250,000
-    hurryup: makeHurryUp(), // HURRY-UP: the tour's 18s decaying prize, 200,000 - 10,000/s to 20,000, banked on the spinner
+    bounty: makeBounty(), // VERA'S BOUNTY: beating a high-score row pays once
+    candy: makeCandyCart(), // CANDY CART: prizes 10,000 -> 25,000 -> 50,000 -> EXTRA BALL
+    dunk: makeDunkTank(), // DUNK TANK: three hits dunk the clown, 25,000 -> 250,000
+    hurryup: makeHurryUp(), // HURRY-UP: the tour's 18s decaying prize, 200,000 - 10,000/s to 20,000
+    mystery: makeMystery(), // MYSTERY: the IN-lane ? target, awards 50,000 up to LIGHT GRAND MIDWAY
     extraBalls: 0, // extra balls banked from the cart, played after ball 3
     coasterRamp: 5000, // next coaster ride's base pay; +5,000 a ride, reset on drain
-    shotLog: [], // the last shots with what each paid, for the receipt strip
-    crowdExtra: 0, // extra crowd figures this shot — the crowd grows
-    aimGuide: null, // staged shot only: {x0, y0, x1, y1} faint aim line
+    shotLog: [], // the last shots with what each paid
+    crowdExtra: 0, // extra crowd figures this shot
+    aimGuide: null, // staged shot only: {x0, y0, x1, y1} aim line
     stats: makeStats(),
     launchSpeed: 0,
   };
@@ -125,22 +127,25 @@ export function stageCover(game) {
   game.bank.targets[1].fall = 1;
   game.table.rollovers.forEach((r) => { r.lit = true; });
   game.poppers[2].flash = 8;
-  game.stars[0].lit = true; // the left TICKET STAR is lit, the right one still dark
+  game.stars[0].lit = true; // the left TICKET STAR is lit, the right one dark
   game.scoring.popups.push({ x: 480, y: 330, text: 'POPPER 250 × 3 = 750', life: 0.8, maxLife: 1.1 });
   game.tour.booths[0].lit = true; // POPCORN + RING TOSS + DUCK POND lit, tour 3/5
   game.tour.booths[1].lit = true;
   game.tour.booths[2].lit = true;
   game.grandCrown.jewels = 1; // the first jewel banked — the ladder starts here
-  game.bankTimer.leftS = 41; // the BANK CLOCK, mid-countdown at x2: 41s left, cooling to x1.5 at 34s
+  game.bankTimer.leftS = 41; // BANK CLOCK mid-countdown at x2: 41s left, cooling to x1.5 at 34s
   game.bankTimer.lastTickets = 2;
-  game.tour.toursCompleted = 1; // one tour done (25,000) — it opened the HURRY-UP window; the second tour is 3/5
+  game.tour.toursCompleted = 1; // one tour done (25,000) — it opened HURRY-UP; the second tour is 3/5
   game.tour.tourBonusEarned = 25000;
   game.hurryup.active = true; // HURRY-UP live on the cover: 6s in, 140,000 on the spinner, 12s left
   game.hurryup.elapsed = 6;
+  game.mystery.lit = true; // MYSTERY lit on the cover too: both IN lanes rolled, #1 pays 50,000
+  game.mystery.inlanes[0].lit = true;
+  game.mystery.inlanes[1].lit = true;
   game.coasterRamp = 10000; // the last ride paid at 5,000 — the ramp has climbed
   game.candy.index = 1; // the cart paid 10,000 — the lamp names 25,000 next
   game.candy.earned = 10000;
-  game.dunk.hits = 1; // one hit on the dunk button — the clown wobbles, two hits from the first dunk
+  game.dunk.hits = 1; // one hit on the dunk button — two hits from the first dunk
   game.shotLog = [
     { name: 'FERRIS WHEEL', value: 15000 },
     { name: 'COASTER', value: 15000 },
@@ -185,27 +190,31 @@ export function stageAim(game) {
   game.bank.targets[1].fall = 1;
   game.bank.targets[2].down = true;
   game.bank.targets[2].fall = 1;
-  game.bank.completions = 1; // the first bank of this ball is banked — the
+  game.bank.completions = 1; // the first bank of this ball is banked
   game.table.rollovers.forEach((r) => { r.lit = true; });
   game.tour.booths[0].lit = true; // POPCORN + RING TOSS + DUCK POND lit, aiming for BALLOON DARTS
   game.tour.booths[1].lit = true;
   game.tour.booths[2].lit = true;
   game.grandCrown.jewels = 2; // the second jewel banked — one ride from the crown
-  game.bankTimer.leftS = 37; // the BANK CLOCK, ticking down from the last ticket, still x2
+  game.bankTimer.leftS = 37; // BANK CLOCK ticking down from the last ticket, still x2
   game.bankTimer.lastTickets = 2;
   game.tour.toursCompleted = 1; // the cover's tour stands — one done (25,000), the second 3/5
   game.tour.tourBonusEarned = 25000;
-  game.hurryup.banked = { value: 140000, secondsLeft: 12 }; // the cover's window banked on the spinner 6s in: 200,000 - 10,000 x 6 = 140,000, 12s left
+  game.hurryup.banked = { value: 140000, secondsLeft: 12 }; // the cover's window banked 6s in: 200,000 - 10,000 x 6 = 140,000
   game.hurryup.earned = 140000;
+  game.mystery.index = 1; // MYSTERY #1 paid 50,000 — the lamp names #2, 100,000, next
+  game.mystery.collected = 1;
+  game.mystery.earned = 50000;
+  game.mystery.last = { number: 1, label: '50,000', value: 50000 };
   game.coasterRamp = 15000; // a ride paid at 10,000 since the cover — the ramp climbs on
   game.candy.index = 2; // the cart paid 10,000, then 25,000 — the lamp names 50,000 next
   game.candy.earned = 35000;
-  game.dunk.hits = 2; // two hits on the dunk button — one more dunks the clown for 25,000
+  game.dunk.hits = 2; // two hits on the dunk button — one more dunks for 25,000
   game.shotLog = [
     { name: 'RING TOSS', value: 3000 },
     { name: 'HURRY-UP', value: 140000 },
     { name: 'CANDY CART', value: 25000 },
-    { name: 'SOFT SKILL', value: 5000 },
+    { name: 'MYSTERY #1', value: 50000 },
   ];
   game.crowdExtra = 1;
   game.skill.earned = 5000; // ball 1 paid the SOFT tier
@@ -258,13 +267,17 @@ export function stageProof(game) {
   game.bankTimer.banked = { base: 30000, mult: 2, paid: 60000 }; // BANK CLOCK x2: 2 × 15,000 → 60,000
   game.bankTimer.lastTickets = 2;
   game.coasterRamp = 20000; // a ride paid at 15,000 since the aim shot
-  game.candy.index = 2; // the cart paid 10,000, then 25,000 — the proof carries its line
+  game.candy.index = 2; // the cart paid 10,000, then 25,000
   game.candy.earned = 35000;
-  game.dunk.dunks = 1; // the first dunk paid 25,000 — the pill names 50,000 next, the seat reset
+  game.dunk.dunks = 1; // the first dunk paid 25,000 — the pill names 50,000 next
   game.dunk.earned = 25000;
   game.dunk.index = 1;
-  game.hurryup.banked = { value: 140000, secondsLeft: 12 }; // HURRY-UP banked on the spinner 6s in, 12s left: 200,000 - 10,000 x 6 = 140,000
+  game.hurryup.banked = { value: 140000, secondsLeft: 12 }; // HURRY-UP banked 6s in, 12s left: 200,000 - 10,000 x 6 = 140,000
   game.hurryup.earned = 140000;
+  game.mystery.index = 1; // MYSTERY #1 paid 50,000 — the proof carries its line, #2 next
+  game.mystery.collected = 1;
+  game.mystery.earned = 50000;
+  game.mystery.last = { number: 1, label: '50,000', value: 50000 };
   game.shotLog = [
     { name: 'MISSION PRIZE', value: 25000 },
     { name: 'TOUR BONUS', value: 25000 },
@@ -281,7 +294,7 @@ export function stageGrandPrize(game) {
   game.phase = 'playing';
   game.frozen = true;
   game.frozenT = 4.4;
-  game.scoring.score = 2390000; // 265,000 play + 140,000 HURRY-UP + 500,000 bounties + 25,000 FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 GRAND CROWN + 85,000 CANDY CART + 75,000 DUNK TANK
+  game.scoring.score = 2390000; // 115,000 play + 150,000 MYSTERY + 140,000 HURRY-UP + 500,000 bounties + 25,000 FULL HOUSE ENCORE + 800,000 CHAMPION + 500,000 GRAND CROWN + 85,000 CANDY CART + 75,000 DUNK TANK
   game.ballNumber = 3;
   game.scoring.multiplier = 5;
   game.scoring.combo = 6;
@@ -297,7 +310,7 @@ export function stageGrandPrize(game) {
   setMission(game, 'whackamole', 6, true);
   setMission(game, 'carousel', 4, true);
   game.bank.targets.forEach((t) => { t.down = true; t.fall = 1; });
-  game.bank.completions = 3; // the bank completed three times this ball —
+  game.bank.completions = 3; // the bank completed three times this ball
   game.grandMidway.active = true;
   game.grandMidway.jackpotLit = true;
   game.grandMidway.spawned = true;
@@ -321,10 +334,10 @@ export function stageGrandPrize(game) {
   game.bankTimer.leftS = 0; // the tickets were spent on the crown — no pot left to cool
   game.bankTimer.lastTickets = 3;
   game.coasterRamp = 25000; // a ride paid at 20,000 on the way to the crown
-  game.candy.index = 0; // the cart paid 10,000, 25,000 and 50,000, then the EXTRA BALL — the cycle restarted
+  game.candy.index = 0; // the cart paid 10,000, 25,000 and 50,000, then the EXTRA BALL
   game.candy.earned = 85000;
   game.candy.extraBallEarned = true;
-  game.dunk.dunks = 2; // two dunks paid 25,000 + 50,000 — one hit toward the 100,000 rung
+  game.dunk.dunks = 2; // two dunks paid 25,000 + 50,000 — one hit toward 100,000
   game.dunk.earned = 75000;
   game.dunk.index = 2;
   game.dunk.hits = 1;
@@ -345,8 +358,12 @@ export function stageGrandPrize(game) {
   game.tour.booths[0].lit = true;
   game.tour.booths[1].lit = true;
   game.tour.booths[2].lit = true;
-  game.hurryup.banked = { value: 140000, secondsLeft: 12 }; // the ball-1 window, banked 6s in long before the crown
+  game.hurryup.banked = { value: 140000, secondsLeft: 12 }; // the ball-1 window, banked 6s in before the crown
   game.hurryup.earned = 140000;
+  game.mystery.index = 2; // MYSTERY paid #1 50,000 and #2 100,000 — the lamp names #3, 150,000, next
+  game.mystery.collected = 2;
+  game.mystery.earned = 150000;
+  game.mystery.last = { number: 2, label: '100,000', value: 100000 };
   game.skill.earned = 45000;
   game.skill.tiersLit.full = true;
   game.modes.banner = { text: 'GRAND CROWN — SUPER-WIZARD MODE!', sub: 'Jewels 3/3 — lit paths pay 500,000 → 1,000,000!' };

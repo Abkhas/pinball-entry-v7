@@ -15,9 +15,9 @@ export function makeChampion() {
     active: false,
     rung: 0, // 0..2, the next ladder value to pay
     timeLeft: 0, // seconds left in the wizard window
-    collected: 0, // ladder jackpots paid this game, for the proof panel
-    earned: 0, // total value paid by the ladder, for the proof panel
-    laneArmed: true, // the lane pays one rung per pass through it
+    collected: 0, // ladder jackpots paid this game
+    earned: 0, // total value paid by the ladder
+    laneArmed: true, // the lane pays one rung per pass
     flash: 0,
   };
 }

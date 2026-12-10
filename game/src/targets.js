@@ -1,8 +1,6 @@
 // targets.js — the R-I-N-G-S ring-toss drop bank and the duck rollovers.
 import { TARGET_VALUE, ROLLOVER_VALUE } from './constants.js';
 
-export const TARGET_DROP_VALUE = TARGET_VALUE;
-export const ROLLOVER_HIT_VALUE = ROLLOVER_VALUE;
 export const BANK_BONUS = 10000;
 export const TARGET_W = 62;
 export const TARGET_H = 30;
@@ -42,10 +40,6 @@ export function hitDropTarget(b, bank, onHit) {
     }
   }
   return null;
-}
-
-export function bankDownCount(bank) {
-  return bank.targets.filter((t) => t.down).length;
 }
 
 export function bankComplete(bank) {

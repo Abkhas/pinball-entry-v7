@@ -19,11 +19,11 @@ export function makeDunkTank() {
   return {
     index: 0, // the rung the pill names next
     hits: 0, // hits on the button toward the next dunk (0-2)
-    dunks: 0, // dunks paid so far this game, for the proof ledger
-    earned: 0, // dunk money paid so far this game, for the proof ledger
-    armed: true, // a hit counts only on entry; re-arms once the ball leaves
+    dunks: 0, // dunks paid so far this game
+    earned: 0, // dunk money paid so far this game
+    armed: true, // a hit counts only on entry
     flash: 0, // the target button's hit flash
-    dunkFlash: 0, // the clown stays in the water this many ticks after a dunk
+    dunkFlash: 0, // the clown stays in the water this many ticks
   };
 }
 
@@ -57,8 +57,7 @@ export function collectDunkHit(game, res) {
   return res;
 }
 
-// Pay the dunk: points flat, the ladder advances, the clown takes the
-// plunge with its call. The seat resets for the next climb.
+// Pay the dunk: points flat, the ladder advances, the clown takes the plunge.
 export function collectDunkPrize(game, prize) {
   const tank = game.dunk;
   if (!tank || !prize) return null;

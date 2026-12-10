@@ -11,12 +11,12 @@ export const CROWN_POPPER_MULT = 5;
 export function makeCrown() {
   return {
     active: false,
-    paused: false, // true while the window waits out a drain, between balls
+    paused: false, // true while the window waits out a drain
     timeLeft: 0, // seconds left in the crown window
-    jackpotPaid: false, // the FERRIS WHEEL crown jackpot pays once per crown
-    collected: 0, // crown jackpots paid this game, for the proof panel
-    earned: 0, // total value paid by the crown, for the proof panel
-    keptAcrossDrain: 0, // drains the crown survived this game, for the proof panel
+    jackpotPaid: false, // the FERRIS WHEEL crown jackpot pays once
+    collected: 0, // crown jackpots paid this game
+    earned: 0, // total value paid by the crown
+    keptAcrossDrain: 0, // drains the crown survived this game
     flash: 0,
   };
 }
@@ -47,9 +47,7 @@ export function collectCrownJackpot(game) {
 
 // The crown window counts down once per tick — but only while a ball is
 // live. Between balls it waits: the drain pauses the clock, it never
-// steals the seconds. At zero the mode ends — the bank drops back to its
-// ordinary state and the poppers pay plain again. The crown can only be
-// earned again by climbing the ladder anew.
+// steals the seconds. At zero the mode ends and the poppers pay plain.
 export function tickCrown(game, dt) {
   const crown = game.crown;
   if (crown.flash > 0) crown.flash--;
@@ -66,7 +64,6 @@ export function tickCrown(game, dt) {
 
 // The drain cannot take the crown: when the last ball drains with the
 // window live, the clock freezes and the crown waits for the next ball.
-// Called from the drain module, which owns the last-ball decision.
 export function pauseCrownOnDrain(game) {
   const crown = game.crown;
   if (!crown.active || crown.paused) return;
@@ -75,7 +72,7 @@ export function pauseCrownOnDrain(game) {
 }
 
 // The next ball is served: a paused crown resumes with the seconds it
-// had left, and the table says so — the player sees the crown they kept.
+// had left, and the table says so.
 export function resumeCrown(game) {
   const crown = game.crown;
   if (!crown.active || !crown.paused) return;

@@ -11,6 +11,7 @@ import { TOUR_BONUS_BASE } from './booths.js';
 import { fitFont } from './panels.js';
 import { bankClockStep } from './bank-timer.js';
 import { hurryUpPill } from './hurryup.js';
+import { mysteryPill } from './mystery.js';
 import { SNAP_TIME } from './flippers.js';
 import { nextBounty, bountyPaidFor } from './bounty.js';
 
@@ -121,6 +122,8 @@ export function drawHud(ctx, game) {
   const pillSegs = [];
   const huPill = hurryUpPill(game.hurryup); // HURRY-UP outranks the bank clock: a live window is the live stake
   if (huPill) pillSegs.push(huPill);
+  const myPill = mysteryPill(game.mystery); // a lit ? target names its award beside the window
+  if (myPill) pillSegs.push(myPill);
   if (gcActive) {
     const next = grandCrownNext(gc);
     pillSegs.push(next !== null
@@ -243,8 +246,8 @@ export function drawWobble(ctx, game) {
   ctx.restore();
 }
 
-// The ticket-stub proof screen: a full panel over a dimmed table. Every number
-// on it sums exactly to the shown total.
+// The ticket-stub proof screen: a full panel over a dimmed table. Every
+// number on it sums exactly to the shown total.
 export function drawProofScreen(ctx, game) {
   const { scoring, modes, ballNumber, stats } = game;
   ctx.save();
@@ -281,9 +284,9 @@ export function drawProofScreen(ctx, game) {
   ctx.font = 'bold 14px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`SCORE  •  BALL ${ballNumber}/${3 + (game.extraBalls || 0)}  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
-  // The breakdown: every line sums to the total. Fourteen lines ride at
-  // 18px leading, so the ledger ends above the height it had at thirteen
-  // and the last chase row never meets the Press-P line.
+  // The breakdown: every line sums to the total. Fifteen lines ride at
+  // 17px leading, so the ledger ends where fourteen did at 18px and the
+  // last chase row never meets the Press-P line.
   const lines = breakdownLines(game);
   ctx.textAlign = 'left';
   ctx.font = 'bold 20px sans-serif';
@@ -298,7 +301,7 @@ export function drawProofScreen(ctx, game) {
     ctx.textAlign = 'right';
     ctx.fillText(fmt(value), x + w - 40, ly);
     ctx.textAlign = 'left';
-    ly += 18;
+    ly += 17;
   }
   // Total line.
   ly += 6;
@@ -440,8 +443,9 @@ export function breakdownLines(game) {
   const candy = game.candy ? game.candy.earned : 0;
   const dunk = game.dunk ? game.dunk.earned : 0;
   const hurry = game.hurryup ? game.hurryup.earned : 0;
+  const mystery = game.mystery ? game.mystery.earned : 0;
   const bounty = game.bounty ? game.bounty.earned : 0;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry);
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry - mystery);
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -451,6 +455,7 @@ export function breakdownLines(game) {
     ['Candy cart prizes', candy],
     ['Dunk tank prizes', dunk],
     [game.hurryup && game.hurryup.banked ? `HURRY-UP — banked with ${game.hurryup.banked.secondsLeft}s left` : 'HURRY-UP prizes', hurry],
+    [game.mystery && game.mystery.last ? `MYSTERY #${game.mystery.last.number} — ${game.mystery.last.label}` : 'MYSTERY prizes', mystery],
     ['Champion bounties', bounty],
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],
@@ -512,8 +517,9 @@ export function drawAttract(ctx, game) {
   ctx.fillText('Complete CHAMPION — MIDWAY CROWN: the FERRIS WHEEL pays 750,000 and poppers pay 5×.', 480, 686);
   ctx.fillText('Bank three CROWN JEWELS while the crown is lit — GRAND CROWN: jackpots up to 1,000,000.', 480, 710);
   ctx.fillText('Complete the BOOTH TOUR — HURRY-UP: 18s, 200,000 cooling 10,000/s, bank it on the CAROUSEL spinner.', 480, 734);
+  ctx.fillText('Roll both IN lanes — MYSTERY: hit the ? target for the next named award, 50,000 up to LIGHT GRAND MIDWAY.', 480, 758);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 768);
+  ctx.fillText('Press ENTER or click to play', 480, 792);
   ctx.restore();
 }

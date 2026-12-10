@@ -24,7 +24,7 @@ export function makeBoothTour() {
   return {
     booths: BOOTH_DEFS.map((d) => ({ ...d, lit: false, flash: 0 })),
     toursCompleted: 0,
-    tourBonusEarned: 0, // total tour bonuses paid this game, for the proof panel
+    tourBonusEarned: 0, // total tour bonuses paid this game
   };
 }
 
@@ -34,10 +34,6 @@ export function boothCenter(b) {
 
 export function boothsLitCount(tour) {
   return tour.booths.filter((b) => b.lit).length;
-}
-
-export function boothById(tour, id) {
-  return tour.booths.find((b) => b.id === id);
 }
 
 export function completeTour(game, bonus) {
@@ -149,14 +145,9 @@ function drawBooth(ctx, booth) {
   drawFlash(ctx, c.x, c.y, BOOTH_HIT_R, booth.flash, '#ffd166');
 }
 
-// Paint the whole booth row, in table order with the other features.
-// The tour tracker above the row: the lit count, one pip per booth in
-// its colour, and the next tour's bonus — the climb reads at a glance.
-// The whole line rides a dark backing pill: the middle string-light swag
-// sags across this band, and its wire and bulbs used to cross the tail —
-// the last digit of NEXT +25,000 read half-hidden. The pill sits behind
-// the text and the pips, clear of the coaster label above it and the
-// booth tops below it, so the tail reads whole on every shot.
+// Paint the whole booth row. The tour tracker above it shows the lit count,
+// one pip per booth in its colour, and the next tour's bonus. The line rides
+// a dark backing pill so the middle string-light swag never crosses a glyph.
 export function drawBooths(ctx, tour) {
   const lit = boothsLitCount(tour);
   const label = `BOOTH TOUR ${lit}/5`;

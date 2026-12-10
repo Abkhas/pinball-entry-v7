@@ -9,9 +9,9 @@ export const BANK_CLOCK_STEPS = [
 
 export function makeBankTimer() {
   return {
-    leftS: 0, // seconds left on the clock, 0 when held at the floor or no tickets
+    leftS: 0, // seconds left on the clock, 0 at the floor or with no tickets
     lastTickets: 0, // ticketsEarned the clock was last armed for
-    banked: null, // the last bank: {base, mult, paid}, for the receipt and the proof
+    banked: null, // the last bank {base, mult, paid}, for receipt and proof
   };
 }
 

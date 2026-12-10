@@ -165,12 +165,10 @@ function drawCandyPrizePill(ctx, game) {
   ctx.restore();
 }
 
-// The DUNK TANK's prize pill: below the tank, naming the NEXT dunk prize
-// — 25,000, then 50,000, then 100,000, then the 250,000 top rung. It sits
-// between the coaster arc above it and the booth-tour tracker below it,
-// clear of the popcorn cart to its left and the coaster trestle to its
-// right. Gold-bordered, glowing when the top rung is lit or a dunk has
-// just landed.
+// The DUNK TANK's prize pill: below the tank, naming the NEXT dunk prize.
+// It sits between the coaster arc above it and the booth-tour tracker
+// below it, clear of the popcorn cart and the coaster trestle. Gold-
+// bordered, glowing when the top rung is lit or a dunk has just landed.
 function drawDunkPrizePill(ctx, game) {
   const tank = game.dunk;
   if (!tank) return;
@@ -202,8 +200,7 @@ function drawDunkPrizePill(ctx, game) {
 // A dunk tank: a glass tank of teal water in a wooden frame, a clown on a
 // hinged seat above the water, a red target button on the glass, and three
 // hit lamps on the base. The clown leans further toward the water with
-// every hit — the seat holds until the third — and a dunk drops him in,
-// seat down, splash rings and all.
+// every hit, and a dunk drops him in, seat down, splash rings and all.
 function drawDunkTank(ctx, game) {
   const tank = game.dunk;
   const x = 160, y = 592, w = 86, h = 62;
@@ -311,7 +308,7 @@ function drawDunkTank(ctx, game) {
   }
   // Wooden base bar with the three hit lamps: gold for a hit landed, dark
   // for one still to come. The lamps ride the left of the bar — the coaster
-  // arc crosses the bar's right end, so lamps there would hide behind it.
+  // arc crosses the bar's right end.
   ctx.fillStyle = '#5f3a17';
   ctx.fillRect(x - 2, y + h - 6, w + 4, 6);
   ctx.strokeStyle = '#3a1c07';
@@ -340,8 +337,7 @@ function drawDunkTank(ctx, game) {
 // Paint all the mid-table dressing, in one call, behind the ramps. The
 // candy cart sits at y 556, above the coaster ramp's crossing, so its CANDY
 // sign reads whole; the middle swag rides at 688, clear of the BOOTH TOUR
-// title at 704; every swag stops short of the TICKET STARS, so no bulb
-// ever covers a star or its TICKET band.
+// title at 704; every swag stops short of the TICKET STARS.
 export function drawMidwayDressing(ctx, game, t) {
   const jackpotLit = game.modes.jackpotLit;
   drawSwag(ctx, 120, 600, 300, 640, 34, t, jackpotLit);
@@ -364,15 +360,14 @@ export function drawMidwayDressing(ctx, game, t) {
   drawPopcornCart(ctx, 58, 628);
   drawCandyCart(ctx, 748, 556);
   // The dunk tank sits low on the left mid-table, under the VERA card and
-  // above the coaster crossing, its pill below it between the coaster arc
-  // and the booth-tour tracker — the tank, the seat and the clown all read
-  // whole, clear of the card, the cart and the trestle.
+  // above the coaster crossing, its pill below it — the tank, the seat and
+  // the clown all read whole, clear of the card, the cart and the trestle.
   drawDunkTank(ctx, game);
   drawDunkPrizePill(ctx, game);
 }
 
 // Sawdust clumps: darker and lighter patches trampled into the mid-table,
-// so the sawdust reads as a floor the crowd has walked on, not a flat fill.
+// so the sawdust reads as a floor the crowd has walked on.
 function drawSawdustClumps(ctx) {
   ctx.save();
   const clumps = [
@@ -400,7 +395,7 @@ function drawSawdustClumps(ctx) {
 }
 
 // Warm light beams spilling down from the midway lamps at the top corners,
-// over the dressing and under the features — the light the sawdust sits in.
+// over the dressing and under the features.
 function drawLightBeams(ctx, t) {
   ctx.save();
   for (const [x0, x1] of [[120, 300], [840, 660]]) {

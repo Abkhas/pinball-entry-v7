@@ -13,6 +13,7 @@ import { hitCandyCart, collectCandyPrize, tickCandyCart } from './candy.js';
 import { hitDunkTank, collectDunkHit, collectDunkPrize, tickDunkTank } from './dunk.js';
 import { collideSpinner } from './spinner.js';
 import { tryBankHurryUp } from './hurryup.js';
+import { hitInlane, hitMysteryTarget, collectMysteryPrize, tickMystery } from './mystery.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore } from './scoring.js';
 import { progressMission, earnTicket } from './modes.js';
 import { sfx } from './audio.js';
@@ -53,18 +54,16 @@ export function collideBall(game, b) {
           : `BANK BONUS +${fmt(BANK_BONUS)}`);
       sfx.ticket();
       // Third rung: completing R-I-N-G-S a third time in one ball starts
-      // CHAMPION wizard mode. Second rung: completing it twice starts
-      // GRAND MIDWAY multiball; completing it again while the mode is live
-      // re-lights a spent JACKPOT lane.
+      // CHAMPION wizard mode. Second rung: twice starts GRAND MIDWAY
+      // multiball; again while the mode is live re-lights a spent lane.
       if (g.bank.completions === 3) {
         startChampion(g);
       } else if (g.bank.completions >= 2) {
         if (!g.grandMidway.active) startGrandMidway(g);
         else if (!g.grandMidway.jackpotLit) relightGrandJackpot(g);
       }
-      // Fourth rung feeder: completing R-I-N-G-S a fourth time in one ball
-      // while MIDWAY CROWN is lit banks a CROWN JEWEL toward GRAND CROWN —
-      // the bank is the rail's second feeder for the fifth rung.
+      // Fourth rung feeder: a fourth completion in one ball while MIDWAY
+      // CROWN is lit banks a CROWN JEWEL toward GRAND CROWN.
       if (g.bank.completions === 4 && g.crown.active && bankJewel(g)) {
         addPopup(g.scoring, 480, 720, `CROWN JEWEL ${g.grandCrown.jewels}/3!`);
       }
@@ -86,6 +85,12 @@ export function collideBall(game, b) {
     sfx.rollover();
   });
 
+  // MYSTERY: rolling down both IN lanes lights the ? target; a hit on it
+  // pays the next named award on the ladder.
+  for (let i = 0; i < 2; i++) hitInlane(g, i);
+  const mysteryPrize = hitMysteryTarget(b, g.mystery);
+  if (mysteryPrize) collectMysteryPrize(g, mysteryPrize);
+
   // Booth tour: a hit lights one midway booth. All five lit in one ball
   // completes the tour — a growing bonus plus a GRAND PRIZE ticket.
   const boothRes = hitBooth(b, g.tour, (booth, value) => {
@@ -95,8 +100,7 @@ export function collideBall(game, b) {
   if (boothRes && boothRes.tourComplete) completeTour(g, boothRes.bonus);
 
   // TICKET STARS: a hit lights the star, pays, and feeds the ticket
-  // meter — three star hits earn a ticket toward the GRAND PRIZE lock,
-  // the same meter the ramps feed. The lowest targets feed the top prize.
+  // meter — three star hits earn a ticket toward the GRAND PRIZE lock.
   hitStarTarget(b, g.stars, (s, value) => {
     award(g.scoring, s.x, s.y - 34, value, 'TICKET STAR');
     if (feedTicketMeter(g.scoring)) {
@@ -114,9 +118,8 @@ export function collideBall(game, b) {
   if (candyPrize) collectCandyPrize(g, candyPrize);
 
   // DUNK TANK: a hit on the button wobbles the clown's seat — three hits
-  // dunk the clown and pay the next ladder rung: 25,000, then 50,000,
-  // then 100,000, then 250,000, then the ladder restarts. The pill under
-  // the tank always names the next dunk prize.
+  // dunk the clown and pay the next ladder rung. The pill under the tank
+  // always names the next dunk prize.
   const dunkRes = hitDunkTank(b, g.dunk);
   if (dunkRes) {
     if (dunkRes.dunk) collectDunkPrize(g, dunkRes.prize);
@@ -127,9 +130,8 @@ export function collideBall(game, b) {
   // pays the jackpot and ends the mode — the balls already live keep
   // playing. The lane only pays while it is lit, so a dead lane is just
   // a lane, never a farm. While GRAND CROWN is live the same lane pays the
-  // grand ladder instead, rung by rung, and the GRAND MIDWAY jackpot stays
-  // lit underneath for after the window closes. While CHAMPION is live the
-  // lane pays the wizard ladder instead.
+  // grand ladder instead, rung by rung; while CHAMPION is live it pays the
+  // wizard ladder instead.
   if (hitJackpotLane(b, g.grandMidway, g.champion.active || g.grandCrown.active)) {
     if (g.grandCrown.active) {
       // One rung per pass through the lane: a ball parked in the trigger
@@ -144,8 +146,8 @@ export function collideBall(game, b) {
         }
       }
     } else if (g.champion.active) {
-      // One rung per pass through the lane: a ball parked in the trigger
-      // pays once, then the lane re-arms only after every ball leaves it.
+      // One rung per pass: a ball parked in the trigger pays once, then
+      // the lane re-arms only after every ball leaves it.
       if (g.champion.laneArmed) {
         g.champion.laneArmed = false;
         const jp = collectChampionJackpot(g);
@@ -187,13 +189,13 @@ export function collideBall(game, b) {
   }
 }
 
-// Per-frame decay for the features collisions.js owns. Called once per tick
-// from the conductor, never from inside a hit test.
+// Per-frame decay for the features collisions.js owns, called once per tick.
 export function tickCollisionFx(game, dt) {
   tickPoppers(game.poppers);
   tickBooths(game.tour);
   tickCandyCart(game);
   tickDunkTank(game);
+  tickMystery(game);
   for (const s of game.table.slings) {
     if (s.flash > 0) s.flash--;
     if (s.cooldown > 0) s.cooldown -= dt;

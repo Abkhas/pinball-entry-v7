@@ -1,4 +1,4 @@
-// rails.js — the two ramps as rails. A fast ball at a ramp entry is captured
+// rails.js — the two ramps as rails: a fast ball at a ramp entry is captured
 import { LANE_DIVIDER_X } from './constants.js';
 import { pathPointAt, pathTangentAt, ORBIT_ENTRY_SPEED, COASTER_ENTRY_SPEED } from './table.js';
 import { award, addPopup, feedTicketMeter, fmt, logScore, raiseMultiplier } from './scoring.js';
@@ -114,9 +114,8 @@ export function onRampComplete(game, which, b) {
     sfx.ramp();
   } else if (which === 'jewel') {
     // The CROWN JEWEL rail: the ride pays like a ramp and feeds the
-    // carousel mission and the ticket meter. While GRAND CROWN is live the
-    // ride pays the grand ladder instead of a jewel. While MIDWAY CROWN is
-    // lit the ride banks a jewel toward GRAND CROWN.
+    // carousel mission and the ticket meter. While GRAND CROWN is live it
+    // pays the grand ladder; while MIDWAY CROWN is lit it banks a jewel.
     game.stats.rampHits += 1;
     award(sc, b.x, b.y, 5000, 'CROWN JEWEL');
     progressMission(game.modes, 'carousel', 1);
@@ -139,8 +138,8 @@ export function onRampComplete(game, which, b) {
   } else {
     game.stats.coasterHits += 1;
     // The coaster is the table's climbing ramp: each ride pays the ramp's
-    // current value and raises it 5,000, to a 50,000 cap — a ride that pays
-    // late pays more than one that pays early, and a drain resets the climb.
+    // current value and raises it 5,000, to a 50,000 cap, and a drain
+    // resets the climb.
     const ramp = game.coasterRamp || 5000;
     award(sc, b.x, b.y, ramp, 'ROLLER COASTER');
     game.coasterRamp = Math.min(ramp + 5000, 50000);

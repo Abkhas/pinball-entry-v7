@@ -17,6 +17,7 @@ import { resetGrandCrown } from './grand-crown.js';
 import { makeCandyCart } from './candy.js';
 import { makeDunkTank } from './dunk.js';
 import { makeHurryUp } from './hurryup.js';
+import { makeMystery, resetMysteryForBall } from './mystery.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -53,6 +54,7 @@ export function startGame(game, announce) {
   game.candy = makeCandyCart(); // a new game restarts the prize lamp at 10,000
   game.dunk = makeDunkTank(); // a new game seats the clown dry, the ladder at 25,000
   game.hurryup = makeHurryUp(); // a new game closes any HURRY-UP window
+  game.mystery = makeMystery(); // a new game restarts the ? target's ladder at 50,000
   game.extraBalls = 0;
   game.skill.earned = 0;
   resetSkillTiers(game.skill);
@@ -63,10 +65,9 @@ export function startGame(game, announce) {
 
 // The ball is gone: reset the multiplier, count the bonus down on screen,
 // and let the bonus module hand back to the next ball when it finishes.
-// The drain banks the unbanked tickets at the BANK CLOCK's live rate: the
-// clock prices the ticket leg of the bonus, the bank rides on the timer
-// for the receipt strip and the proof ledger, and the bank's share of the
-// bonus logs as its own receipt event, with its multiplier in the name.
+// The drain banks the unbanked tickets at the BANK CLOCK's live rate, so
+// the ticket leg of the bonus pays the clock's multiplier, logged as its
+// own receipt event with the multiplier in the name.
 export function endBall(game) {
   resetMultiplier(game.scoring);
   const bt = game.bankTimer;
@@ -85,9 +86,8 @@ export function endBall(game) {
   game.bonus.pendingNext = true;
 }
 
-// After the bonus countdown: the next ball, or game over with a rank.
-// An EXTRA BALL banked from the CANDY CART plays after ball 3 — the game
-// ends only once the banked extra balls are spent.
+// After the bonus countdown: the next ball, or game over. An EXTRA BALL
+// banked from the CANDY CART plays after ball 3.
 export function nextBallOrGameOver(game, announce) {
   if (game.ballNumber >= BALL_COUNT + game.extraBalls) {
     game.phase = 'gameover';
@@ -102,34 +102,29 @@ export function nextBallOrGameOver(game, announce) {
   game.bank.completions = 0; // a new ball starts the bank count dark
   resetRollovers(game.table.rollovers);
   resetStars(game.stars);
+  resetMysteryForBall(game.mystery); // a new ball starts the IN lamps dark
   resetBooths(game.tour);
   resetSkillTiers(game.skill);
   game.coasterRamp = 5000; // a new ball starts the ramp climb at the bottom
   serveBall(game, announce);
 }
 
-// Reset the whole table for a fresh game after game over. The conductor
-// replaces the live game's fields with a fresh state, keeping the same object
-// the renderer and input already hold.
+// Reset the whole table for a fresh game after game over: the conductor
+// replaces the live game's fields with a fresh state.
 export function freshGameInto(game) {
   const fresh = makeGame();
   Object.assign(game, fresh);
 }
 
-// Ball recovery, run once per ball per tick:
-//  - Ball search: a ball that sits still in play — not on the plunger, not
-//    cradled mid-flipper on a held flipper — gets a nudge toward the nearest
-//    flipper tip. (A ball beside a pivot is a wedge, never a cradle.)
-//  - A failed launch settles back in the lane: re-stage it on the plunger
-//    so the player can launch again instead of staring at a dead ball.
+// Ball recovery, run once per ball per tick: a still ball gets a nudge
+// toward the nearest flipper tip (ball search), and a failed launch
+// re-stages on the plunger so the player can launch again.
 export function tickBallRecovery(game, b, dt) {
   if (b.rail) return;
-  // The pivot wedge: a ball that comes to rest BESIDE a flipper pivot, on
-  // the inlane guide — left of the left pivot, right of the right pivot —
-  // is not a cradle (a cradled ball sits on top of the flipper, between
-  // pivot and tip). Flipper taps keep batting a wedged ball back and forth,
-  // so the plain still-timer never fills; this timer counts time spent in
-  // the wedge zone instead and fires after a few seconds of it.
+  // The pivot wedge: a ball at rest BESIDE a flipper pivot, on the inlane
+  // guide, is not a cradle (a cradled ball sits on top of the flipper).
+  // Flipper taps keep batting a wedged ball back and forth, so this timer
+  // counts time spent in the wedge zone and fires after a few seconds.
   const inWedge = (b.x < game.flippers.left.px - 8 || b.x > game.flippers.right.px + 8)
     && b.y > 1080 && Math.hypot(b.vx, b.vy) < 200 && !inPlungerLane(b);
   if (inWedge) {
@@ -137,9 +132,8 @@ export function tickBallRecovery(game, b, dt) {
     if (b.wedgeTime > 2.5) {
       b.wedgeTime = 0;
       b.stillTime = 0;
-      // Up and toward the middle, over the flipper — not down onto it:
-      // a down-right kick lands the ball back on the flipper and it rolls
-      // straight into the wedge again.
+      // Up and toward the middle, over the flipper — a down-right kick
+      // lands the ball back on the flipper and it wedges again.
       b.vx = (b.x < 480 ? 1 : -1) * WEDGE_KICK_X;
       b.vy = WEDGE_KICK_Y;
       addPopup(game.scoring, b.x, b.y - 20, 'BALL SEARCH');
@@ -162,9 +156,8 @@ export function tickBallRecovery(game, b, dt) {
       addPopup(game.scoring, b.x, b.y - 20, 'BALL SEARCH');
     }
   } else {
-    // Brief motion — a flipper tap clipping a ball wedged beside a pivot —
-    // only shaves the timer down instead of resetting it, so the search
-    // still fires after a few seconds of tapping on a stuck ball.
+    // Brief motion — a flipper tap clipping a wedged ball — only shaves the
+    // timer down instead of resetting it, so the search still fires.
     b.stillTime = Math.max(0, (b.stillTime || 0) - dt * 2);
   }
   if (!game.plunger.ballStaged && b.x > LANE_DIVIDER_X && b.y > 1050 && Math.hypot(b.vx, b.vy) < STILL_SPEED) {
@@ -177,8 +170,8 @@ export function tickBallRecovery(game, b, dt) {
   }
 }
 
-// Pay out a skill-shot tier: light its lane lamp, count it as an aimed hit,
-// and on the top tier light the next booth on the tour directly.
+// Pay out a skill-shot tier: light its lane lamp, count the aimed hit,
+// and on the top tier light the next booth on the tour.
 function applySkillTier(game, b, { tier, prize }) {
   const sk = game.skill;
   sk.tiersLit[tier.id] = true;
@@ -199,8 +192,7 @@ function applySkillTier(game, b, { tier, prize }) {
 
 // One tick for one live ball: ride a captured rail, or step the physics
 // with the collision tests, catch a ramp, pay a skill shot, leave the lane,
-// and handle the drain. Returns true when the ball ended the ball (the
-// conductor stops the tick); false when play continues.
+// and handle the drain. Returns true when the ball ended the ball.
 export function tickBall(game, b, dt, announce) {
   if (b.rail) {
     updateRail(game, b, dt);

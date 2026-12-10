@@ -35,15 +35,25 @@ function drawRails(ctx) {
   ctx.restore();
 }
 
-function drawDrain(ctx) {
+function drawDrain(ctx, game) {
   ctx.save();
   ctx.fillStyle = '#fff3d6';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('OUT', 99, 960);
   ctx.fillText('OUT', 861, 960);
+  // The IN lanes light gold with a glow when a ball has rolled down them —
+  // both lit lights the MYSTERY target, so the lamps read as a progression.
+  const inL = game && game.mystery ? game.mystery.inlanes[0].lit : false;
+  const inR = game && game.mystery ? game.mystery.inlanes[1].lit : false;
+  ctx.fillStyle = inL ? '#ffd166' : '#fff3d6';
+  if (inL) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 12; }
   ctx.fillText('IN', 210, 960);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = inR ? '#ffd166' : '#fff3d6';
+  if (inR) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 12; }
   ctx.fillText('IN', 750, 960);
+  ctx.shadowBlur = 0;
   ctx.fillStyle = '#160b33';
   ctx.beginPath();
   ctx.moveTo(420, 1184);
@@ -142,7 +152,7 @@ function drawJackpotLane(ctx, game) {
 
 export function drawLanes(ctx, game) {
   drawRails(ctx);
-  drawDrain(ctx);
+  drawDrain(ctx, game);
   drawPlungerLane(ctx, game);
   drawJackpotLane(ctx, game);
 }

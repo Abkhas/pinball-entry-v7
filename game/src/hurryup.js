@@ -1,8 +1,7 @@
 // hurryup.js — HURRY-UP: a timed decaying-value shot. Completing the BOOTH
-// TOUR (5/5) starts an 18-second window: the prize starts at 200,000 and
-// cools 10,000 a second to a 20,000 floor, and one strike on the CAROUSEL
-// spinner banks whatever it is worth at that second. The BANK CLOCK prices
-// WHEN you bank a ticket pot; HURRY-UP prices HOW FAST you hit a lit shot.
+// TOUR (5/5) starts an 18-second window: 200,000 cooling 10,000/s to a
+// 20,000 floor, banked by one strike on the CAROUSEL spinner. The BANK CLOCK
+// prices WHEN you bank; HURRY-UP prices HOW FAST you hit a lit shot.
 import { fmt, logScore, addPopup, registerAimedHit } from './scoring.js';
 import { sfx } from './audio.js';
 
@@ -13,17 +12,15 @@ export const HURRYUP_FLOOR_VALUE = 20000;
 
 export function makeHurryUp() {
   return {
-    active: false, // a window is live: the spinner is the lit shot
+    active: false, // a window is live
     elapsed: 0, // seconds since the window opened
-    banked: null, // the last bank: {value, secondsLeft}, for the receipt and proof
-    earned: 0, // hurry-up money paid this game, for the proof ledger
+    banked: null, // the last bank {value, secondsLeft}
+    earned: 0, // money paid this game, for the proof ledger
   };
 }
 
 // The prize right now: 200,000 minus 10,000 per whole second elapsed,
-// never below the 20,000 floor — whole seconds only, so the banked value
-// is always a whole number and the proof ledger sums exactly. The floor
-// is reached exactly as the window ends.
+// never below the 20,000 floor — whole seconds only, so the ledger sums exactly.
 export function hurryUpValue(hu) {
   if (!hu || !hu.active) return 0;
   return Math.max(HURRYUP_FLOOR_VALUE, HURRYUP_START_VALUE - HURRYUP_DECAY_PER_S * Math.floor(hu.elapsed));
@@ -35,9 +32,8 @@ export function hurryUpSecondsLeft(hu) {
 }
 
 // The trigger: a completed tour starts (or restarts) the window. It never
-// fires during multiball — three balls on the table would make a timed
-// single shot meaningless — so a tour completed mid-multiball still pays
-// its bonus and ticket, just without opening a window.
+// fires during multiball, so a tour completed mid-multiball still pays its
+// bonus and ticket, just without opening a window.
 export function startHurryUp(game) {
   if (!game || !game.hurryup) return false;
   if (game.modes.multiball || (game.grandMidway && game.grandMidway.active)) return false;
@@ -48,8 +44,7 @@ export function startHurryUp(game) {
   return true;
 }
 
-// One tick while a ball is live: the window cools, and at 18s it closes
-// unbanked — the prize is gone, not held.
+// One tick while a ball is live: the window cools, and at 18s it closes unbanked.
 export function tickHurryUp(game, dt) {
   const hu = game.hurryup;
   if (!hu || !hu.active) return;
@@ -61,8 +56,7 @@ export function tickHurryUp(game, dt) {
   }
 }
 
-// One spinner strike banks the current decaying value and closes the
-// window. Returns the value banked, or 0 when no window is live.
+// One spinner strike banks the current decaying value and closes the window.
 export function tryBankHurryUp(game) {
   const hu = game.hurryup;
   if (!hu || !hu.active) return 0;
@@ -79,16 +73,14 @@ export function tryBankHurryUp(game) {
   return value;
 }
 
-// The HUD pill segment while a window is live: the live value and the
-// seconds left, naming the shot. Null when no window is live.
+// The HUD pill segment while a window is live: the live value and seconds left.
 export function hurryUpPill(hu) {
   if (!hu || !hu.active) return null;
   return `⏱ HURRY-UP ${fmt(hurryUpValue(hu))} • ${hurryUpSecondsLeft(hu)}s — HIT THE SPINNER`;
 }
 
-// The draw: a countdown bar under the HUD pill, and on the spinner a
-// pulsing gold lamp ring naming the live value with the cooling formula
-// under it — the target shot is lit and priced while the window runs.
+// The draw: a countdown bar under the HUD pill, and on the spinner a pulsing
+// gold lamp ring naming the live value with the cooling formula under it.
 export function drawHurryUp(ctx, game) {
   const hu = game.hurryup;
   if (!hu || !hu.active) return;

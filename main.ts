@@ -162,6 +162,14 @@
 // naming the value with the cooling formula under it, the receipt strip logs
 // the bank, and the proof stub carries its own HURRY-UP ledger line — banked
 // with 6s left, 200,000 − 10,000 × 6 = 140,000 — inside the exact-sum 520,000.
+// Round 43 polishes the r42 head itself: rolling down both IN lanes in one
+// ball lights MYSTERY, a ? target high on the right mid-table that pays a
+// fixed seven-step ladder in order — 50,000, 100,000, 150,000, 250,000,
+// EXTRA BALL, 500,000, LIGHT GRAND MIDWAY — then restarts; the lamp above
+// the target always names the next award and seven pips under it show the
+// steps collected this cycle. The HUD pill names the lit award, the receipt
+// strip logs each bank, and the proof stub carries its own MYSTERY ledger
+// line — #1 50,000 — inside the exact-sum 520,000, now fifteen lines.
 // Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to

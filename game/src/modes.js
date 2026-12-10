@@ -4,7 +4,6 @@ import { makeBall } from './physics.js';
 import { PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
 import { sfx } from './audio.js';
 
-export const GRAND_PRIZE_JACKPOT = GRAND_PRIZE;
 export const LOCKS_NEEDED = TICKETS_NEEDED;
 export const MULTIBALL_BALL_COUNT = MULTIBALL_BALLS;
 
@@ -86,15 +85,8 @@ export function collectJackpot(modes) {
   return modes.jackpotValue;
 }
 
-export function resetModesForBall(modes) {
-  // Locks and mission progress persist across balls; only the banner clears.
-  modes.banner = null;
-  modes.bannerLife = 0;
-}
-
-// GRAND PRIZE multiball: once the locks open it, three balls go live. The
-// second ball launches from the plunger, the third drops in mid-table.
-// Called once per tick from the conductor while multiball is lit.
+// GRAND PRIZE multiball: once the locks open it, three balls go live — the
+// second from the plunger, the third mid-table. Called once per tick.
 export function maybeSpawnMultiball(game) {
   const g = game;
   if (!g.modes.multiball || g.balls.length !== 1 || g.balls[0].y >= 1100) return;

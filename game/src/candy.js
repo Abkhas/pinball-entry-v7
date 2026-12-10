@@ -17,9 +17,9 @@ export const CANDY_PRIZES = [
 export function makeCandyCart() {
   return {
     index: 0, // the prize the lamp names next
-    earned: 0, // point prizes paid so far this game, for the proof ledger
+    earned: 0, // point prizes paid so far this game
     extraBallEarned: false, // the top prize pays once per game
-    armed: true, // a pass collects only on entry; re-arms once the ball leaves
+    armed: true, // a pass collects only on entry
     flash: 0,
   };
 }

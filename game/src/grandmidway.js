@@ -7,14 +7,13 @@ import { sfx } from './audio.js';
 
 export const GRAND_MIDWAY_JACKPOT = 100000;
 export const JACKPOT_LANE = { x: 240, y: 1095, r: 26 };
-export const BANK_COMPLETIONS_NEEDED = 2;
 
 export function makeGrandMidway() {
   return {
     active: false,
     jackpotLit: false,
-    spawned: false, // the second ball has been served for this start
-    jackpotsCollected: 0, // paid jackpots this game, for the proof panel
+    spawned: false, // the second ball has been served
+    jackpotsCollected: 0, // paid jackpots this game
     flash: 0,
   };
 }
@@ -68,8 +67,7 @@ export function collectGrandJackpot(game) {
   return GRAND_MIDWAY_JACKPOT;
 }
 
-// The mode ends with the ball: the last ball out clears it, so the next
-// ball starts dark and the lane cannot pay on a ball that is gone.
+// The mode ends with the ball: the last ball out clears it, so the next ball starts dark.
 export function clearGrandMidway(gm) {
   gm.active = false;
   gm.jackpotLit = false;

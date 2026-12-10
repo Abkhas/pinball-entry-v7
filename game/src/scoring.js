@@ -55,8 +55,7 @@ export function addPopup(sc, x, y, text) {
 }
 
 export function tickScoring(sc, dt) {
-  // The combo never decays on a timer: only a whiff or a drain breaks the
-  // streak. The timer is kept as a display value only.
+  // The combo never decays on a timer: only a whiff or a drain breaks it.
   if (sc.comboTimer > 0) sc.comboTimer -= dt;
   for (const p of sc.popups) p.life -= dt;
   sc.popups = sc.popups.filter((p) => p.life > 0);
@@ -79,8 +78,7 @@ export function resetMultiplier(sc) {
 }
 
 // A whiff: the ball reached the flippers without hitting anything since it
-// last left them. The streak breaks and the ladder steps down one rung,
-// never below x2. Returns true when anything actually dropped.
+// last left them. The streak breaks, the ladder steps down one rung.
 export function registerWhiff(sc) {
   const dropped = sc.combo > 0 || sc.multiplier > 2;
   sc.combo = 0;

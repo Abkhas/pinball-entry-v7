@@ -8,7 +8,6 @@ export const TABLE_RIGHT = 912;
 export const TABLE_TOP = 84;
 export const LANE_DIVIDER_X = 848; // plunger lane starts here
 export const DRAIN_Y = 1204;
-export const APRON_Y = 1184;
 
 export const GRAVITY = 1500;
 export const RESTITUTION = 0.42;
@@ -19,12 +18,10 @@ export const MAX_BALL_SPEED = 2100;
 export const AIR_DRAG = 0.12;
 
 export const GRAND_PRIZE = 250000;
-export const JACKPOT_BASE = 250000;
 export const TICKETS_NEEDED = 3;
 export const BALL_SAVE_MS = 5000;
 export const POP_BUMPER_HITS = 150;
 export const POP_BUMPER_VALUE = 250;
-export const RAMP_VALUE = 5000;
 export const TARGET_VALUE = 1000;
 export const ROLLOVER_VALUE = 500;
 export const SPINNER_VALUE = 100;

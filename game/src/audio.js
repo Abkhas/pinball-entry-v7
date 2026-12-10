@@ -21,10 +21,6 @@ export function unlockAudio() {
   audioCtx();
 }
 
-export function setMuted(m) {
-  muted = m;
-}
-
 function tone(freq, dur, type, gain, slideTo) {
   if (muted || !AUDIO_ENABLED) return;
   const ac = audioCtx();
@@ -88,6 +84,12 @@ export const sfx = {
   jackpot() {
     arp([523, 659, 784, 1046], 90, 0.22, 'triangle', 0.14);
   },
+  mystery() { arp([880, 1175, 1568], 70, 0.16, 'triangle', 0.13); },
+  mysteryLit() {
+    tone(784, 0.09, 'triangle', 0.12);
+    setTimeout(() => tone(1568, 0.16, 'triangle', 0.12), 80);
+  },
+  mysteryExtra() { arp([1046, 1318, 1568, 2093], 70, 0.18, 'triangle', 0.14); },
   grandJackpot() {
     tone(262, 0.6, 'sine', 0.1);
     arp([659, 784, 1046, 1318, 1568], 80, 0.22, 'triangle', 0.14);
