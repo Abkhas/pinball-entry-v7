@@ -20,6 +20,14 @@ export function checkDrain(game, b) {
   return 'drained';
 }
 
+// The drain ends the ball only when no ball is left live — a drain in
+// multiball just costs that ball, while the last ball's drain ends the
+// ball, banks the tickets and posts the next ball. BUY-BACK only ever
+// answers the last ball's drain.
+export function drainEndsBall(game) {
+  return game.balls.length === 1;
+}
+
 export function removeBall(game, b) {
   game.balls = game.balls.filter((x) => x !== b);
   sfx.drain();

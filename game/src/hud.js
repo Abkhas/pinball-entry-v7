@@ -15,6 +15,7 @@ import { mysteryPill } from './mystery.js';
 import { rivalPill } from './rival.js';
 import { tradePill } from './trade.js';
 import { encorePill } from './encore.js';
+import { buyBackPill } from './buyback.js';
 import { SNAP_TIME } from './flippers.js';
 import { nextBounty, bountyPaidFor } from './bounty.js';
 
@@ -127,6 +128,10 @@ export function drawHud(ctx, game) {
   if (huPill) pillSegs.push(huPill);
   const myPill = mysteryPill(game.mystery); // a lit ? target names its award beside the window
   if (myPill) pillSegs.push(myPill);
+  // BUY-BACK outranks the rest while its window is open: the rescue is
+  // the live stake, with the key and the seconds left on it.
+  const bbPill = buyBackPill(game);
+  if (bbPill && game.buyback.armed) pillSegs.unshift(bbPill);
   const enPill = encorePill(game.encore); // ENCORE is the highest live window: it outranks the wizards below
   if (enPill) pillSegs.push(enPill);
   const trPill = tradePill(game); // a locked TRADE rate is a live stake, with what it has earned
@@ -165,6 +170,9 @@ export function drawHud(ctx, game) {
       ? '◷ BANK CLOCK — POT SPENT'
       : `◷ BANK CLOCK x${bankClockStep(bt.leftS).mult} • ${Math.max(0, Math.ceil(bt.leftS))}s`);
   }
+  // A spent BUY-BACK rides after the clock: the rescue is history, but the
+  // ball it saved is still the one in play.
+  if (bbPill && !game.buyback.armed) pillSegs.push(bbPill);
   // The ENCORE save counts down live from the ball save: a fresh ball
   // carries 5 seconds of rescue, and the pill names what is left.
   const encoreSecs = ballSave.saveActive
@@ -293,7 +301,7 @@ export function drawProofScreen(ctx, game) {
   ctx.font = 'bold 14px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`SCORE  •  BALL ${ballNumber}/${3 + (game.extraBalls || 0)}  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
-  // The breakdown: every line sums to the total. Eighteen lines ride at
+  // The breakdown: every line sums to the total. Nineteen lines ride at
   // 15px leading, so the ledger ends where fifteen did at 17px and the
   // last chase row never meets the Press-P line.
   const lines = breakdownLines(game);
@@ -312,8 +320,10 @@ export function drawProofScreen(ctx, game) {
     ctx.textAlign = 'left';
     ly += 15;
   }
-  // Total line.
-  ly += 10;
+  // Total line. Nineteen lines ride at 15px leading, so the ledger ends
+  // one line lower than eighteen did — the gaps below shrink a step each
+  // to keep the last chase row clear of the Press-P line.
+  ly += 8;
   ctx.strokeStyle = '#6d1a2d';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -329,7 +339,7 @@ export function drawProofScreen(ctx, game) {
   // The booth tour, on the stub itself: the lit count, the next tour's
   // bonus and the tours done — the same state the dimmed table behind the
   // stub shows, so the proof never leaves the tour to the background.
-  ly += 26;
+  ly += 24;
   const tourLit = game.tour.booths.filter((b) => b.lit).length;
   const tourNext = TOUR_BONUS_BASE * (game.tour.toursCompleted + 1);
   const tourLine = `BOOTH TOUR ${tourLit}/5 — NEXT +${fmt(tourNext)} • ${game.tour.toursCompleted} TOUR${game.tour.toursCompleted === 1 ? '' : 'S'} DONE`;
@@ -344,11 +354,11 @@ export function drawProofScreen(ctx, game) {
   fitFont(ctx, tourLine, 15, w - 100);
   ctx.fillText(tourLine, 480, ly);
   // Multiplier ladder x2 -> x5, current marked.
-  ly += 26;
+  ly += 24;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText('MULTIPLIER LADDER', 480, ly);
-  ly += 26;
+  ly += 24;
   for (let m = 2; m <= 5; m++) {
     const bx = 300 + (m - 2) * 120;
     const cur = m === scoring.multiplier;
@@ -360,8 +370,9 @@ export function drawProofScreen(ctx, game) {
     ctx.font = 'bold 18px sans-serif';
     ctx.fillText(`x${m}`, bx, ly + 6);
   }
-  // Missions with names.
-  ly += 34;
+  // Missions with names. The label clears the current rung's circle
+  // below the ladder, and the stats row clears the third mission row.
+  ly += 40;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`MISSIONS ${missionsDoneCount(modes)}/6`, 480, ly);
@@ -375,7 +386,7 @@ export function drawProofScreen(ctx, game) {
   });
   ctx.textAlign = 'center';
   // Stats row, including the physics story in numbers.
-  ly += 60;
+  ly += 66;
   ctx.font = 'bold 15px sans-serif';
   ctx.fillStyle = '#6d1a2d';
   ctx.fillText(
@@ -398,7 +409,7 @@ export function drawProofScreen(ctx, game) {
   // reads complete even when the score sits below the top five. The header
   // names the bounty on the next row to beat: the chase is a payoff, not
   // just a table — beat ADA for +25,000, beat VERA for +250,000.
-  ly += 22;
+  ly += 20;
   const full = [...HIGH_SCORES, { name: 'YOU', score: scoring.score, you: true }]
     .sort((a, b) => b.score - a.score);
   const rank = full.findIndex((r) => r.you) + 1;
@@ -412,7 +423,7 @@ export function drawProofScreen(ctx, game) {
   ctx.fillStyle = '#7a4a22';
   fitFont(ctx, chaseLine, 16, 660);
   ctx.fillText(chaseLine, 480, ly);
-  ly += 22;
+  ly += 20;
   ctx.font = '18px sans-serif';
   rows.forEach((row) => {
     const trueRank = full.indexOf(row) + 1;
@@ -423,7 +434,7 @@ export function drawProofScreen(ctx, game) {
     ctx.fillText(beaten ? `★ ${trueRank}. ${row.name}` : `${trueRank}. ${row.name}`, 300, ly);
     ctx.textAlign = 'right';
     ctx.fillText(fmt(row.score), 660, ly);
-    ly += 22;
+    ly += 21;
   });
   ctx.textAlign = 'center';
   ctx.font = '13px sans-serif';
@@ -458,13 +469,18 @@ export function breakdownLines(game) {
   const rival = game.rival ? game.rival.earned : 0;
   const trade = game.scoring ? (game.scoring.tradeEarned || 0) : 0;
   const encore = game.encore ? game.encore.earned : 0;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry - mystery - rival - trade - encore);
+  const buyback = game.buyback ? game.buyback.earned : 0;
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry - mystery - rival - trade - encore - buyback);
   const rivalLabel = game.rival && game.rival.purses > 0
     ? `RIVAL — ${game.rival.name} BEATEN ×${game.rival.purses}${game.rival.stakesWon > 0 ? ` • ${game.rival.stakesWon} STAKED` : ''}`
     : 'RIVAL purses';
   const tradeLabel = game.trade && game.trade.trades > 0
     ? `TRADE x${game.trade.lastRate} — ${game.trade.trades} window${game.trade.trades === 1 ? '' : 's'}`
     : 'TRADE windows';
+  const bb = game.buyback;
+  const buybackLabel = bb && bb.rescues > 0
+    ? `BUY-BACK — ${bb.rescues} RESCUE${bb.rescues === 1 ? '' : 'S'} • ${bb.spent} TICKET${bb.spent === 1 ? '' : 'S'} SPENT`
+    : 'BUY-BACK rescues';
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -475,6 +491,7 @@ export function breakdownLines(game) {
     ['Dunk tank prizes', dunk],
     [game.hurryup && game.hurryup.banked ? `HURRY-UP — banked with ${game.hurryup.banked.secondsLeft}s left` : 'HURRY-UP prizes', hurry],
     [game.mystery && game.mystery.last ? `MYSTERY #${game.mystery.last.number} — ${game.mystery.last.label}` : 'MYSTERY prizes', mystery],
+    [buybackLabel, buyback],
     [rivalLabel, rival],
     [tradeLabel, trade],
     ['Champion bounties', bounty],
@@ -542,10 +559,11 @@ export function drawAttract(ctx, game) {
   ctx.fillText('Roll both IN lanes — MYSTERY: hit the ? target for the next named award, 50,000 up to LIGHT GRAND MIDWAY.', 480, 742);
   ctx.fillText('Beat the RIVAL carnival’s live target before the ball drains — steal its 150,000 purse and a ticket.', 480, 764);
   ctx.fillText('Press S to STAKE a ticket on the RIVAL — purse 150,000 → 300,000, lose the ticket if it survives.', 480, 786);
-  ctx.fillText('Press T to TRADE a ticket for the live rate — x2 to x4 for 20 seconds, on top of the combo multiplier.', 480, 808);
-  ctx.fillText('Collect the GRAND MIDWAY jackpot — ENCORE: 750,000 → 1,000,000 → 1,500,000 on the wheel and the lane.', 480, 830);
+  ctx.fillText('Press B at the drain to BUY-BACK — 1 ticket re-serves the same ball, and a staked ticket survives.', 480, 808);
+  ctx.fillText('Press T to TRADE a ticket for the live rate — x2 to x4 for 20 seconds, on top of the combo multiplier.', 480, 830);
+  ctx.fillText('Collect the GRAND MIDWAY jackpot — ENCORE: 750,000 → 1,000,000 → 1,500,000 on the wheel and the lane.', 480, 852);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 844);
+  ctx.fillText('Press ENTER or click to play', 480, 874);
   ctx.restore();
 }

@@ -41,7 +41,7 @@ function drawTicketBooth(ctx) {
   ctx.fillText('SPACE PLUNGER • N NUDGE • P TICKETS', 900, 1248);
   ctx.font = 'bold 11px sans-serif';
   ctx.fillStyle = '#ffd166';
-  ctx.fillText('T TRADE • S STAKES — 1 TICKET → MULTIPLIER / PURSE ×2', 900, 1266);
+  ctx.fillText('T TRADE • S STAKES • B BUY-BACK — 1 TICKET EACH', 900, 1266);
   ctx.restore();
 }
 

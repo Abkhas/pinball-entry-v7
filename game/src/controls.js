@@ -5,9 +5,10 @@ import { nudge, clearTilt } from './ballsave.js';
 import { showBanner } from './modes.js';
 import { addPopup } from './scoring.js';
 import { startCharge, releasePlunger } from './plunger.js';
-import { KEY_PLUNGER, KEY_NUDGE, KEY_PROOF, KEY_START, KEY_TRADE, KEY_STAKES } from './input.js';
+import { KEY_PLUNGER, KEY_NUDGE, KEY_PROOF, KEY_START, KEY_TRADE, KEY_STAKES, KEY_BUYBACK } from './input.js';
 import { buyTrade } from './trade.js';
 import { placeStake } from './rival.js';
+import { useBuyBack } from './buyback.js';
 import { sfx, unlockAudio } from './audio.js';
 
 export function bindControls(game, input, announce) {
@@ -28,6 +29,10 @@ export function bindControls(game, input, announce) {
     }
     if (code === KEY_STAKES && down && game.phase === 'playing' && !game.frozen) {
       placeStake(game); // stake one banked ticket on the live rival, purse ×2
+      return;
+    }
+    if (code === KEY_BUYBACK && down && game.phase === 'playing' && !game.frozen) {
+      useBuyBack(game, announce); // spend one banked ticket, re-serve the same ball
       return;
     }
     if (code === KEY_NUDGE && down && game.phase === 'playing' && !game.frozen) {

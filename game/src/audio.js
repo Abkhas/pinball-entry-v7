@@ -140,5 +140,9 @@ export const sfx = {
     arp([1568, 2093, 2637, 3520, 4186], 70, 0.2, 'triangle', 0.14);
   },
   drain() { tone(320, 0.3, 'sawtooth', 0.08, 90); },
+  buyback() {
+    tone(523, 0.14, 'sine', 0.13);
+    setTimeout(() => arp([784, 1046, 1318], 70, 0.16, 'triangle', 0.13), 110);
+  },
   launch() { tone(160, 0.25, 'sine', 0.1, 640); },
 };

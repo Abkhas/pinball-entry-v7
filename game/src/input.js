@@ -8,6 +8,7 @@ export const KEY_NUDGE = 'KeyN';
 export const KEY_PROOF = 'KeyP';
 export const KEY_TRADE = 'KeyT';
 export const KEY_STAKES = 'KeyS';
+export const KEY_BUYBACK = 'KeyB';
 export const KEY_START = 'Enter';
 
 export function makeInput() {

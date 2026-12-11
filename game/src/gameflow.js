@@ -21,6 +21,7 @@ import { makeMystery, resetMysteryForBall } from './mystery.js';
 import { makeRival, postRival } from './rival.js';
 import { makeTrade } from './trade.js';
 import { makeEncore } from './encore.js';
+import { makeBuyBack, canArmBuyBack, armBuyBack } from './buyback.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -61,6 +62,7 @@ export function startGame(game, announce) {
   game.rival = makeRival(); // a new game posts the opening rival at 600,000
   game.trade = makeTrade(); // a new game restarts the TRADE rate at x2
   game.encore = makeEncore(); // a new game starts the ENCORE ladder dark
+  game.buyback = makeBuyBack(); // a new game starts the BUY-BACK count dark
   game.scoring.tradeMult = 1; // a new game clears any locked TRADE rate
   game.scoring.tradeEarned = 0; // and its earnings
   game.extraBalls = 0;
@@ -108,6 +110,10 @@ export function nextBallOrGameOver(game, announce) {
   game.phase = 'playing';
   resetBank(game.bank);
   game.bank.completions = 0; // a new ball starts the bank count dark
+  game.buyback.armed = false; // a new ball carries a fresh rescue, once per ball
+  game.buyback.leftS = 0;
+  game.buyback.pendingDrain = false;
+  game.buyback.usedThisBall = false;
   postRival(game); // a new ball posts a fresh rival, at your score + 300,000 or the roster base
   resetRollovers(game.table.rollovers);
   resetStars(game.stars);
@@ -234,9 +240,19 @@ export function tickBall(game, b, dt, announce) {
     serveBall(game, announce);
     return false;
   }
-  if (drain === 'drained' && removeBall(game, b)) {
-    endBall(game);
-    return true;
+  if (drain === 'drained') {
+    // BUY-BACK: the last ball's drain opens the rescue window instead of
+    // ending the ball — the ball is held, the 3 seconds run, and B brings
+    // the same ball back with the stake still standing. A drain the rescue
+    // cannot answer ends the ball the old way.
+    if (canArmBuyBack(game)) {
+      armBuyBack(game, b);
+      return false;
+    }
+    if (removeBall(game, b)) {
+      endBall(game);
+      return true;
+    }
   }
   tickBallRecovery(game, b, dt);
   pushTrail(b);

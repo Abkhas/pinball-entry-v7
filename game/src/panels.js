@@ -217,7 +217,7 @@ export function drawRivalCard(ctx, game) {
     ctx.fillText(`★ STAKED ★ PURSE ${fmt(RIVAL_STAKED_PURSE)}`, x + w / 2, y + 62);
     ctx.fillStyle = '#ffb3c1';
     ctx.font = '9px sans-serif';
-    ctx.fillText('BEAT IT OR LOSE THE TICKET', x + w / 2, y + 76);
+    ctx.fillText('DRAIN LOSES IT — B SAVES IT', x + w / 2, y + 76);
   } else {
     const target = rivalTarget(r);
     const gap = Math.max(0, target - game.scoring.score);

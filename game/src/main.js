@@ -28,6 +28,7 @@ import { tickTrade } from './trade.js';
 import { tickEncore } from './encore.js';
 import { checkBounties } from './bounty.js';
 import { drawPanels } from './panels.js';
+import { tickBuyBack, drawBuyBackLamp, drawBuyBackPrompt } from './buyback.js';
 import { sfx } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -104,6 +105,8 @@ function update(dt) {
     if (tickBall(g, b, dt, announce)) return;
   }
   tickBallClock(g);
+  // A spent BUY-BACK window ends the ball the drain was holding.
+  tickBuyBack(g, dt);
 }
 
 // ---- render: the draw modules, in paint order -------------------------------
@@ -123,6 +126,8 @@ function render() {
   drawBanner(ctx, game);
   drawWobble(ctx, game);
   drawBonusLine(ctx, game);
+  drawBuyBackLamp(ctx, game); // the apron lamp, naming the rescue price
+  drawBuyBackPrompt(ctx, game); // the drain prompt, while the window is open
   if (game.showProof) drawProofScreen(ctx, game);
   if (game.phase === 'attract' && !game.frozen) drawAttract(ctx, game);
   if (game.phase === 'gameover' && !game.frozen) drawGameOver(ctx, game);

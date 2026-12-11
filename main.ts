@@ -203,6 +203,22 @@
 // gone from the game source: no query-param staging hook, no staged-state module —
 // the screenshots are photographed from the live game through its
 // playtest handle, and the aim guide and bonus line are live features now.
+// Round 55 polishes the r54 head itself with one more priced system.
+// BUY-BACK is the drain rescue: when the last ball drains, a 3-second
+// window opens — press B to spend 1 BANKED ticket and re-serve the SAME
+// ball, ball count unchanged, once per ball, the rescue paying a flat
+// 5,000. The spent ticket is the same ticket BANK, TRADE and STAKES
+// already contest, now a four-way claim — and a buy-back rescues a staked
+// ticket too, the ball never draining, so the STAKES stake survives. The
+// drain prompt rides the apron at the drain with its countdown bar, the
+// apron lamp names the 1-ticket price on every shot, the HUD pill names
+// the window or the rescue, the receipt strip logs it, the rule stack
+// names it, and the proof stub carries its own BUY-BACK ledger line — the
+// stub grows to nineteen lines. The run climbs 185,000 → 330,000 → 740,000,
+// the rival beaten staked for 300,000 after the ball-2 rescue, and the
+// proof sums exactly to 1,045,000 — chasing VERA at #1 by 5,000, with four
+// bounties paid (ADA, PIP, MAX, ZOE, +250,000) and the HURRY-UP banked at
+// 130,000 with 11s left.
 // Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to

@@ -26,6 +26,7 @@ import { makeMystery } from './mystery.js';
 import { makeRival } from './rival.js';
 import { makeTrade } from './trade.js';
 import { makeEncore } from './encore.js';
+import { makeBuyBack } from './buyback.js';
 
 export function makeStats() {
   return {
@@ -76,6 +77,7 @@ export function makeGame() {
     rival: makeRival(), // RIVAL: the travelling carnival's live target, 150,000 purse + a stolen ticket
     trade: makeTrade(), // TRADE: the moving rate, x2 -> x4, one banked ticket locks it for 20s
     encore: makeEncore(), // ENCORE: the sixth rung above LIGHT GRAND MIDWAY, 750,000 -> 1,500,000
+    buyback: makeBuyBack(), // BUY-BACK: the drain rescue, 1 ticket re-serves the same ball
     extraBalls: 0, // extra balls banked from the cart, played after ball 3
     coasterRamp: 5000, // next coaster ride's base pay; +5,000 a ride, reset on drain
     shotLog: [], // the last shots with what each paid
