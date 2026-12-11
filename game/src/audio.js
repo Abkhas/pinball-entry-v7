@@ -119,6 +119,21 @@ export const sfx = {
   grandCrownJackpot() {
     arp([1568, 2093, 2637, 3520], 70, 0.2, 'triangle', 0.14);
   },
+  rival() {
+    tone(262, 0.5, 'sine', 0.1);
+    arp([784, 1046, 1318, 1568, 2093], 70, 0.16, 'triangle', 0.13);
+  },
+  trade() {
+    tone(1046, 0.1, 'sine', 0.12);
+    setTimeout(() => tone(1568, 0.16, 'sine', 0.12), 90);
+  },
+  encore() {
+    tone(262, 0.8, 'sine', 0.1);
+    arp([1046, 1318, 1568, 2093, 2637, 3136, 3520, 3136, 3520, 4186, 3520, 4186], 55, 0.14, 'triangle', 0.12);
+  },
+  encoreJackpot() {
+    arp([1568, 2093, 2637, 3520, 4186], 70, 0.2, 'triangle', 0.14);
+  },
   drain() { tone(320, 0.3, 'sawtooth', 0.08, 90); },
   launch() { tone(160, 0.25, 'sine', 0.1, 640); },
 };

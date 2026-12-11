@@ -5,6 +5,9 @@ import { bankClockStep, bankClockNext } from './bank-timer.js';
 import { GRAND_CROWN_LADDER, grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { ruleStackLine } from './spec.js';
 import { bountyPaidFor, nextBounty } from './bounty.js';
+import { rivalTarget, RIVAL_PURSE, RIVAL_GROWTH_PER_S } from './rival.js';
+import { tradeRate, tradeNextRate, tradeNextIn, TRADE_WINDOW_S } from './trade.js';
+import { drawEncoreStrip } from './encore.js';
 
 export function fitFont(ctx, text, size, maxW, weight = 'bold') {
   let s = size;
@@ -160,6 +163,112 @@ export function drawBankOrRide(ctx, game) {
   ctx.restore();
 }
 
+// The RIVAL card: the travelling carnival's live target, stacked above
+// the VERA card on the left mid-table — clear of the D rollover, the
+// jewel box and the ferris rail. The name, the target in big numerals,
+// the gap to go, and the purse with its stolen ticket: the whole chase
+// in one card. A beaten rival reads as a win, not a blank.
+export function drawRivalCard(ctx, game) {
+  const r = game.rival;
+  if (!r) return;
+  const x = 150, y = 334, w = 174, h = 86;
+  board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ff6fa5';
+  fitFont(ctx, '★ RIVAL CARNIVAL ★', 11, w - 16);
+  ctx.fillText('★ RIVAL CARNIVAL ★', x + w / 2, y + 14);
+  ctx.fillStyle = PALETTE.gold;
+  fitFont(ctx, r.name, 12, w - 16);
+  ctx.fillText(r.name, x + w / 2, y + 30);
+  if (r.beaten) {
+    ctx.fillStyle = '#80ed99';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(`BEATEN! +${fmt(RIVAL_PURSE)}`, x + w / 2, y + 50);
+    ctx.fillStyle = '#fff3d6';
+    fitFont(ctx, `PURSE + TICKET STOLEN • ${r.purses} THIS GAME`, 10, w - 16, 'normal');
+    ctx.fillText(`PURSE + TICKET STOLEN • ${r.purses} THIS GAME`, x + w / 2, y + 66);
+    ctx.fillStyle = '#ffb3c1';
+    ctx.font = '9px sans-serif';
+    ctx.fillText('NEXT RIVAL POSTS NEXT BALL', x + w / 2, y + 79);
+  } else {
+    const target = rivalTarget(r);
+    const gap = Math.max(0, target - game.scoring.score);
+    ctx.fillStyle = '#fff3d6';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(`TARGET ${fmt(target)}`, x + w / 2, y + 50);
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '10px sans-serif';
+    ctx.fillText(`YOU ${fmt(game.scoring.score)} — ${fmt(gap)} TO GO`, x + w / 2, y + 66);
+    ctx.fillStyle = '#ffb3c1';
+    ctx.font = '9px sans-serif';
+    ctx.fillText(`BEAT IT: +${fmt(RIVAL_PURSE)} + 1 TICKET • +${fmt(RIVAL_GROWTH_PER_S)}/s`, x + w / 2, y + 79);
+  }
+  ctx.restore();
+}
+
+// TRADE: the moving-rate exchange, stacked under the BANK-or-RIDE board
+// — the rate ticks live and prints huge, the cost and the window print
+// beside it. One ticket locks the rate for 20 seconds; the board names
+// the trade-off against banking, so the choice is priced, not guessed.
+// Hidden while a mode banner is up, like the board above it.
+export function drawTradeBoard(ctx, game) {
+  const { modes } = game;
+  if (modes.banner) return;
+  const t = game.trade;
+  if (!t) return;
+  const x = 330, y = 612, w = 410, h = 58, cx = x + w / 2;
+  board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  const rate = tradeRate(t);
+  // Line 1: the rate, huge — the locked rate while a window is live,
+  // the ticking live rate otherwise — with the next rung and its countdown.
+  const left = '⇄ TRADE  ';
+  const mid = `x${t.active ? t.boughtRate : rate}`;
+  const right = t.active
+    ? `  — LOCKED • ${Math.max(0, Math.ceil(t.timeLeft))}s LEFT`
+    : `  — NEXT x${tradeNextRate(t)} IN ${Math.ceil(tradeNextIn(t))}s`;
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 13px sans-serif';
+  const leftW = ctx.measureText(left).width;
+  ctx.font = 'bold 26px sans-serif';
+  const midW = ctx.measureText(mid).width;
+  ctx.font = '12px sans-serif';
+  const rightW = ctx.measureText(right).width;
+  const totalW = leftW + midW + rightW;
+  let lx = cx - totalW / 2;
+  ctx.fillStyle = '#ffb3c1';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(left, lx, y + 20);
+  lx += leftW;
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(mid, lx, y + 23);
+  lx += midW;
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = '12px sans-serif';
+  ctx.fillText(right, lx, y + 20);
+  // Line 2: the price — or the window's earnings while it is live.
+  ctx.textAlign = 'center';
+  const line2 = t.active
+    ? `LOCKED x${t.boughtRate} • EARNED +${fmt(game.scoring.tradeEarned || 0)} • 1 TICKET SPENT`
+    : (modes.ticketsEarned >= 1
+      ? `PRESS T — 1 TICKET LOCKS x${rate} FOR ${TRADE_WINDOW_S}s`
+      : 'NEED 1 TICKET — EARN TICKETS ON THE RAMPS');
+  ctx.fillStyle = t.active ? '#80ed99' : '#fff3d6';
+  fitFont(ctx, line2, 12, w - 20, 'normal');
+  ctx.fillText(line2, cx, y + 38);
+  // Line 3: the ladder and the trade-off against the bank.
+  ctx.fillStyle = '#ffb3c1';
+  fitFont(ctx, 'x2 → x3 → x4 → x3 — TICKS EVERY 3s • 1 TICKET = UP TO 30,000 BANKED', 10, w - 20);
+  ctx.fillText('x2 → x3 → x4 → x3 — TICKS EVERY 3s • 1 TICKET = UP TO 30,000 BANKED', cx, y + 52);
+  ctx.restore();
+}
+
 // The receipt strip: the last four shots with what each paid, and the
 // rule stack under it — each rung's trigger and payoff — on every shot.
 export function drawReceiptStrip(ctx, game) {
@@ -188,6 +297,9 @@ export function drawReceiptStrip(ctx, game) {
 export function drawPanels(ctx, game) {
   if (game.phase !== 'playing' || game.showProof) return;
   drawBossCard(ctx, game);
+  drawRivalCard(ctx, game);
   drawBankOrRide(ctx, game);
+  drawTradeBoard(ctx, game);
+  drawEncoreStrip(ctx, game);
   drawReceiptStrip(ctx, game);
 }

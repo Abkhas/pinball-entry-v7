@@ -3,6 +3,7 @@ import { showBanner } from './modes.js';
 import { makeBall } from './physics.js';
 import { PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
 import { addPopup, fmt, logScore } from './scoring.js';
+import { startEncore } from './encore.js';
 import { sfx } from './audio.js';
 
 export const GRAND_MIDWAY_JACKPOT = 100000;
@@ -64,6 +65,9 @@ export function collectGrandJackpot(game) {
   gm.active = false;
   gm.spawned = false;
   showBanner(game.modes, 'GRAND MIDWAY JACKPOT WON!', `Jackpot ${fmt(GRAND_MIDWAY_JACKPOT)} — the midway roars!`);
+  // Winning the grand starts ENCORE: the crowd wants one more number,
+  // at higher stakes than the grand itself.
+  startEncore(game);
   return GRAND_MIDWAY_JACKPOT;
 }
 

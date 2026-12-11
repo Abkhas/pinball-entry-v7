@@ -39,6 +39,9 @@ function drawTicketBooth(ctx) {
   ctx.fillText('Z / ← LEFT FLIPPER', 900, 1212);
   ctx.fillText('/ / → RIGHT FLIPPER', 900, 1230);
   ctx.fillText('SPACE PLUNGER • N NUDGE • P TICKETS', 900, 1248);
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText('T TRADE — 1 TICKET → LIVE MULTIPLIER', 900, 1266);
   ctx.restore();
 }
 

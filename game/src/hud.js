@@ -12,6 +12,9 @@ import { fitFont } from './panels.js';
 import { bankClockStep } from './bank-timer.js';
 import { hurryUpPill } from './hurryup.js';
 import { mysteryPill } from './mystery.js';
+import { rivalPill } from './rival.js';
+import { tradePill } from './trade.js';
+import { encorePill } from './encore.js';
 import { SNAP_TIME } from './flippers.js';
 import { nextBounty, bountyPaidFor } from './bounty.js';
 
@@ -124,6 +127,12 @@ export function drawHud(ctx, game) {
   if (huPill) pillSegs.push(huPill);
   const myPill = mysteryPill(game.mystery); // a lit ? target names its award beside the window
   if (myPill) pillSegs.push(myPill);
+  const enPill = encorePill(game.encore); // ENCORE is the highest live window: it outranks the wizards below
+  if (enPill) pillSegs.push(enPill);
+  const trPill = tradePill(game); // a locked TRADE rate is a live stake, with what it has earned
+  if (trPill) pillSegs.push(trPill);
+  const riPill = rivalPill(game); // a close RIVAL chase names the gap to go
+  if (riPill) pillSegs.push(riPill);
   if (gcActive) {
     const next = grandCrownNext(gc);
     pillSegs.push(next !== null
@@ -156,11 +165,11 @@ export function drawHud(ctx, game) {
       ? '◷ BANK CLOCK — POT SPENT'
       : `◷ BANK CLOCK x${bankClockStep(bt.leftS).mult} • ${Math.max(0, Math.ceil(bt.leftS))}s`);
   }
-  const encoreSecs = game.encoreText
-    ? (game.encoreText.match(/([\d.]+)s/) || [])[1]
-    : (ballSave.saveActive
-      ? Math.max(0, (ballSave.saveUntil - performance.now()) / 1000).toFixed(1)
-      : null);
+  // The ENCORE save counts down live from the ball save: a fresh ball
+  // carries 5 seconds of rescue, and the pill names what is left.
+  const encoreSecs = ballSave.saveActive
+    ? Math.max(0, (ballSave.saveUntil - performance.now()) / 1000).toFixed(1)
+    : null;
   if (encoreSecs) {
     pillSegs.push(chActive ? `ENCORE ${encoreSecs}s` : `ENCORE SAVE ${encoreSecs}s`);
   }
@@ -284,8 +293,8 @@ export function drawProofScreen(ctx, game) {
   ctx.font = 'bold 14px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`SCORE  •  BALL ${ballNumber}/${3 + (game.extraBalls || 0)}  •  MULTIPLIER x${scoring.multiplier}`, 480, y + 200);
-  // The breakdown: every line sums to the total. Fifteen lines ride at
-  // 17px leading, so the ledger ends where fourteen did at 18px and the
+  // The breakdown: every line sums to the total. Eighteen lines ride at
+  // 15px leading, so the ledger ends where fifteen did at 17px and the
   // last chase row never meets the Press-P line.
   const lines = breakdownLines(game);
   ctx.textAlign = 'left';
@@ -293,23 +302,23 @@ export function drawProofScreen(ctx, game) {
   let ly = y + 250;
   ctx.fillStyle = '#6d1a2d';
   ctx.fillText('HOW THE SCORE WAS WON', x + 40, ly);
-  ly += 34;
-  ctx.font = '18px sans-serif';
+  ly += 30;
+  ctx.font = '17px sans-serif';
   for (const [label, value] of lines) {
     ctx.fillStyle = '#3a1c07';
     ctx.fillText(label, x + 40, ly);
     ctx.textAlign = 'right';
     ctx.fillText(fmt(value), x + w - 40, ly);
     ctx.textAlign = 'left';
-    ly += 17;
+    ly += 15;
   }
   // Total line.
-  ly += 6;
+  ly += 10;
   ctx.strokeStyle = '#6d1a2d';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x + 40, ly - 22);
-  ctx.lineTo(x + w - 40, ly - 22);
+  ctx.moveTo(x + 40, ly - 18);
+  ctx.lineTo(x + w - 40, ly - 18);
   ctx.stroke();
   ctx.font = 'bold 22px sans-serif';
   ctx.fillStyle = '#6d1a2d';
@@ -320,7 +329,7 @@ export function drawProofScreen(ctx, game) {
   // The booth tour, on the stub itself: the lit count, the next tour's
   // bonus and the tours done — the same state the dimmed table behind the
   // stub shows, so the proof never leaves the tour to the background.
-  ly += 30;
+  ly += 26;
   const tourLit = game.tour.booths.filter((b) => b.lit).length;
   const tourNext = TOUR_BONUS_BASE * (game.tour.toursCompleted + 1);
   const tourLine = `BOOTH TOUR ${tourLit}/5 — NEXT +${fmt(tourNext)} • ${game.tour.toursCompleted} TOUR${game.tour.toursCompleted === 1 ? '' : 'S'} DONE`;
@@ -335,11 +344,11 @@ export function drawProofScreen(ctx, game) {
   fitFont(ctx, tourLine, 15, w - 100);
   ctx.fillText(tourLine, 480, ly);
   // Multiplier ladder x2 -> x5, current marked.
-  ly += 30;
+  ly += 26;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText('MULTIPLIER LADDER', 480, ly);
-  ly += 30;
+  ly += 26;
   for (let m = 2; m <= 5; m++) {
     const bx = 300 + (m - 2) * 120;
     const cur = m === scoring.multiplier;
@@ -352,11 +361,11 @@ export function drawProofScreen(ctx, game) {
     ctx.fillText(`x${m}`, bx, ly + 6);
   }
   // Missions with names.
-  ly += 40;
+  ly += 34;
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(`MISSIONS ${missionsDoneCount(modes)}/6`, 480, ly);
-  ly += 28;
+  ly += 24;
   ctx.font = '15px sans-serif';
   modes.missions.forEach((m, i) => {
     const col = i % 2 === 0 ? 200 : 560;
@@ -373,7 +382,7 @@ export function drawProofScreen(ctx, game) {
     `LONGEST BALL ${stats.longestBallS.toFixed(1)}s   •   BALLS SAVED ${stats.ballsSaved}   •   BEST COMBO x${stats.bestCombo}${game.crown && game.crown.keptAcrossDrain > 0 ? `   •   CROWN KEPT ×${game.crown.keptAcrossDrain}` : ''}`,
     480, ly,
   );
-  ly += 20;
+  ly += 16;
   ctx.font = 'bold 13px sans-serif';
   ctx.fillStyle = '#7a4a22';
   ctx.fillText(
@@ -381,7 +390,7 @@ export function drawProofScreen(ctx, game) {
     480, ly,
   );
   // The rule stack, repeated on the proof: each rung's trigger and payoff.
-  ly += 20;
+  ly += 16;
   ctx.fillStyle = '#6d1a2d';
   fitFont(ctx, ruleStackLine(), 12, 620);
   ctx.fillText(ruleStackLine(), 480, ly);
@@ -389,7 +398,7 @@ export function drawProofScreen(ctx, game) {
   // reads complete even when the score sits below the top five. The header
   // names the bounty on the next row to beat: the chase is a payoff, not
   // just a table — beat ADA for +25,000, beat VERA for +250,000.
-  ly += 26;
+  ly += 22;
   const full = [...HIGH_SCORES, { name: 'YOU', score: scoring.score, you: true }]
     .sort((a, b) => b.score - a.score);
   const rank = full.findIndex((r) => r.you) + 1;
@@ -403,7 +412,7 @@ export function drawProofScreen(ctx, game) {
   ctx.fillStyle = '#7a4a22';
   fitFont(ctx, chaseLine, 16, 660);
   ctx.fillText(chaseLine, 480, ly);
-  ly += 26;
+  ly += 22;
   ctx.font = '18px sans-serif';
   rows.forEach((row) => {
     const trueRank = full.indexOf(row) + 1;
@@ -419,7 +428,8 @@ export function drawProofScreen(ctx, game) {
   ctx.textAlign = 'center';
   ctx.font = '13px sans-serif';
   ctx.fillStyle = '#7a4a22';
-  ctx.fillText('Press P to return to the table', 480, y + h - 24);
+  // The Press-P line sits below the last chase row, never between rows.
+  ctx.fillText('Press P to return to the table', 480, ly + 4);
   ctx.restore();
 }
 
@@ -445,7 +455,16 @@ export function breakdownLines(game) {
   const hurry = game.hurryup ? game.hurryup.earned : 0;
   const mystery = game.mystery ? game.mystery.earned : 0;
   const bounty = game.bounty ? game.bounty.earned : 0;
-  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry - mystery);
+  const rival = game.rival ? game.rival.earned : 0;
+  const trade = game.scoring ? (game.scoring.tradeEarned || 0) : 0;
+  const encore = game.encore ? game.encore.earned : 0;
+  const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry - mystery - rival - trade - encore);
+  const rivalLabel = game.rival && game.rival.purses > 0
+    ? `RIVAL — ${game.rival.name} BEATEN ×${game.rival.purses}`
+    : 'RIVAL purses';
+  const tradeLabel = game.trade && game.trade.trades > 0
+    ? `TRADE x${game.trade.lastRate} — ${game.trade.trades} window${game.trade.trades === 1 ? '' : 's'}`
+    : 'TRADE windows';
   return [
     ['Bumpers, targets & lanes (play)', play],
     ['Mission prizes', missions],
@@ -456,12 +475,15 @@ export function breakdownLines(game) {
     ['Dunk tank prizes', dunk],
     [game.hurryup && game.hurryup.banked ? `HURRY-UP — banked with ${game.hurryup.banked.secondsLeft}s left` : 'HURRY-UP prizes', hurry],
     [game.mystery && game.mystery.last ? `MYSTERY #${game.mystery.last.number} — ${game.mystery.last.label}` : 'MYSTERY prizes', mystery],
+    [rivalLabel, rival],
+    [tradeLabel, trade],
     ['Champion bounties', bounty],
     ['GRAND PRIZE jackpots', jackpot],
     ['GRAND MIDWAY jackpots', grandMidway],
     ['CHAMPION jackpots', champion],
     ['MIDWAY CROWN jackpots', crown],
     ['GRAND CROWN jackpots', grandCrown],
+    ['ENCORE jackpots', encore],
   ];
 }
 
@@ -510,16 +532,19 @@ export function drawAttract(ctx, game) {
   ctx.fillText('THE CARNIVAL TABLE', 480, 524);
   ctx.font = '18px sans-serif';
   ctx.fillText('Tickets → Prizes → GRAND PRIZE', 480, 566);
-  ctx.fillText('Earn tickets by aiming. Three tickets light the GRAND PRIZE.', 480, 590);
-  ctx.fillText('Light all five booths to complete the tour — three skill-shot tiers on the plunger.', 480, 614);
-  ctx.fillText('Complete R-I-N-G-S twice in one ball — GRAND MIDWAY multiball, JACKPOT lane pays 100,000.', 480, 638);
-  ctx.fillText('Complete R-I-N-G-S a third time — CHAMPION wizard mode, jackpots up to 400,000.', 480, 662);
-  ctx.fillText('Complete CHAMPION — MIDWAY CROWN: the FERRIS WHEEL pays 750,000 and poppers pay 5×.', 480, 686);
-  ctx.fillText('Bank three CROWN JEWELS while the crown is lit — GRAND CROWN: jackpots up to 1,000,000.', 480, 710);
-  ctx.fillText('Complete the BOOTH TOUR — HURRY-UP: 18s, 200,000 cooling 10,000/s, bank it on the CAROUSEL spinner.', 480, 734);
-  ctx.fillText('Roll both IN lanes — MYSTERY: hit the ? target for the next named award, 50,000 up to LIGHT GRAND MIDWAY.', 480, 758);
+  ctx.fillText('Earn tickets by aiming. Three tickets light the GRAND PRIZE.', 480, 588);
+  ctx.fillText('Light all five booths to complete the tour — three skill-shot tiers on the plunger.', 480, 610);
+  ctx.fillText('Complete R-I-N-G-S twice in one ball — GRAND MIDWAY multiball, JACKPOT lane pays 100,000.', 480, 632);
+  ctx.fillText('Complete R-I-N-G-S a third time — CHAMPION wizard mode, jackpots up to 400,000.', 480, 654);
+  ctx.fillText('Complete CHAMPION — MIDWAY CROWN: the FERRIS WHEEL pays 750,000 and poppers pay 5×.', 480, 676);
+  ctx.fillText('Bank three CROWN JEWELS while the crown is lit — GRAND CROWN: jackpots up to 1,000,000.', 480, 698);
+  ctx.fillText('Complete the BOOTH TOUR — HURRY-UP: 18s, 200,000 cooling 10,000/s, bank it on the CAROUSEL spinner.', 480, 720);
+  ctx.fillText('Roll both IN lanes — MYSTERY: hit the ? target for the next named award, 50,000 up to LIGHT GRAND MIDWAY.', 480, 742);
+  ctx.fillText('Beat the RIVAL carnival’s live target before the ball drains — steal its 150,000 purse and a ticket.', 480, 764);
+  ctx.fillText('Press T to TRADE a ticket for the live rate — x2 to x4 for 20 seconds, on top of the combo multiplier.', 480, 786);
+  ctx.fillText('Collect the GRAND MIDWAY jackpot — ENCORE: 750,000 → 1,000,000 → 1,500,000 on the wheel and the lane.', 480, 808);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
-  ctx.fillText('Press ENTER or click to play', 480, 792);
+  ctx.fillText('Press ENTER or click to play', 480, 844);
   ctx.restore();
 }

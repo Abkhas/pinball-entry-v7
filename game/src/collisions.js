@@ -5,6 +5,7 @@ import { hitDropTarget, bankComplete, resetBank, hitRollover, rolloversLitCount,
 import { hitStarTarget } from './targets.js';
 import { hitJackpotLane, startGrandMidway, relightGrandJackpot, collectGrandJackpot, GRAND_MIDWAY_JACKPOT, JACKPOT_LANE } from './grandmidway.js';
 import { startChampion, collectChampionJackpot } from './champion.js';
+import { collectEncoreJackpot } from './encore.js';
 import { collectGrandCrownJackpot } from './grand-crown.js';
 import { bankJewel } from './crown-jewel.js';
 import { CROWN_POPPER_MULT } from './crown.js';
@@ -130,9 +131,10 @@ export function collideBall(game, b) {
   // pays the jackpot and ends the mode — the balls already live keep
   // playing. The lane only pays while it is lit, so a dead lane is just
   // a lane, never a farm. While GRAND CROWN is live the same lane pays the
-  // grand ladder instead, rung by rung; while CHAMPION is live it pays the
-  // wizard ladder instead.
-  if (hitJackpotLane(b, g.grandMidway, g.champion.active || g.grandCrown.active)) {
+  // grand ladder instead, rung by rung; while ENCORE is live it pays the
+  // encore ladder instead — the freshest, highest window pays first;
+  // while CHAMPION is live it pays the wizard ladder instead.
+  if (hitJackpotLane(b, g.grandMidway, g.champion.active || g.grandCrown.active || (g.encore && g.encore.active))) {
     if (g.grandCrown.active) {
       // One rung per pass through the lane: a ball parked in the trigger
       // pays once, then the lane re-arms only after every ball leaves it.
@@ -143,6 +145,18 @@ export function collideBall(game, b) {
           g.scoring.score += jp;
           logScore('GRAND_CROWN_JACKPOT', jp, g.scoring.score);
           addPopup(g.scoring, JACKPOT_LANE.x, JACKPOT_LANE.y - 40, `GRAND CROWN JACKPOT +${fmt(jp)}`);
+        }
+      }
+    } else if (g.encore && g.encore.active) {
+      // One rung per pass: a ball parked in the trigger pays once, then
+      // the lane re-arms only after every ball leaves it.
+      if (g.encore.laneArmed) {
+        g.encore.laneArmed = false;
+        const jp = collectEncoreJackpot(g);
+        if (jp > 0) {
+          g.scoring.score += jp;
+          logScore('ENCORE_JACKPOT', jp, g.scoring.score);
+          addPopup(g.scoring, JACKPOT_LANE.x, JACKPOT_LANE.y - 40, `ENCORE JACKPOT +${fmt(jp)}`);
         }
       }
     } else if (g.champion.active) {

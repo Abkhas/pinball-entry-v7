@@ -57,20 +57,25 @@ export function tickHurryUp(game, dt) {
 }
 
 // One spinner strike banks the current decaying value and closes the window.
+// A live TRADE window multiplies the bank on top of it: the base value is
+// the HURRY-UP prize, the extra the rate adds is the TRADE's earnings.
 export function tryBankHurryUp(game) {
   const hu = game.hurryup;
   if (!hu || !hu.active) return 0;
   const value = hurryUpValue(hu);
+  const tradeMult = game.scoring.tradeMult || 1;
+  const total = value * tradeMult;
   const secondsLeft = hurryUpSecondsLeft(hu);
   hu.active = false;
   hu.banked = { value, secondsLeft };
   hu.earned += value;
-  game.scoring.score += value;
-  logScore('HURRY-UP', value, game.scoring.score);
+  if (tradeMult > 1) game.scoring.tradeEarned = (game.scoring.tradeEarned || 0) + (total - value);
+  game.scoring.score += total;
+  logScore('HURRY-UP', total, game.scoring.score);
   registerAimedHit(game.scoring);
-  addPopup(game.scoring, 480, 860, `HURRY-UP +${fmt(value)} • ${secondsLeft}s LEFT`);
+  addPopup(game.scoring, 480, 860, `HURRY-UP +${fmt(total)} • ${secondsLeft}s LEFT`);
   sfx.jackpot();
-  return value;
+  return total;
 }
 
 // The HUD pill segment while a window is live: the live value and seconds left.

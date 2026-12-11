@@ -20,6 +20,8 @@ export function makeScoring() {
     hitsSinceFlipper: 0, // aimed hits since the ball last left the flippers
     tickets: 0, // ticket progress toward the next lock (3 ramp hits = 1 ticket)
     popups: [], // {x, y, text, life, maxLife}
+    tradeMult: 1, // the TRADE window's locked rate, 1 when no window is live
+    tradeEarned: 0, // the extra the live TRADE rate has added, for the proof ledger
   };
 }
 
@@ -39,7 +41,12 @@ export function registerAimedHit(sc) {
 
 export function award(sc, x, y, base, label) {
   const comboBonus = Math.min(2500, sc.combo > 1 ? (sc.combo - 1) * 250 : 0);
-  const value = base * sc.multiplier + comboBonus;
+  const baseValue = base * sc.multiplier + comboBonus;
+  // A live TRADE window multiplies the shot on top of the combo ladder,
+  // and the extra it adds is the trade's earnings, tracked exactly.
+  const tradeMult = sc.tradeMult || 1;
+  const value = baseValue * tradeMult;
+  if (tradeMult > 1) sc.tradeEarned = (sc.tradeEarned || 0) + (value - baseValue);
   sc.score += value;
   logScore(label || 'award', value, sc.score);
   registerAimedHit(sc);

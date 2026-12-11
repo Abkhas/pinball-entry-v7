@@ -40,10 +40,15 @@ export function tickBankTimer(game, dt) {
     bt.banked = null;
     return;
   }
-  if (n !== bt.lastTickets) {
+  if (n > bt.lastTickets) {
+    // A NEW ticket re-arms the clock to 49s and clears the old bank record.
     bt.leftS = BANK_WINDOW_S;
     bt.lastTickets = n;
     bt.banked = null;
+  } else {
+    // Spending a ticket (a TRADE) never re-arms the clock: the pot keeps
+    // cooling from where it was, and the old bank record stands.
+    bt.lastTickets = n;
   }
   if (bt.leftS > 0) {
     bt.leftS -= dt;

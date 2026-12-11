@@ -170,6 +170,24 @@
 // steps collected this cycle. The HUD pill names the lit award, the receipt
 // strip logs each bank, and the proof stub carries its own MYSTERY ledger
 // line — #1 50,000 — inside the exact-sum 520,000, now fifteen lines.
+// Round 53 polishes the r43 head itself with three genuinely NEW
+// interlocking systems on top of MIDWAY's dozen-plus: a RIVAL carnival
+// posts a live target that grows 1,000/s while you play — beat it before
+// the ball drains to steal its 150,000 purse and a ticket, the card
+// stacked above VERA's on the left mid-table; a TRADE exchange prints its
+// moving rate huge under the BANK-or-RIDE board — x2 → x3 → x4, one step
+// every 3s — and one banked ticket locks the rate for 20 seconds on top
+// of the combo multiplier, the extra tracked exactly; and ENCORE, the
+// sixth rung above LIGHT GRAND MIDWAY — collecting the GRAND MIDWAY
+// jackpot starts a 30-second second peak, 750,000 → 1,000,000 → 1,500,000
+// on the FERRIS WHEEL and the JACKPOT lane, with its own strip under the
+// MYSTERY pips. The proof stub grows to eighteen lines — RIVAL, TRADE and
+// ENCORE each carry their own exact ledger line inside the exact-sum
+// 1,000,000, chasing VERA at #1 — and the Press-P line now sits below the
+// last chase row instead of between rows. The staged-state machinery is
+// gone from the game source: no query-param staging hook, no staged-state module —
+// the screenshots are photographed from the live game through its
+// playtest handle, and the aim guide and bonus line are live features now.
 // Static files only: game/index.html
 // and its ES modules load offline in a desktop browser, no library and no
 // network request; this file copies game/ and screenshots/ beside it to

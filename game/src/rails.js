@@ -4,6 +4,7 @@ import { pathPointAt, pathTangentAt, ORBIT_ENTRY_SPEED, COASTER_ENTRY_SPEED } fr
 import { award, addPopup, feedTicketMeter, fmt, logScore, raiseMultiplier } from './scoring.js';
 import { progressMission, earnTicket, collectJackpot } from './modes.js';
 import { collectChampionJackpot } from './champion.js';
+import { collectEncoreJackpot } from './encore.js';
 import { collectCrownJackpot } from './crown.js';
 import { collectGrandCrownJackpot } from './grand-crown.js';
 import { JEWEL_ENTRY, JEWEL_DROP, bankJewel } from './crown-jewel.js';
@@ -89,6 +90,15 @@ export function onRampComplete(game, which, b) {
         sc.score += jp;
         logScore('CROWN_JACKPOT', jp, sc.score);
         addPopup(sc, b.x, b.y - 30, `CROWN JACKPOT +${fmt(jp)}`);
+      }
+    } else if (game.encore && game.encore.active) {
+      // ENCORE pays on the FERRIS WHEEL too, after the crown's one-shot
+      // jackpot — the crown's single prize is never blocked by the ladder.
+      const jp = collectEncoreJackpot(game);
+      if (jp > 0) {
+        sc.score += jp;
+        logScore('ENCORE_JACKPOT', jp, sc.score);
+        addPopup(sc, b.x, b.y - 30, `ENCORE JACKPOT +${fmt(jp)}`);
       }
     } else if (game.champion.active) {
       const jp = collectChampionJackpot(game);

@@ -2,6 +2,7 @@
 import { FERRIS_WHEEL_CX, FERRIS_WHEEL_CY, FERRIS_WHEEL_R } from './table.js';
 import { WARM_LIGHTS } from './palette.js';
 import { championCurrent, championNext } from './champion.js';
+import { encoreCurrent, encoreNext } from './encore.js';
 import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { drawJewelRail } from './crown-jewel.js';
 import { fmt } from './scoring.js';
@@ -66,7 +67,7 @@ function drawFerrisWheel(ctx, t, jackpotLit) {
 
 export function drawRamps(ctx, game, t) {
   const { table, modes } = game;
-  drawFerrisWheel(ctx, t, modes.jackpotLit || (game.champion && game.champion.active));
+  drawFerrisWheel(ctx, t, modes.jackpotLit || (game.champion && game.champion.active) || (game.encore && game.encore.active));
 
   ctx.save();
   ctx.strokeStyle = modes.jackpotLit ? '#ffd166' : '#ffb703';
@@ -115,7 +116,13 @@ export function drawRamps(ctx, game, t) {
       ? `★ CHAMPION — ${fmt(championCurrent(ch))} → ${fmt(championNext(ch))} ★`
       : `★ CHAMPION — FINAL ${fmt(championCurrent(ch))} ★`)
     : null;
-  ctx.fillText(gcLabel || champLabel || (modes.jackpotLit ? '★ GRAND PRIZE LIT — 250,000 ★' : 'RAMP — 5,000  •  JACKPOT 250,000'), 480, 140);
+  const en = game.encore;
+  const encoreLabel = en && en.active
+    ? (encoreNext(en) !== null
+      ? `★ ENCORE — ${fmt(encoreCurrent(en))} → ${fmt(encoreNext(en))} ★`
+      : `★ ENCORE — FINAL ${fmt(encoreCurrent(en))} ★`)
+    : null;
+  ctx.fillText(gcLabel || encoreLabel || champLabel || (modes.jackpotLit ? '★ GRAND PRIZE LIT — 250,000 ★' : 'RAMP — 5,000  •  JACKPOT 250,000'), 480, 140);
   ctx.restore();
 
   // CROWN JEWEL rail and vault: the raised rail up the left wall, arcing

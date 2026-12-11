@@ -1,6 +1,6 @@
 // main.js — the conductor. Boot, the fixed-timestep loop, and the wiring:
 import { GAME_W, GAME_H, FIXED_DT } from './constants.js';
-import { makeGame, applyStagedState } from './state.js';
+import { makeGame } from './state.js';
 import { tickCollisionFx } from './collisions.js';
 import { nextBallOrGameOver, tickBall, tickBallClock } from './gameflow.js';
 import { tickModes, maybeSpawnMultiball } from './modes.js';
@@ -23,6 +23,9 @@ import { drawHud, drawBanner, drawWobble, drawProofScreen, drawGameOver, drawBon
 import { tickBankTimer } from './bank-timer.js';
 import { tickHurryUp, drawHurryUp } from './hurryup.js';
 import { drawMystery } from './mystery.js';
+import { tickRival, checkRival } from './rival.js';
+import { tickTrade } from './trade.js';
+import { tickEncore } from './encore.js';
 import { checkBounties } from './bounty.js';
 import { drawPanels } from './panels.js';
 import { sfx } from './audio.js';
@@ -38,12 +41,6 @@ window.__scoreLog = SCORE_LOG;
 const input = makeInput();
 bindInput(input, canvas);
 
-const params = new URLSearchParams(location.search);
-const shotName = params.get('shot');
-if (shotName) {
-  applyStagedState(game, shotName);
-  document.title = `MIDWAY — ${shotName}`;
-}
 const statusEl = document.getElementById('status');
 function announce(msg) {
   if (statusEl) statusEl.textContent = msg;
@@ -67,12 +64,14 @@ function update(dt) {
   tickPlunger(g.plunger, dt);
   tickModes(g.modes, dt);
   tickScoring(g.scoring, dt);
+  checkRival(g); // the rival's purse can push the score over a bounty row
   checkBounties(g); // VERA'S BOUNTY: a crossed high-score row pays once, on play score only
   tickCollisionFx(g, dt);
   tickBank(g.bank);
   tickStars(g.stars);
   tickGrandMidway(g.grandMidway);
   tickChampion(g, dt);
+  tickEncore(g, dt);
   tickCrown(g, dt);
   tickGrandCrown(g, dt);
   tickRollovers(g.table.rollovers);
@@ -81,14 +80,24 @@ function update(dt) {
   if (g.scoring.combo > g.stats.bestCombo) g.stats.bestCombo = g.scoring.combo;
 
   if (g.phase === 'bonus') {
+    // The bonus countdown line rides the apron while the bonus counts down.
+    g.bonusLine = { value: g.bonus.countValue, mult: g.scoring.multiplier };
     tickBonus(g.bonus, dt, () => nextBallOrGameOver(g, announce));
     return;
   }
+  g.bonusLine = null;
   if (g.phase !== 'playing') return;
 
   // The bank pot only cools while a ball is live.
   tickBankTimer(g, dt);
   tickHurryUp(g, dt); // the HURRY-UP window cools while a ball is live
+  tickRival(g, dt); // the RIVAL target grows while a ball is live
+  tickTrade(g, dt); // the TRADE rate ticks, and a locked window counts down
+  // The aim line shows while the plunger charges, from the staged ball
+  // toward the skill lanes.
+  g.aimGuide = g.plunger.charging && g.balls.length > 0
+    ? { x0: g.balls[0].x, y0: g.balls[0].y, x1: 630, y1: 740 }
+    : null;
   maybeSpawnMultiball(g);
   maybeSpawnGrandMidway(g);
   for (const b of [...g.balls]) {

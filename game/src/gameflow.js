@@ -18,6 +18,9 @@ import { makeCandyCart } from './candy.js';
 import { makeDunkTank } from './dunk.js';
 import { makeHurryUp } from './hurryup.js';
 import { makeMystery, resetMysteryForBall } from './mystery.js';
+import { makeRival, postRival } from './rival.js';
+import { makeTrade } from './trade.js';
+import { makeEncore } from './encore.js';
 import { resetSkillTiers } from './skillshot.js';
 import { inPlungerLane } from './table.js';
 import { stageBall, PLUNGER_X, PLUNGER_REST_Y } from './plunger.js';
@@ -55,6 +58,11 @@ export function startGame(game, announce) {
   game.dunk = makeDunkTank(); // a new game seats the clown dry, the ladder at 25,000
   game.hurryup = makeHurryUp(); // a new game closes any HURRY-UP window
   game.mystery = makeMystery(); // a new game restarts the ? target's ladder at 50,000
+  game.rival = makeRival(); // a new game posts the opening rival at 600,000
+  game.trade = makeTrade(); // a new game restarts the TRADE rate at x2
+  game.encore = makeEncore(); // a new game starts the ENCORE ladder dark
+  game.scoring.tradeMult = 1; // a new game clears any locked TRADE rate
+  game.scoring.tradeEarned = 0; // and its earnings
   game.extraBalls = 0;
   game.skill.earned = 0;
   resetSkillTiers(game.skill);
@@ -100,6 +108,7 @@ export function nextBallOrGameOver(game, announce) {
   game.phase = 'playing';
   resetBank(game.bank);
   game.bank.completions = 0; // a new ball starts the bank count dark
+  postRival(game); // a new ball posts a fresh rival, at your score + 300,000 or the roster base
   resetRollovers(game.table.rollovers);
   resetStars(game.stars);
   resetMysteryForBall(game.mystery); // a new ball starts the IN lamps dark
