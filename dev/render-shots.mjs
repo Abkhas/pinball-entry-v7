@@ -5,10 +5,10 @@
 // and captures the canvas as JPEG into screenshots/. Exits non-zero on any
 // page error. The four shots are one run's save state, progress rising:
 //
-//   01-cover      ball 1, 175,000 — live play, ball in motion, RIVAL + TRADE live
-//   02-aim        ball 2, 310,000 — TRADE locked x3, MYSTERY #1 banked, aiming
-//   03-proof      ball 2, 1,000,000 — the ticket stub: 18 ledger lines, exact sum
-//   04-grandprize ball 3, 3,945,000 — GRAND CROWN + ENCORE live, two balls
+//   01-cover      ball 1, 175,000 — live play, ball in motion, RIVAL + TRADE live, STAKES offered
+//   02-aim        ball 2, 310,000 — TRADE locked x3, STAKES staked on the rival, MYSTERY #1 banked
+//   03-rival      ball 2, 720,000 — RIVAL BEATEN staked +300,000, banner up, ball in motion
+//   04-proof      ball 2, 1,015,000 — the ticket stub: 18 ledger lines, exact sum, chasing VERA by 35,000
 //
 // Every number in a setup is a field the live game itself owns — scores,
 // ladders, timers, purses — so the photographed frame is the game
@@ -19,12 +19,12 @@ import { chromium } from 'playwright-core';
 
 const BASE = process.env.MIDWAY_URL || 'http://localhost:8123/game/index.html';
 const CHROME = `${process.env.HOME}/.cache/ms-playwright/chromium-1148/chrome-linux/chrome`;
-const SHOTS = ['cover', 'aim', 'proof', 'grandprize'];
+const SHOTS = ['cover', 'aim', 'rival', 'proof'];
 const FILES = {
   cover: '01-cover.jpg',
   aim: '02-aim.jpg',
-  proof: '03-proof.jpg',
-  grandprize: '04-grandprize.jpg',
+  rival: '03-rival.jpg',
+  proof: '04-proof.jpg',
 };
 
 // One self-contained page function (no closures — Playwright serialises it
@@ -119,6 +119,10 @@ function setupShot(name) {
   g.rival.beaten = false;
   g.rival.purses = 0;
   g.rival.earned = 0;
+  g.rival.staked = false;
+  g.rival.stakesWon = 0;
+  g.rival.stakesLost = 0;
+  g.rival.pursePaid = 0;
   g.trade.active = false;
   g.trade.phase = 0;
   g.trade.timeLeft = 0;
@@ -214,8 +218,8 @@ function setupShot(name) {
     g.ballNumber = 2;
     g.scoring.multiplier = 3;
     g.scoring.combo = 4;
-    g.modes.locks = 2;
-    g.modes.ticketsEarned = 2;
+    g.modes.locks = 1;
+    g.modes.ticketsEarned = 1; // 2 earned, 1 staked on the rival — the stake is spent
     g.modes.jackpotLit = false;
     setMission('ringtoss', 6, true);
     setMission('duckpond', 3, true);
@@ -236,7 +240,7 @@ function setupShot(name) {
     g.tour.booths[2].lit = true;
     g.grandCrown.jewels = 2;
     g.bankTimer.leftS = 37;
-    g.bankTimer.lastTickets = 2;
+    g.bankTimer.lastTickets = 1;
     g.tour.toursCompleted = 1;
     g.tour.tourBonusEarned = 25000;
     g.hurryup.banked = { value: 140000, secondsLeft: 12 };
@@ -267,10 +271,12 @@ function setupShot(name) {
     g.balls = [mkBall(592, 1085, 0, 0, true, [])];
     g.aimGuide = { x0: 592, y0: 1085, x1: 630, y1: 740 };
     // RIVAL: ball 2 posts THE GILDED COMET at 640,000; 25s in it is 665,000.
+    // STAKES: one ticket staked on it — the purse is doubled to 300,000.
     g.rival.name = 'THE GILDED COMET';
     g.rival.posted = 640000;
     g.rival.elapsed = 25;
     g.rival.target = 665000;
+    g.rival.staked = true;
     // TRADE: bought on ball 1 at x3, 8s of scoring in — 12s left, +45,000 earned.
     // The window froze while the bonus counted down and resumed on ball 2.
     g.trade.active = true;
@@ -293,7 +299,7 @@ function setupShot(name) {
   if (name === 'proof') {
     g.frozenT = 3.1;
     g.showProof = true;
-    g.scoring.score = 1000000;
+    g.scoring.score = 1015000;
     g.ballNumber = 2;
     g.scoring.multiplier = 3;
     g.scoring.combo = 0;
@@ -314,7 +320,7 @@ function setupShot(name) {
     g.skill.tiersLit.med = true;
     g.grandCrown.jewels = 3;
     g.bankTimer.leftS = 0;
-    g.bankTimer.banked = { base: 30000, mult: 2, paid: 60000 };
+    g.bankTimer.banked = { base: 15000, mult: 2, paid: 30000 }; // ball 1's drain: 1 ticket at x2
     g.bankTimer.lastTickets = 2;
     g.coasterRamp = 20000;
     g.candy.index = 2;
@@ -336,163 +342,131 @@ function setupShot(name) {
     ];
     g.crowdExtra = 2;
     // RIVAL: THE GILDED COMET posted 640,000, grew to 688,000 over 48s —
-    // the score crossed it, so the purse (150,000) and a ticket are won.
+    // the score crossed it, so the STAKED purse (300,000) and a ticket are won.
     g.rival.name = 'THE GILDED COMET';
     g.rival.posted = 640000;
     g.rival.elapsed = 48;
     g.rival.target = 688000;
     g.rival.beaten = true;
     g.rival.purses = 1;
-    g.rival.earned = 150000;
-    // TRADE: the x3 window closed after earning 150,000 of extra scoring.
+    g.rival.earned = 300000;
+    g.rival.staked = true;
+    g.rival.stakesWon = 1;
+    g.rival.stakesLost = 0;
+    g.rival.pursePaid = 300000;
+    // TRADE: the x3 window closed after earning 45,000 of extra scoring.
     g.trade.trades = 1;
     g.trade.lastRate = 3;
     g.trade.boughtRate = 3;
-    g.scoring.tradeEarned = 150000;
+    g.scoring.tradeEarned = 45000;
     // BOUNTY: the score crossed ADA (640,000), PIP (820,000) and MAX
-    // (880,000) — three bounties paid, +150,000. YOU are #2 at 1,000,000,
-    // chasing VERA at #1 (1,050,000) — beat her for +250,000.
+    // (880,000) — three bounties paid, +150,000. YOU are #2 at 1,015,000,
+    // chasing VERA at #1 (1,050,000) by 35,000 — beat ZOE for +100,000.
     g.bounty.paid = [true, true, true, false, false];
     g.bounty.earned = 150000;
     g.stats.longestBallS = 42.3;
     g.stats.ballsSaved = 2;
     g.stats.bestCombo = 7;
-    // Ledger check (must sum to 1,000,000): play 70,000 + missions 125,000
-    // + bank 60,000 + tour 25,000 + skill 20,000 + candy 35,000 + dunk
-    // 25,000 + hurry-up 140,000 + mystery 50,000 + rival 150,000 + trade
-    // 150,000 + bounty 150,000 = 1,000,000.
+    // Ledger check (must sum to 1,015,000): play 70,000 + missions 125,000
+    // + bank 30,000 + tour 25,000 + skill 20,000 + candy 35,000 + dunk
+    // 25,000 + hurry-up 140,000 + mystery 50,000 + rival 300,000 + trade
+    // 45,000 + bounty 150,000 = 1,015,000.
     return;
   }
 
-  if (name === 'grandprize') {
-    g.frozenT = 4.4;
-    // 1,000,000 (proof) + play 45,000 + missions 25,000 + skill 25,000
-    // + candy 50,000 + dunk 50,000 + mystery 100,000 + rival 150,000
-    // + bounty 350,000 + grand midway 100,000 + champion 800,000
-    // + grand crown 500,000 + encore 750,000 = 3,945,000.
-    g.scoring.score = 3945000;
-    g.ballNumber = 3;
-    g.scoring.multiplier = 5;
-    g.scoring.combo = 6;
-    g.modes.locks = 3;
-    g.modes.ticketsEarned = 4; // 3 locks + the carousel mission's ticket
-    g.modes.multiball = true;
-    g.modes.jackpotLit = true;
-    g.modes.jackpotsCollected = 0;
+  if (name === 'rival') {
+    g.frozenT = 3.6;
+    g.scoring.score = 720000;
+    g.ballNumber = 2;
+    g.scoring.multiplier = 3;
+    g.scoring.combo = 4;
+    g.modes.locks = 2;
+    g.modes.ticketsEarned = 2; // 1 left after the stake + 1 stolen from the rival
+    g.modes.jackpotLit = false;
     setMission('ringtoss', 6, true);
     setMission('duckpond', 3, true);
     setMission('balloonpop', 10, true);
     setMission('strength', 8, true);
     setMission('whackamole', 6, true);
-    setMission('carousel', 4, true);
-    g.bank.targets.forEach((t) => { t.down = true; t.fall = 1; });
-    g.bank.completions = 3;
-    g.grandMidway.active = false; // the grand jackpot was collected — that lit ENCORE
-    g.grandMidway.jackpotLit = false;
-    g.grandMidway.spawned = false;
-    g.grandMidway.jackpotsCollected = 1;
-    g.champion.active = false;
-    g.champion.rung = 3;
-    g.champion.timeLeft = 0;
-    g.champion.collected = 3;
-    g.champion.earned = 800000; // the full ladder: 150,000 + 250,000 + 400,000
-    g.crown.active = true;
-    g.crown.paused = false;
-    g.crown.timeLeft = 14;
-    g.crown.jackpotPaid = false;
-    g.crown.keptAcrossDrain = 1;
-    g.grandCrown.active = true;
-    g.grandCrown.rung = 1; // the first grand rung is paid, the next pays 750,000
-    g.grandCrown.timeLeft = 12;
-    g.grandCrown.collected = 1;
-    g.grandCrown.earned = 500000; // the first grand rung
-    g.grandCrown.jewels = 3;
-    g.grandCrown.laneArmed = true;
-    g.bankTimer.leftS = 0;
-    g.bankTimer.lastTickets = 3;
-    g.coasterRamp = 25000;
-    g.candy.index = 0;
-    g.candy.earned = 85000;
-    g.candy.extraBallEarned = true;
-    g.dunk.dunks = 2;
-    g.dunk.earned = 75000;
-    g.dunk.index = 2;
-    g.dunk.hits = 1;
-    g.extraBalls = 1;
-    g.bounty.paid = [true, true, true, true, true];
-    g.bounty.earned = 500000; // every bounty paid: 25,000 + 50,000 + 75,000 + 100,000 + 250,000
-    g.shotLog = [
-      { name: 'VERA BEATEN', value: 250000 },
-      { name: 'GRAND CROWN', value: 500000 },
-      { name: 'ENCORE', value: 750000 },
-      { name: 'RIVAL BEATEN', value: 150000 },
-    ];
-    g.crowdExtra = 2;
+    setMission('carousel', 2, false);
+    g.bank.targets[0].down = true;
+    g.bank.targets[0].fall = 1;
+    g.bank.targets[1].down = true;
+    g.bank.targets[1].fall = 1;
+    g.bank.targets[2].down = true;
+    g.bank.targets[2].fall = 1;
+    g.bank.completions = 1;
     g.table.rollovers.forEach((r) => { r.lit = true; });
-    g.stars.forEach((s) => { s.lit = true; });
-    g.tour.toursCompleted = 1;
-    g.tour.tourBonusEarned = 25000;
+    g.stars[0].lit = true;
     g.tour.booths[0].lit = true;
     g.tour.booths[1].lit = true;
     g.tour.booths[2].lit = true;
+    g.grandCrown.jewels = 3;
+    g.bankTimer.leftS = 41;
+    g.bankTimer.lastTickets = 2;
+    g.bankTimer.banked = null;
+    g.tour.toursCompleted = 1;
+    g.tour.tourBonusEarned = 25000;
     g.hurryup.banked = { value: 140000, secondsLeft: 12 };
     g.hurryup.earned = 140000;
-    g.mystery.index = 2;
-    g.mystery.collected = 2;
-    g.mystery.earned = 150000;
-    g.mystery.last = { number: 2, label: '100,000', value: 100000 };
-    g.skill.earned = 45000;
-    g.skill.tiersLit.full = true;
-    g.modes.banner = { text: 'ENCORE — THE CROWD WANTS MORE!', sub: '750,000 banked — 1,000,000 next on the FERRIS WHEEL!' };
-    g.modes.bannerLife = 99;
-    // The bonus leg at the clock's floor rate: 4 tickets x 5,000 x 0.5 =
-    // 10,000 + 6 missions x 10,000 = 70,000 base, times the x5 multiplier.
-    g.bonusLine = { value: 70000, mult: 5 };
-    g.flippers.right.snap();
-    g.flippers.right.angle = g.flippers.right.upAngle;
-    g.flippers.right.angularVel = 0;
-    // RIVAL: ball 3 posts MADAME LUNA'S LOT at 1,200,000 (score + 300,000);
-    // 30s in it is 1,230,000 — crossed, so the second purse is won.
-    g.rival.name = "MADAME LUNA'S LOT";
-    g.rival.posted = 1200000;
-    g.rival.elapsed = 30;
-    g.rival.target = 1230000;
+    g.mystery.index = 1;
+    g.mystery.collected = 1;
+    g.mystery.earned = 50000;
+    g.mystery.last = { number: 1, label: '50,000', value: 50000 };
+    g.coasterRamp = 20000;
+    g.candy.index = 2;
+    g.candy.earned = 35000;
+    g.dunk.dunks = 1;
+    g.dunk.earned = 25000;
+    g.dunk.index = 1;
+    g.dunk.hits = 0;
+    g.skill.earned = 20000;
+    g.skill.tiersLit.med = true;
+    g.shotLog = [
+      { name: 'RIVAL BEATEN', value: 300000 },
+      { name: 'MISSION PRIZE', value: 25000 },
+      { name: 'DUNK TANK', value: 25000 },
+      { name: 'SKILL SHOT', value: 15000 },
+    ];
+    g.crowdExtra = 2;
+    // RIVAL: THE GILDED COMET posted 640,000, grew to 665,000 over 25s —
+    // the score crossed it with the stake on, so the doubled purse pays.
+    g.rival.name = 'THE GILDED COMET';
+    g.rival.posted = 640000;
+    g.rival.elapsed = 25;
+    g.rival.target = 665000;
     g.rival.beaten = true;
-    g.rival.purses = 2;
+    g.rival.purses = 1;
     g.rival.earned = 300000;
-    // TRADE: the ball-2 window's 150,000 stands.
+    g.rival.staked = true;
+    g.rival.stakesWon = 1;
+    g.rival.stakesLost = 0;
+    g.rival.pursePaid = 300000;
+    // TRADE: the ball-2 window closed at 45,000 earned — the rate ticks on.
+    g.trade.active = false;
+    g.trade.phase = 7.0;
+    g.trade.timeLeft = 0;
     g.trade.trades = 1;
     g.trade.lastRate = 3;
     g.trade.boughtRate = 3;
-    g.scoring.tradeEarned = 150000;
-    // ENCORE: live, first rung paid (750,000), next 1,000,000, 22s left.
-    g.encore.active = true;
-    g.encore.rung = 1;
-    g.encore.timeLeft = 22;
-    g.encore.collected = 1;
-    g.encore.earned = 750000;
-    g.encore.laneArmed = true;
-    g.ballSave.saveActive = true;
-    g.ballSave.saveUntil = performance.now() + 5000;
-    const jp = pathPoint(g.table.jewelPath, 0.55);
-    const b1 = mkBall(jp.x, jp.y, 220, -560, true, [
-      pathPoint(g.table.jewelPath, 0.44),
-      pathPoint(g.table.jewelPath, 0.33),
-      pathPoint(g.table.jewelPath, 0.22),
-      pathPoint(g.table.jewelPath, 0.12),
-      pathPoint(g.table.jewelPath, 0.04),
-    ]);
-    b1.rail = { path: g.table.jewelPath, t: 0.55, speed: 620 };
-    b1.railT = 0.55;
-    b1.shadowLift = 14;
-    const b2 = mkBall(478, 1152, 60, 240, true, [
-      { x: 470, y: 1110 }, { x: 462, y: 1072 }, { x: 456, y: 1040 },
-      { x: 452, y: 1012 }, { x: 450, y: 988 },
-    ]);
-    g.balls = [b1, b2];
-    g.stats.longestBallS = 58.9;
-    g.stats.ballsSaved = 2;
-    g.stats.bestCombo = 9;
+    g.scoring.tradeMult = 1;
+    g.scoring.tradeEarned = 45000;
+    // BOUNTY: the score crossed ADA (640,000) — one bounty paid, +25,000.
+    // YOU are #5 at 720,000, chasing PIP next for +50,000.
+    g.bounty.paid = [true, false, false, false, false];
+    g.bounty.earned = 25000;
+    g.modes.banner = { text: 'THE GILDED COMET BEATEN!', sub: 'Purse +300,000 — STAKED — and you stole their ticket!' };
+    g.modes.bannerLife = 99;
+    g.flippers.left.snap();
+    g.flippers.left.angle = g.flippers.left.upAngle;
+    g.flippers.left.angularVel = 0;
+    g.balls = [mkBall(540, 420, 300, -500, true, [
+      { x: 518, y: 466 }, { x: 496, y: 512 }, { x: 476, y: 558 },
+      { x: 458, y: 604 }, { x: 444, y: 650 },
+    ])];
+    g.stats.longestBallS = 38.2;
+    g.stats.ballsSaved = 1;
+    g.stats.bestCombo = 6;
   }
 }
 
@@ -522,3 +496,4 @@ if (errors.length) {
   process.exit(1);
 }
 console.log('render-shots: OK, no page errors');
+

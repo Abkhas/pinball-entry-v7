@@ -123,6 +123,11 @@ export const sfx = {
     tone(262, 0.5, 'sine', 0.1);
     arp([784, 1046, 1318, 1568, 2093], 70, 0.16, 'triangle', 0.13);
   },
+  stake() {
+    tone(523, 0.1, 'triangle', 0.12);
+    setTimeout(() => tone(784, 0.14, 'triangle', 0.12), 90);
+    setTimeout(() => tone(1046, 0.18, 'triangle', 0.12), 180);
+  },
   trade() {
     tone(1046, 0.1, 'sine', 0.12);
     setTimeout(() => tone(1568, 0.16, 'sine', 0.12), 90);

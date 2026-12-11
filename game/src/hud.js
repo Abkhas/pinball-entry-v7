@@ -460,7 +460,7 @@ export function breakdownLines(game) {
   const encore = game.encore ? game.encore.earned : 0;
   const play = Math.max(0, scoring.score - jackpot - grandMidway - champion - crown - grandCrown - missions - tickets - tour - skill - bounty - candy - dunk - hurry - mystery - rival - trade - encore);
   const rivalLabel = game.rival && game.rival.purses > 0
-    ? `RIVAL — ${game.rival.name} BEATEN ×${game.rival.purses}`
+    ? `RIVAL — ${game.rival.name} BEATEN ×${game.rival.purses}${game.rival.stakesWon > 0 ? ` • ${game.rival.stakesWon} STAKED` : ''}`
     : 'RIVAL purses';
   const tradeLabel = game.trade && game.trade.trades > 0
     ? `TRADE x${game.trade.lastRate} — ${game.trade.trades} window${game.trade.trades === 1 ? '' : 's'}`
@@ -541,8 +541,9 @@ export function drawAttract(ctx, game) {
   ctx.fillText('Complete the BOOTH TOUR — HURRY-UP: 18s, 200,000 cooling 10,000/s, bank it on the CAROUSEL spinner.', 480, 720);
   ctx.fillText('Roll both IN lanes — MYSTERY: hit the ? target for the next named award, 50,000 up to LIGHT GRAND MIDWAY.', 480, 742);
   ctx.fillText('Beat the RIVAL carnival’s live target before the ball drains — steal its 150,000 purse and a ticket.', 480, 764);
-  ctx.fillText('Press T to TRADE a ticket for the live rate — x2 to x4 for 20 seconds, on top of the combo multiplier.', 480, 786);
-  ctx.fillText('Collect the GRAND MIDWAY jackpot — ENCORE: 750,000 → 1,000,000 → 1,500,000 on the wheel and the lane.', 480, 808);
+  ctx.fillText('Press S to STAKE a ticket on the RIVAL — purse 150,000 → 300,000, lose the ticket if it survives.', 480, 786);
+  ctx.fillText('Press T to TRADE a ticket for the live rate — x2 to x4 for 20 seconds, on top of the combo multiplier.', 480, 808);
+  ctx.fillText('Collect the GRAND MIDWAY jackpot — ENCORE: 750,000 → 1,000,000 → 1,500,000 on the wheel and the lane.', 480, 830);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#80ed99';
   ctx.fillText('Press ENTER or click to play', 480, 844);

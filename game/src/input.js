@@ -7,6 +7,7 @@ export const KEY_PLUNGER = 'Space';
 export const KEY_NUDGE = 'KeyN';
 export const KEY_PROOF = 'KeyP';
 export const KEY_TRADE = 'KeyT';
+export const KEY_STAKES = 'KeyS';
 export const KEY_START = 'Enter';
 
 export function makeInput() {

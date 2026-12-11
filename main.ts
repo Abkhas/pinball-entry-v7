@@ -184,7 +184,22 @@
 // MYSTERY pips. The proof stub grows to eighteen lines — RIVAL, TRADE and
 // ENCORE each carry their own exact ledger line inside the exact-sum
 // 1,000,000, chasing VERA at #1 — and the Press-P line now sits below the
-// last chase row instead of between rows. The staged-state machinery is
+// last chase row instead of between rows. Round 54 polishes the r53 head
+// itself with the legibility fix the gate verdict asked for, plus one more
+// priced system. The panels move off the table art: TRADE leaves the
+// coaster lane for the right-top shoulder, clear of the wheel, the skill
+// lanes and the MYSTERY pill; BANK-or-RIDE shrinks to five tight lines in
+// the centre band, clear of the DUCK POND pill above and the coaster arc
+// below; the RIVAL card gains a sawdust gap to the D rollover; the DUCK
+// POND pill rides up between the poppers. STAKES is the new system on the
+// RIVAL card: press S with a banked ticket to stake it on the live rival
+// — the purse doubles from 150,000 to 300,000, the stolen ticket refunds
+// the stake on a win, and the ticket is lost if the ball drains with the
+// rival unbeaten — so the same ticket is contested by BANK, TRADE and
+// STAKES. The run climbs 175,000 → 310,000 → 720,000, the rival beaten
+// staked for 300,000, and the fourth screenshot is the proof stub:
+// eighteen ledger lines summing exactly to 1,015,000, RIVAL 300,000 with
+// one stake won, chasing VERA at #1 by 35,000. The staged-state machinery is
 // gone from the game source: no query-param staging hook, no staged-state module —
 // the screenshots are photographed from the live game through its
 // playtest handle, and the aim guide and bonus line are live features now.

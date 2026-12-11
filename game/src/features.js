@@ -40,7 +40,9 @@ function drawRollovers(ctx, rollovers) {
 }
 
 function drawDuckPondPill(ctx, rollovers) {
-  const x = 410, y = 486, w = 160, h = 18;
+  // The pill rides between the poppers, clear of both rims, and high
+  // enough that the BANK-or-RIDE board below it keeps a sawdust gap.
+  const x = 400, y = 470, w = 160, h = 18;
   ctx.save();
   ctx.fillStyle = '#6d1a2d';
   ctx.strokeStyle = PALETTE.gold;

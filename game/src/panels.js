@@ -5,7 +5,7 @@ import { bankClockStep, bankClockNext } from './bank-timer.js';
 import { GRAND_CROWN_LADDER, grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { ruleStackLine } from './spec.js';
 import { bountyPaidFor, nextBounty } from './bounty.js';
-import { rivalTarget, RIVAL_PURSE, RIVAL_GROWTH_PER_S } from './rival.js';
+import { rivalTarget, RIVAL_PURSE, RIVAL_STAKED_PURSE } from './rival.js';
 import { tradeRate, tradeNextRate, tradeNextIn, TRADE_WINDOW_S } from './trade.js';
 import { drawEncoreStrip } from './encore.js';
 
@@ -106,7 +106,10 @@ export function drawBossCard(ctx, game) {
 // a new ticket re-arms it to 49s. The drain banks the tickets at the
 // clock's rate, so waiting is the gamble. Both sides print their
 // arithmetic. The ride side names the NEXT jewel, so it agrees with the
-// jewel box; the corner lamp glows the step's colour.
+// jewel box; the corner lamp glows the step's colour. The board rides the
+// centre band between the poppers above it and the coaster arc below it —
+// clear of the DUCK POND pill above and of the arc's apex below, so the
+// coaster reads whole under it.
 export function drawBankOrRide(ctx, game) {
   const { modes, bankTimer } = game;
   if (modes.ticketsEarned <= 0 || modes.banner) return;
@@ -116,36 +119,36 @@ export function drawBankOrRide(ctx, game) {
   const mult = step.mult;
   const bankValue = n * TICKET_VALUE * mult;
   const gc = game.grandCrown;
-  const x = 330, y = 508, w = 410, h = 96, cx = x + w / 2;
+  const x = 330, y = 502, w = 410, h = 86, cx = x + w / 2;
   board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = PALETTE.gold;
-  fitFont(ctx, '★ BANK OR RIDE? ★', 18, w - 20);
-  ctx.fillText('★ BANK OR RIDE? ★', cx, y + 20);
+  fitFont(ctx, '★ BANK OR RIDE? ★', 16, w - 20);
+  ctx.fillText('★ BANK OR RIDE? ★', cx, y + 17);
   // The BANK CLOCK lamp: a glowing dot in the step's colour.
   ctx.save();
   ctx.fillStyle = step.color;
   ctx.shadowColor = step.color;
   ctx.shadowBlur = 12;
   ctx.beginPath();
-  ctx.arc(x + w - 16, y + 14, 6, 0, Math.PI * 2);
+  ctx.arc(x + w - 16, y + 13, 6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#fff3d6';
   const bankLine = bt.banked
     ? `BANKED x${bt.banked.mult}: ${fmt(bt.banked.base)} → ${fmt(bt.banked.paid)} • NEW TICKET RE-ARMS 49s`
     : `BANK ${n} TICKET${n > 1 ? 'S' : ''}: ${n} × 15,000 × ${mult} = ${fmt(bankValue)} SAFE`;
-  fitFont(ctx, bankLine, 14, w - 20, 'normal');
-  ctx.fillText(bankLine, cx, y + 38);
+  fitFont(ctx, bankLine, 13, w - 20, 'normal');
+  ctx.fillText(bankLine, cx, y + 33);
   const rideLine = gc && gc.active
     ? (grandCrownNext(gc) !== null
       ? `RIDE THE RAIL: GRAND CROWN ${fmt(grandCrownCurrent(gc))} → ${fmt(grandCrownNext(gc))}`
       : `RIDE THE RAIL: GRAND CROWN ${fmt(grandCrownCurrent(gc))} — FINAL`)
     : `RIDE THE RAIL: NEXT JEWEL ${Math.min(gc ? gc.jewels + 1 : 1, 3)}/3 → GRAND CROWN ${fmt(GRAND_CROWN_LADDER[0])}`;
-  fitFont(ctx, rideLine, 14, w - 20, 'normal');
-  ctx.fillText(rideLine, cx, y + 56);
+  fitFont(ctx, rideLine, 13, w - 20, 'normal');
+  ctx.fillText(rideLine, cx, y + 49);
   const secs = Math.max(0, Math.ceil(bt.leftS));
   const next = bankClockNext(bt);
   const clockLine = bt.banked
@@ -154,118 +157,128 @@ export function drawBankOrRide(ctx, game) {
       ? `BANK CLOCK x${mult} • ${secs}s LEFT — COOLS TO x${next.mult} AT ${next.at}s`
       : `BANK CLOCK x${mult} • ${secs}s LEFT — AT 0s HOLDS AT x0.5`;
   ctx.fillStyle = step.color;
-  fitFont(ctx, clockLine, 12, w - 20);
-  ctx.fillText(clockLine, cx, y + 73);
+  fitFont(ctx, clockLine, 11, w - 20);
+  ctx.fillText(clockLine, cx, y + 64);
   const ladderLine = '49–35s x2 • 34–20s x1.5 • 19–8s x1 • 7–0s x0.5 — AT 0s HOLDS x0.5';
   ctx.fillStyle = '#ffb3c1';
   fitFont(ctx, ladderLine, 10, w - 20);
-  ctx.fillText(ladderLine, cx, y + 90);
+  ctx.fillText(ladderLine, cx, y + 80);
   ctx.restore();
 }
 
-// The RIVAL card: the travelling carnival's live target, stacked above
-// the VERA card on the left mid-table — clear of the D rollover, the
-// jewel box and the ferris rail. The name, the target in big numerals,
-// the gap to go, and the purse with its stolen ticket: the whole chase
-// in one card. A beaten rival reads as a win, not a blank.
+// The RIVAL card: the travelling carnival's live target, on the left
+// mid-table above VERA's card — clear of the FERRIS WHEEL above it (the
+// wheel's glow disc ends well right of the card's top corner) and of the
+// D rollover below it, a sawdust gap on every side. The name, the target
+// in big numerals, the gap to go, the purse with its stolen ticket, and
+// the STAKES offer: one ticket doubles the purse to 300,000, lost if the
+// rival survives the ball. A beaten rival reads as a win, naming the
+// purse actually paid, not a blank.
 export function drawRivalCard(ctx, game) {
   const r = game.rival;
   if (!r) return;
-  const x = 150, y = 334, w = 174, h = 86;
+  const x = 150, y = 332, w = 174, h = 86;
   board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ff6fa5';
-  fitFont(ctx, '★ RIVAL CARNIVAL ★', 11, w - 16);
-  ctx.fillText('★ RIVAL CARNIVAL ★', x + w / 2, y + 14);
-  ctx.fillStyle = PALETTE.gold;
-  fitFont(ctx, r.name, 12, w - 16);
-  ctx.fillText(r.name, x + w / 2, y + 30);
+  fitFont(ctx, `★ RIVAL: ${r.name} ★`, 11, w - 16);
+  ctx.fillText(`★ RIVAL: ${r.name} ★`, x + w / 2, y + 13);
   if (r.beaten) {
     ctx.fillStyle = '#80ed99';
     ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(`BEATEN! +${fmt(RIVAL_PURSE)}`, x + w / 2, y + 50);
+    ctx.fillText(`BEATEN! +${fmt(r.pursePaid || RIVAL_PURSE)}`, x + w / 2, y + 31);
     ctx.fillStyle = '#fff3d6';
     fitFont(ctx, `PURSE + TICKET STOLEN • ${r.purses} THIS GAME`, 10, w - 16, 'normal');
-    ctx.fillText(`PURSE + TICKET STOLEN • ${r.purses} THIS GAME`, x + w / 2, y + 66);
+    ctx.fillText(`PURSE + TICKET STOLEN • ${r.purses} THIS GAME`, x + w / 2, y + 47);
+    const stakeLine = r.stakesWon > 0
+      ? `★ ${r.stakesWon} STAKED PURSE WON${r.stakesLost > 0 ? ` • ${r.stakesLost} STAKE${r.stakesLost === 1 ? '' : 'S'} LOST` : ''} ★`
+      : (r.stakesLost > 0 ? `${r.stakesLost} STAKE${r.stakesLost === 1 ? '' : 'S'} LOST` : null);
+    if (stakeLine) {
+      ctx.fillStyle = '#ffd166';
+      fitFont(ctx, stakeLine, 9, w - 16, 'normal');
+      ctx.fillText(stakeLine, x + w / 2, y + 61);
+    }
     ctx.fillStyle = '#ffb3c1';
     ctx.font = '9px sans-serif';
-    ctx.fillText('NEXT RIVAL POSTS NEXT BALL', x + w / 2, y + 79);
+    ctx.fillText('NEXT RIVAL POSTS NEXT BALL', x + w / 2, y + 76);
+  } else if (r.staked) {
+    const target = rivalTarget(r);
+    const gap = Math.max(0, target - game.scoring.score);
+    ctx.fillStyle = '#fff3d6';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(`TARGET ${fmt(target)}`, x + w / 2, y + 31);
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '10px sans-serif';
+    ctx.fillText(`YOU ${fmt(game.scoring.score)} — ${fmt(gap)} TO GO`, x + w / 2, y + 47);
+    ctx.fillStyle = '#80ed99';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(`★ STAKED ★ PURSE ${fmt(RIVAL_STAKED_PURSE)}`, x + w / 2, y + 62);
+    ctx.fillStyle = '#ffb3c1';
+    ctx.font = '9px sans-serif';
+    ctx.fillText('BEAT IT OR LOSE THE TICKET', x + w / 2, y + 76);
   } else {
     const target = rivalTarget(r);
     const gap = Math.max(0, target - game.scoring.score);
     ctx.fillStyle = '#fff3d6';
     ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(`TARGET ${fmt(target)}`, x + w / 2, y + 50);
+    ctx.fillText(`TARGET ${fmt(target)}`, x + w / 2, y + 31);
     ctx.fillStyle = '#ffd166';
     ctx.font = '10px sans-serif';
-    ctx.fillText(`YOU ${fmt(game.scoring.score)} — ${fmt(gap)} TO GO`, x + w / 2, y + 66);
-    ctx.fillStyle = '#ffb3c1';
+    ctx.fillText(`YOU ${fmt(game.scoring.score)} — ${fmt(gap)} TO GO`, x + w / 2, y + 47);
+    ctx.fillStyle = '#fff3d6';
     ctx.font = '9px sans-serif';
-    ctx.fillText(`BEAT IT: +${fmt(RIVAL_PURSE)} + 1 TICKET • +${fmt(RIVAL_GROWTH_PER_S)}/s`, x + w / 2, y + 79);
+    ctx.fillText(`BEAT IT: +${fmt(RIVAL_PURSE)} + 1 TICKET`, x + w / 2, y + 61);
+    ctx.fillStyle = '#ffd166';
+    const stakeLine = game.modes.ticketsEarned >= 1
+      ? 'PRESS S: STAKE 1 TICKET → 300,000'
+      : 'EARN A TICKET TO STAKE IT';
+    fitFont(ctx, stakeLine, 9, w - 16);
+    ctx.fillText(stakeLine, x + w / 2, y + 76);
   }
   ctx.restore();
 }
 
-// TRADE: the moving-rate exchange, stacked under the BANK-or-RIDE board
-// — the rate ticks live and prints huge, the cost and the window print
-// beside it. One ticket locks the rate for 20 seconds; the board names
-// the trade-off against banking, so the choice is priced, not guessed.
-// Hidden while a mode banner is up, like the board above it.
+// TRADE: the moving-rate exchange, moved off the coaster lane to the
+// right-top shoulder — clear of the FERRIS WHEEL to its left, the skill
+// lanes to its right, and the MYSTERY pill below it. The rate prints big,
+// the next rung and its countdown beside it, the price under it. One
+// ticket locks the rate for 20 seconds. Hidden while a mode banner is up,
+// like the board above the coaster.
 export function drawTradeBoard(ctx, game) {
   const { modes } = game;
   if (modes.banner) return;
   const t = game.trade;
   if (!t) return;
-  const x = 330, y = 612, w = 410, h = 58, cx = x + w / 2;
+  const x = 640, y = 290, w = 200, h = 72, cx = x + w / 2;
   board(ctx, x, y, w, h, 'rgba(22, 11, 51, 0.95)');
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const rate = tradeRate(t);
-  // Line 1: the rate, huge — the locked rate while a window is live,
-  // the ticking live rate otherwise — with the next rung and its countdown.
-  const left = '⇄ TRADE  ';
-  const mid = `x${t.active ? t.boughtRate : rate}`;
-  const right = t.active
-    ? `  — LOCKED • ${Math.max(0, Math.ceil(t.timeLeft))}s LEFT`
-    : `  — NEXT x${tradeNextRate(t)} IN ${Math.ceil(tradeNextIn(t))}s`;
   ctx.fillStyle = '#ffb3c1';
-  ctx.font = 'bold 13px sans-serif';
-  const leftW = ctx.measureText(left).width;
-  ctx.font = 'bold 26px sans-serif';
-  const midW = ctx.measureText(mid).width;
-  ctx.font = '12px sans-serif';
-  const rightW = ctx.measureText(right).width;
-  const totalW = leftW + midW + rightW;
-  let lx = cx - totalW / 2;
-  ctx.fillStyle = '#ffb3c1';
-  ctx.font = 'bold 13px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(left, lx, y + 20);
-  lx += leftW;
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('⇄ TRADE ⇄', cx, y + 13);
   ctx.fillStyle = '#ffd166';
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText(mid, lx, y + 23);
-  lx += midW;
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(`x${t.active ? t.boughtRate : rate}`, cx, y + 35);
+  // The next rung and its countdown — or the locked window's seconds left.
+  const mid = t.active
+    ? `LOCKED • ${Math.max(0, Math.ceil(t.timeLeft))}s LEFT`
+    : `NEXT x${tradeNextRate(t)} IN ${Math.ceil(tradeNextIn(t))}s • x2→x3→x4→x3`;
   ctx.fillStyle = '#fff3d6';
-  ctx.font = '12px sans-serif';
-  ctx.fillText(right, lx, y + 20);
-  // Line 2: the price — or the window's earnings while it is live.
-  ctx.textAlign = 'center';
-  const line2 = t.active
-    ? `LOCKED x${t.boughtRate} • EARNED +${fmt(game.scoring.tradeEarned || 0)} • 1 TICKET SPENT`
+  fitFont(ctx, mid, 10, w - 16, 'normal');
+  ctx.fillText(mid, cx, y + 52);
+  // The price — or the window's earnings while it is live.
+  const line = t.active
+    ? `EARNED +${fmt(game.scoring.tradeEarned || 0)} • 1 TICKET SPENT`
     : (modes.ticketsEarned >= 1
       ? `PRESS T — 1 TICKET LOCKS x${rate} FOR ${TRADE_WINDOW_S}s`
-      : 'NEED 1 TICKET — EARN TICKETS ON THE RAMPS');
+      : 'NEED 1 TICKET — EARN THEM ON THE RAMPS');
   ctx.fillStyle = t.active ? '#80ed99' : '#fff3d6';
-  fitFont(ctx, line2, 12, w - 20, 'normal');
-  ctx.fillText(line2, cx, y + 38);
-  // Line 3: the ladder and the trade-off against the bank.
-  ctx.fillStyle = '#ffb3c1';
-  fitFont(ctx, 'x2 → x3 → x4 → x3 — TICKS EVERY 3s • 1 TICKET = UP TO 30,000 BANKED', 10, w - 20);
-  ctx.fillText('x2 → x3 → x4 → x3 — TICKS EVERY 3s • 1 TICKET = UP TO 30,000 BANKED', cx, y + 52);
+  fitFont(ctx, line, 10, w - 16, 'normal');
+  ctx.fillText(line, cx, y + 66);
   ctx.restore();
 }
 

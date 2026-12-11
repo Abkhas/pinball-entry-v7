@@ -202,7 +202,7 @@ export function drawMystery(ctx, game) {
   ctx.font = 'bold 12px sans-serif';
   const w = Math.max(120, ctx.measureText(text).width + 20);
   const x = MYSTERY_X - w / 2;
-  const y = 364;
+  const y = 366; // clear of the TRADE card above it and the ? target below
   const h = 22;
   ctx.fillStyle = '#6d1a2d';
   ctx.strokeStyle = m.lit ? '#fff3d6' : '#ffc93c';
